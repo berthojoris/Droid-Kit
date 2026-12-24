@@ -1,0 +1,58 @@
+# T018 live packaged-plugin smoke
+
+Date: 2026-12-24
+Host: Windows 11, Droid CLI 1.41.0, Node v24.19.0
+Fixture: temporary Git repository at `%TEMP%\omd-t018-20261224085302`; local marketplace
+`omd-t018-marketplace` containing a copy of `plugins/oh-my-droid`.
+
+## Install
+
+```text
+$ droid plugin marketplace add <temp>\omd-t018-marketplace
+Successfully added marketplace: omd-t018-marketplace
+
+$ droid plugin install oh-my-droid@omd-t018-marketplace --scope project
+Successfully installed oh-my-droid@omd-t018-marketplace (my1bqnj)
+
+$ droid plugin list --scope project
+PLUGIN                            STATUS   SOURCE   VERSION
+oh-my-droid@omd-t018-marketplace  Enabled  project  my1bqnj5
+core@factory-plugins              disabled project  e3ff29f752fb
+```
+
+## Command and skill discovery
+
+```text
+$ droid exec --auto low --model gpt-6.1-sol --output-format json "/omd-roles"
+/omd-roles is running
+{"type":"result","subtype":"success","is_error":false,
+ "result":"The plugin provides **18 roles**. All default to the host model using `inherit`.
+ ... [table listed all 18 generated droids with policy and tier] ...",
+ "session_id":"4a352919-2c4a-48fc-ab7e-7bc6196e4aca",
+ "completion_reason":"completed","cli_version":"1.41.0","protocol_version":"1.509.0"}
+exit 0
+```
+
+The command body activated the generated `omd-role-guide` skill. The skill returned the expected
+18 roles, including read-only roles `omd-planner`, `omd-verifier` and `omd-code-reviewer`, and
+scoped roles `omd-executor` and `omd-git-master`.
+
+## Cleanup
+
+```text
+$ droid plugin uninstall oh-my-droid@omd-t018-marketplace --scope project
+Successfully uninstalled oh-my-droid@omd-t018-marketplace
+
+$ droid plugin marketplace remove omd-t018-marketplace
+Successfully removed marketplace: omd-t018-marketplace
+
+$ droid plugin list --scope project
+PLUGIN                STATUS   SOURCE   VERSION
+core@factory-plugins  disabled project  e3ff29f752fb
+
+$ droid plugin marketplace list
+No marketplaces registered.
+```
+
+The temporary fixture directory was removed. No user or project plugin configuration remains
+beyond the pre-existing `core@factory-plugins` entry.

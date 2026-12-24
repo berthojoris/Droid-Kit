@@ -8,7 +8,9 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node scripts/generate-plugin.mjs",
+    "generate:plugin": "node scripts/generate-plugin.mjs",
+    "check:plugin": "node scripts/generate-plugin.mjs --check",
     "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
     "format:check": "prettier --check .",

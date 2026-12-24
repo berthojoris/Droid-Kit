@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const manifestPath = resolve(process.argv[2] ?? 'examples/plugin.example.json');
+const manifestPath = resolve(process.argv[2] ?? 'plugins/oh-my-droid/.factory-plugin/plugin.json');
 
 function fail(message) {
   process.stderr.write(`plugin verification failed: ${message}\n`);

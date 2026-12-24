@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  PLUGIN_HOOK_EVENTS,
+  ROLE_CATALOG,
+  generatePluginBundle,
+  generatedPluginBundleSchema,
+  parseDroidMarkdown,
+} from '../../src/index.js';
+
+const files = generatePluginBundle({ version: '1.2.3' });
+const byPath = new Map(files.map((file) => [file.path, file.content]));
+
+const jsonObject = (path: string): Record<string, unknown> => {
+  const value: unknown = JSON.parse(byPath.get(path) ?? '');
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`expected an object at ${path}`);
+  }
+  return value as Record<string, unknown>;
+};
+
+describe('generated plugin bundle', () => {
+  it('contains every required native surface with deterministic paths', () => {
+    expect(files).toHaveLength(28);
+    expect(byPath.size).toBe(files.length);
+    expect([...byPath.keys()]).toEqual([
+      '.factory-plugin/plugin.json',
+      'mcp.json',
+      'README.md',
+      'skills/omd-role-guide/SKILL.md',
+      'commands/omd-roles.md',
+      'hooks/hooks.json',
+      'hooks/omd-hook.mjs',
+      'output-styles/omd-evidence.md',
+      'runtime/omd.mjs',
+      'runtime/catalog.json',
+      ...ROLE_CATALOG.map((role) => `droids/${role.droidName}.md`),
+    ]);
+    expect(files.some((file) => file.path.endsWith('.ts'))).toBe(false);
+  });
+
+  it('writes one valid droid per generated role and no duplicate names', () => {
+    const names = new Set<string>();
+    for (const role of ROLE_CATALOG) {
+      const path = `droids/${role.droidName}.md`;
+      const markdown = byPath.get(path);
+      expect(markdown).toBeDefined();
+      const parsed = parseDroidMarkdown(markdown ?? '');
+      expect(parsed.frontmatter.name).toBe(role.droidName);
+      expect(parsed.frontmatter.model).toBe('inherit');
+      expect(parsed.frontmatter.tools).toEqual([...role.allowedTools]);
+      expect(names.has(parsed.frontmatter.name)).toBe(false);
+      names.add(parsed.frontmatter.name);
+    }
+    expect(names.size).toBe(18);
+  });
+
+  it('registers all documented hook events with the plugin-root variable', () => {
+    const hooks = jsonObject('hooks/hooks.json');
+    expect(Object.keys(hooks)).toEqual([...PLUGIN_HOOK_EVENTS]);
+    for (const event of PLUGIN_HOOK_EVENTS) {
+      const groups = hooks[event];
+      expect(Array.isArray(groups)).toBe(true);
+      const serialized = JSON.stringify(groups);
+      expect(serialized).toContain('${DROID_PLUGIN_ROOT}/hooks/omd-hook.mjs');
+      expect(serialized).not.toContain('--skip-permissions-unsafe');
+    }
+    expect(byPath.get('hooks/omd-hook.mjs')).toContain('process.stdin');
+  });
+
+  it('ships a dependency-free runtime and generated metadata', () => {
+    const runtime = byPath.get('runtime/omd.mjs') ?? '';
+    expect(runtime.startsWith('#!/usr/bin/env node')).toBe(true);
+    expect(runtime).toContain('1.2.3');
+    expect(runtime).not.toContain('@omd/');
+    expect(runtime).not.toContain('typescript');
+
+    const catalog = jsonObject('runtime/catalog.json');
+    const roles = catalog['roles'];
+    expect(Array.isArray(roles)).toBe(true);
+    expect(roles as unknown[]).toHaveLength(18);
+    expect(catalog['version']).toBe('1.2.3');
+  });
+
+  it('keeps skill, command, droid and style names distinct', () => {
+    const surfaces = new Set<string>();
+    for (const file of files) {
+      if (file.path.startsWith('skills/')) surfaces.add(file.path.split('/')[1] ?? '');
+      if (file.path.startsWith('commands/')) {
+        surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
+      }
+      if (file.path.startsWith('droids/')) {
+        surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
+      }
+      if (file.path.startsWith('output-styles/')) {
+        surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
+      }
+    }
+    expect(surfaces.size).toBe(18 + 3);
+    const skill = byPath.get('skills/omd-role-guide/SKILL.md') ?? '';
+    expect(skill).toContain('omd-role-guide');
+    expect(skill).toContain('omd-executor');
+    expect(byPath.get('commands/omd-roles.md')).toContain('$ARGUMENTS');
+  });
+
+  it('rejects invalid versions and case-insensitive path collisions', () => {
+    expect(() => generatePluginBundle({ version: 'not-semver' })).toThrow();
+    expect(
+      generatedPluginBundleSchema.safeParse([
+        { path: 'droids/omd-executor.md', content: 'a' },
+        { path: 'droids/OMD-EXECUTOR.md', content: 'b' },
+      ]).success,
+    ).toBe(false);
+    expect(
+      generatedPluginBundleSchema.safeParse([{ path: 'droids/../escape.md', content: 'a' }])
+        .success,
+    ).toBe(false);
+  });
+});
