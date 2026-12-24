@@ -1,0 +1,113 @@
+# T019 live Stop-continuation probe
+
+Date: 2026-12-24
+Host: Windows 11, Droid CLI 1.41.0, Node v24.19.0
+Model: gpt-6.1-sol
+Fixture: throwaway Git project plus a temporary local marketplace containing the generated
+`plugins/oh-my-droid` bundle.
+
+## Install
+
+```text
+$ droid plugin marketplace add <temp>\marketplace
+Successfully added marketplace: marketplace
+
+$ droid plugin install oh-my-droid@marketplace --scope project
+Successfully installed oh-my-droid@marketplace (my1dsax)
+
+$ droid plugin list --scope project
+PLUGIN                   STATUS    SOURCE   VERSION
+oh-my-droid@marketplace  Enabled   project  my1dsaxc
+core@factory-plugins      disabled  project  e3ff29f752fb
+```
+
+## First turn
+
+```text
+$ droid exec --auto low --model gpt-6.1-sol --output-format json \
+    "Reply with exactly OK and do not use tools."
+exit 0
+{"type":"result","subtype":"success","is_error":false,"result":"OK",
+ "session_id":"dc686c77-d2c6-493e-821f-8c7c5c30d346",
+ "completion_reason":"completed","cli_version":"1.41.0","protocol_version":"1.509.0"}
+```
+
+The first turn had no OMD hook binding, so the hook was a no-op.
+
+## Seeded active binding
+
+```json
+{
+  "schemaVersion": 1,
+  "sessionId": "dc686c77-d2c6-493e-821f-8c7c5c30d346",
+  "runId": "0f0fdeca-bb4e-46f0-a4c3-312e4f0d82a1",
+  "status": "executing",
+  "pendingTasks": 1,
+  "cancelled": false,
+  "continuation": {
+    "attempts": 0,
+    "maxAttempts": 1,
+    "cooldownMs": 0
+  }
+}
+```
+
+Path: `.omd/hooks/sessions/<sha256(session_id)>.json`.
+
+## Resumed turn with the active binding
+
+```text
+$ droid exec -s dc686c77-d2c6-493e-821f-8c7c5c30d346 --auto low \
+    --model gpt-6.1-sol --output-format json \
+    "Reply with exactly OK again and do not use tools."
+exit 0
+{"type":"result","subtype":"success","is_error":false,
+ "duration_ms":71345,"num_turns":29,"turn_assistant_message_count":8,
+ "result":"The run lists one pending task but provides no task details. The only defined task, replying `OK`, is already complete. No files were changed.",
+ "session_id":"dc686c77-d2c6-493e-821f-8c7c5c30d346",
+ "completion_reason":"completed","cli_version":"1.41.0","protocol_version":"1.509.0"}
+```
+
+The model's answer quotes the pending-task wording from the hook's Stop reason. The hook did not
+invent work or edit files; the continuation was one bounded turn.
+
+Final binding:
+
+```json
+{
+  "schemaVersion": 1,
+  "sessionId": "dc686c77-d2c6-493e-821f-8c7c5c30d346",
+  "runId": "0f0fdeca-bb4e-46f0-a4c3-312e4f0d82a1",
+  "status": "executing",
+  "pendingTasks": 1,
+  "cancelled": false,
+  "continuation": {
+    "attempts": 1,
+    "maxAttempts": 1,
+    "cooldownMs": 0,
+    "lastContinuationAt": "2026-12-24T09:51:24.280Z"
+  }
+}
+```
+
+The `.seen/` directory contains the claimed event `f8ed0bde0504ed6f80034f192c9d8691f44f9e4fa179c49b887560039c8ec129`.
+The final counter stayed at one. A second Stop in the same turn is refused by the
+`stop_hook_active` re-entry guard, and a later turn is refused because `attempts` equals
+`maxAttempts`; no second increment or claim was observed.
+
+## Cleanup
+
+```text
+$ droid plugin uninstall oh-my-droid@marketplace --scope project
+Successfully uninstalled oh-my-droid@marketplace
+$ droid plugin marketplace remove marketplace
+Successfully removed marketplace: marketplace
+$ droid plugin list --scope project
+PLUGIN                STATUS    SOURCE   VERSION
+core@factory-plugins  disabled  project  e3ff29f752fb
+$ droid plugin marketplace list
+No marketplaces registered.
+```
+
+The temporary fixture was removed. No project or user plugin configuration remains beyond the
+pre-existing `core@factory-plugins` entry.

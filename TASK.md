@@ -23,7 +23,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | VERIFIED |
 | T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | VERIFIED |
 | T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | VERIFIED |
-| T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
+| T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | VERIFIED |
 | T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | VERIFIED |
 | T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | VERIFIED |
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | VERIFIED |
@@ -226,7 +226,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - `pnpm build` regenerates the bundle; `pnpm check:plugin` detects drift and stale files in CI. No TypeScript runtime is shipped.
 - Live packaged smoke: installed from a temporary local marketplace, `/omd-roles` returned all 18 roles (Droid session `4a352919-2c4a-48fc-ab7e-7bc6196e4aca`), then plugin and marketplace were removed.
 - Gates: format, lint, typecheck, test (41 files / 467 tests), build, bundle check and manifest verification all exit 0.
-- Limitation: the hook entry point is a safe placeholder until T019; only the role-guide command/skill is implemented. Only Windows executed.
+- Limitation: the hook entry point was a safe placeholder at T018; T019 replaced it with the bounded bridge. Only the role-guide command/skill is implemented. Only Windows executed.
 
 ### T015 — BLOCKED (live credential), mock contract complete
 - Evidence: `docs/evidence/T015/`; owner leader.
@@ -266,3 +266,13 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Real probes on Windows 11: `droid` 1.41.0, all nine packaged hook events, model probe exit 0, SDK 0.12.0 types compile; the OMD plugin is not installed in the repository, so the recorded real report is honestly `not-ready` on `plugin-scope`. No live auth or model request was made.
 - Gates: format, lint, typecheck, test (46 files / 516 tests), build, bundle check and manifest verification all exit 0.
 - Limitation: core evaluator only; `/omd-doctor` CLI wiring and probe collection remain later work. Live SDK auth stays blocked by T003 (`FACTORY_API_KEY`). Only Windows executed.
+
+### T019 — VERIFIED
+- Evidence: `docs/evidence/T019/`; owner leader.
+- Added strict schemas for all nine documented hook events with a 1 MiB cap, fatal UTF-8 decoding and diagnostics limited to field paths/issue codes. `runHook` is a pure bridge with injected clock, bindings and atomic event ledger.
+- Continuation requires an exact owned session, a continuable active run, remaining tasks, an unused attempt and an expired cooldown. Foreign sessions, terminal/cancelled runs, empty work, `stop_hook_active` re-entry, replay and concurrent delivery are no-ops.
+- State is bound at `.omd/hooks/sessions/<sha256(session_id)>.json`; the generated dependency-free `hooks/omd-hook.mjs` revalidates it, claims the event with exclusive creation, increments attempts under a lock with atomic fsync/rename, and emits only a documented Stop block decision. All failure paths swallow to no-op.
+- Live packaged smoke: installed the generated bundle from a temporary marketplace, seeded one active binding for Droid session `dc686c77-d2c6-493e-821f-8c7c5c30d346`, resumed it and observed one real Stop continuation (`attempts: 1`, `maxAttempts: 1`, claim `.seen/f8ed0bde…`). Plugin and marketplace were removed afterward.
+- Concurrent runtime test spawns two real Node hook processes; exactly one continues and persists one attempt. Malformed state remains byte-identical.
+- Gates: format, lint, typecheck, test (48 files / 537 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: live `SubagentStop`/`Notification` payloads remain uncaptured because T004 is blocked; the runtime uses the same exact-session Stop path for SubagentStop but no live SubagentStop is claimed. The workflow runtime does not yet write bindings in normal operation, so the live probe seeded the documented state. User stop relies on the observed T004 behavior that Esc emits no Stop, plus the cancelled-state refusal; an active-workflow Esc rerun belongs to T036. Only Windows executed.

@@ -9,6 +9,7 @@ small metadata runtime and does not need TypeScript or a build step on the user 
 - `skills/omd-role-guide/SKILL.md`: generated role guide
 - `commands/omd-roles.md`: `/omd-roles` command
 - `hooks/hooks.json`: native lifecycle hook registration
+- `hooks/omd-hook.mjs`: dependency-free bounded Stop/SubagentStop continuation bridge
 - `output-styles/omd-evidence.md`: evidence-oriented output style
 - `runtime/omd.mjs`: dependency-free metadata runtime
 

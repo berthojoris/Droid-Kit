@@ -2,6 +2,7 @@ export * from './config/index.js';
 export * from './doctor/index.js';
 export * from './domain/index.js';
 export * from './evidence/index.js';
+export * from './hooks/index.js';
 export * from './platform/index.js';
 export * from './plugin/index.js';
 export * from './policy/index.js';

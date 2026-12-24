@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "dc686c77-d2c6-493e-821f-8c7c5c30d346",
+  "runId": "0f0fdeca-bb4e-46f0-a4c3-312e4f0d82a1",
+  "status": "executing",
+  "pendingTasks": 1,
+  "cancelled": false,
+  "continuation": {
+    "attempts": 1,
+    "maxAttempts": 1,
+    "cooldownMs": 0,
+    "lastContinuationAt": "2026-12-24T09:51:24.280Z"
+  }
+}

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { ROLE_CATALOG, type DroidRoleDefinition } from '../roles/catalog.js';
 import { renderDroidMarkdown } from '../roles/droid.js';
 
+import { HOOK_RUNTIME_SOURCE } from './hook-runtime.js';
+
 export const PLUGIN_NAME = 'oh-my-droid' as const;
 export const PLUGIN_DESCRIPTION =
   'Independent workflow orchestration for Factory Droid CLI' as const;
@@ -90,12 +92,6 @@ Load the \`omd-role-guide\` skill and list the generated roles, their policy and
 User arguments: $ARGUMENTS
 `;
 
-const hookStub =
-  (): string => `// Generated hook entry point. T019 replaces this with the bounded event bridge.
-process.stdin.resume();
-process.stdin.on('end', () => process.exit(0));
-`;
-
 const hookConfig = (): string =>
   json(
     Object.fromEntries(
@@ -180,7 +176,7 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     },
     {
       path: 'README.md',
-      content: `# Oh My Droid\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role catalog. It ships compiled JavaScript for its\nsmall metadata runtime and does not need TypeScript or a build step on the user machine.\n\n- \`droids/\`: ${String(roles.length)} native role droids\n- \`skills/omd-role-guide/SKILL.md\`: generated role guide\n- \`commands/omd-roles.md\`: \`/omd-roles\` command\n- \`hooks/hooks.json\`: native lifecycle hook registration\n- \`output-styles/omd-evidence.md\`: evidence-oriented output style\n- \`runtime/omd.mjs\`: dependency-free metadata runtime\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
+      content: `# Oh My Droid\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role catalog. It ships compiled JavaScript for its\nsmall metadata runtime and does not need TypeScript or a build step on the user machine.\n\n- \`droids/\`: ${String(roles.length)} native role droids\n- \`skills/omd-role-guide/SKILL.md\`: generated role guide\n- \`commands/omd-roles.md\`: \`/omd-roles\` command\n- \`hooks/hooks.json\`: native lifecycle hook registration\n- \`hooks/omd-hook.mjs\`: dependency-free bounded Stop/SubagentStop continuation bridge\n- \`output-styles/omd-evidence.md\`: evidence-oriented output style\n- \`runtime/omd.mjs\`: dependency-free metadata runtime\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
     },
     {
       path: 'skills/omd-role-guide/SKILL.md',
@@ -196,7 +192,7 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     },
     {
       path: 'hooks/omd-hook.mjs',
-      content: hookStub(),
+      content: HOOK_RUNTIME_SOURCE,
     },
     {
       path: 'output-styles/omd-evidence.md',
