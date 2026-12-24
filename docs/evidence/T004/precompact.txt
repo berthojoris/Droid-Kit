@@ -1,0 +1,14 @@
+Droid CLI 1.41.0, Windows 11, 2026-12-24.
+
+Session 969463c4-ab36-4851-943c-5c9420ea6df1:
+  1. Prompt "Say READY and nothing else." completed.
+  2. TUI command `/compact` opened a confirmation dialog.
+  3. Enter confirmed; TUI reported "Compacted 391 tokens".
+  4. Hook record: PreCompact at 2026-12-24T07:07:22.198Z, trigger "manual".
+  5. Immediate next hook record: SessionStart at 2026-12-24T07:07:23.737Z, source "compact".
+
+Conclusion: manual compaction emits PreCompact before the post-compact SessionStart. The
+`PostCompact` event is not part of the documented event list and was not registered.
+
+Not captured: automatic compaction. Its PreCompact trigger value remains unknown until a real
+automatic compaction is observed.

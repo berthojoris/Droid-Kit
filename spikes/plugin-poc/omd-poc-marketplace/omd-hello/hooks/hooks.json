@@ -72,5 +72,41 @@
         }
       ]
     }
+  ],
+  "PreCompact": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "SessionEnd": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "Notification": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
   ]
 }

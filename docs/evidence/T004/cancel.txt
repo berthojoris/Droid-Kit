@@ -1,0 +1,14 @@
+Droid CLI 1.41.0, Windows 11, 2026-12-24.
+
+Interactive session 69fa1c98-a75a-473d-9123-f069156225b8:
+  1. SessionStart, source "startup".
+  2. UserPromptSubmit for a long counting request.
+  3. User pressed Esc after 3 seconds during generation.
+  4. TUI displayed "Request cancelled by user".
+  5. No Stop hook fired.
+  6. No second UserPromptSubmit, Stop, or continuation hook fired.
+  7. SessionEnd fired later with reason "other" when the TUI closed.
+
+Conclusion: native user cancellation bypasses Stop and did not cause an automatic turn relaunch in
+this probe. The probe had no active OMD workflow, so workflow-specific relaunch prevention remains
+to be proven by the T019 hook bridge and T036 cancellation tests.

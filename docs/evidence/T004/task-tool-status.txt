@@ -1,0 +1,11 @@
+# Task tool status by autonomy (Droid CLI 1.41.0, gpt-6.2-sol)
+
+## auto low
+
+  • Task - status: blocked
+
+## auto medium
+
+  • Task - status: blocked
+
+The native Task tool is blocked by policy in both modes, so a real SubagentStop payload cannot be produced in this environment.

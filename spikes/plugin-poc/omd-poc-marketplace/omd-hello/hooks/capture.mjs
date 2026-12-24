@@ -34,7 +34,9 @@ const record = {
   toolExecutionCount: input.tool_execution_count,
   callingSessionId: input.calling_session_id,
   source: input.source,
-  trigger: input.trigger
+  trigger: input.trigger,
+  reason: input.reason,
+  hasMessage: typeof input.message === 'string'
 };
 
 await appendFile(

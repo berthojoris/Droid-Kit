@@ -1,0 +1,16 @@
+Droid CLI 1.41.0, Windows 11, 2026-12-24.
+
+One-shot exec, session d54840fb-dd46-478e-8990-59987f0d52f3:
+  SessionEnd at 2026-12-24T07:03:59.134Z, reason "other".
+
+Resumed one-shot exec, same session:
+  SessionEnd at 2026-12-24T07:04:23.102Z, reason "other".
+
+Interactive TUI closed with Ctrl+C (session 69fa1c98-a75a-473d-9123-f069156225b8):
+  SessionEnd at 2026-12-24T07:06:21.067Z, reason "other".
+
+Interactive TUI after manual compact (session 969463c4-ab36-4851-943c-5c9420ea6df1):
+  SessionEnd at 2026-12-24T07:07:55.410Z, reason "prompt_input_exit".
+
+Conclusion: SessionEnd is emitted for one-shot and interactive termination. Do not depend on a
+single reason value; persist the observed reason and treat unknown values as diagnostic data.

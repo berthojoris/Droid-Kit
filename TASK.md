@@ -1,17 +1,17 @@
 # TASK — Implementation backlog
 Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only when its acceptance row was exercised. ID Tnnn; update status (PENDING / IN_PROGRESS / BLOCKED / VERIFIED / COMPLETE), owner, evidence link, changed files, commit, notes on each item. Dependency numbers refer to task IDs. 'All core' means completion of relevant M1–M6 runtime items. Each row has concrete acceptance; separate additional subtasks without renumbering.
 
-M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 IN_PROGRESS. Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
+M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
 | T001 | R03,R19 | — | Discovery & version pin | Capture sanitized help, SDK types, supported Node/OS, exact repo baseline; build compatibility manifest | CLI/version/help fixture + actual SDK compile; model availability explicitly recorded | VERIFIED |
 | T002 | R01 | 001 | Native plugin POC | Build minimal factory manifest, skill, read-only droid and hook in scratch marketplace | Install/discover/execute/uninstall in isolated authorized profile; no existing config loss | VERIFIED |
 | T003 | R03,R04 | 001 | SDK POC | Verify own auth session, types, streaming, interrupt, tool scoping and reasonings | Actual bounded read-only smoke or explicit live blocker; cancel and unknown model tests | BLOCKED |
-| T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | IN_PROGRESS |
+| T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | BLOCKED |
 | T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | VERIFIED |
 | T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | VERIFIED |
-| T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | PENDING |
+| T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | IN_PROGRESS |
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | PENDING |
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
 | T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | PENDING |
@@ -104,10 +104,12 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Safe next action: provide `FACTORY_API_KEY` through the environment or an approved secret store, then run `node spikes/sdk-probe/run-probe.mjs`.
 - Remaining after unblock: live session, streaming, interrupt, tool scoping, reasoning, unknown-model behavior.
 
-### T004 — IN_PROGRESS
+### T004 — BLOCKED
 - Evidence: `docs/evidence/T004/`.
-- Captured: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse` (Read), `Stop`.
-- Remaining: `SubagentStop`, `PreCompact`, `SessionEnd`, user cancellation, and Linux/macOS plugin-root behavior.
+- Captured on Windows 11: `SessionStart` (startup, resume, compact), `UserPromptSubmit`, `PreToolUse`, `PostToolUse` (Read), `Stop`, `PreCompact` (manual), `SessionEnd` (`other`, `prompt_input_exit`), and user cancellation (Esc produced no `Stop` and no relaunch).
+- Blocked: real `SubagentStop` because the native `Task` tool is blocked by policy at low and medium autonomy; automatic `PreCompact` and `Notification` were not triggered; Linux/macOS plugin-root checks need those hosts.
+- Limitation: the cancellation probe had no active OMD workflow, so workflow relaunch prevention still requires T019/T036 integration tests.
+- Safe next action: run the same probe on Linux/macOS and when `Task` is policy-allowed; keep fixtures documented-only until then.
 
 ### T005 — VERIFIED
 - Pinned `oh-my-codex` v0.28.5 at tag object `be0d79379fb8eef807d916304305e58dfc01bf45`, peeled commit `6861cc7278851997c0d58f3fd095b3b81e3480d2`.
