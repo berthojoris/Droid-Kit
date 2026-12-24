@@ -17,7 +17,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | VERIFIED |
 | T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | VERIFIED |
 | T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | VERIFIED |
-| T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | PENDING |
+| T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | VERIFIED |
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | PENDING |
 | T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
 | T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | PENDING |
@@ -160,6 +160,15 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Added model catalog validation and routing through explicit, role and tier references; exact ids must exist and requested efforts must be advertised. Unsupported ids/efforts are typed blockers unless `allowFallback` is explicitly enabled; `inherit` remains host-owned. Resolved routing config excludes state paths and unrelated sections.
 - Gates: format, lint, typecheck, test (24 files / 316 tests), build and config+routing tests (32 tests) all exit 0.
 - Limitation: the catalog is injected; no live SDK `listModels` adapter is wired yet (T015).
+
+### T013 — VERIFIED
+- Evidence: `docs/evidence/T013/`; owner leader.
+- Added an evidence registry that validates declared artifacts by realpath containment, SHA-256 and size before writing an immutable, canonical record with a body digest.
+- Reading revalidates the digest; on-disk or in-memory tampering is rejected. Missing, malformed and path-traversing evidence ids are rejected before filesystem access.
+- Reviewer receipts bind the record digest and journal source; reviewer identity and session must differ from both the validator and author, and approval requires a passing record. `assertReceiptBinding` rejects stale sources and mismatched receipts.
+- `NodeEvidenceFs` uses exclusive create, fsyncs before success, preserves existing records on `EEXIST`, and removes only a partial file created by the same failed write.
+- Gates: format, lint, typecheck, test (28 files / 375 tests), build and evidence tests (16 tests) all exit 0.
+- Limitation: only Windows executed; artifact bytes are not copied into the record, so consumers must rehash before reuse.
 
 ### T011 — VERIFIED
 - Evidence: `docs/evidence/T011/`; owner leader, delegated to a worker subagent in an isolated worktree, then reviewed and integrated.
