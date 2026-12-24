@@ -1,5 +1,6 @@
 import { CORE_VERSION } from '@omd/core';
 
+import { missionCli } from './mission.js';
 import { operatorCommand } from './operator.js';
 import { planCardCommand, type CliIo } from './plan-card.js';
 
@@ -21,6 +22,9 @@ export const run = async (argv: readonly string[], io: CliIo = DEFAULT_IO): Prom
   }
   if (argv[0] === 'plan' && argv[1] === 'card') {
     return planCardCommand(argv.slice(2), io);
+  }
+  if (argv[0] === 'mission') {
+    return missionCli(argv.slice(1), io);
   }
   const operator = await operatorCommand(argv, io);
   if (operator !== undefined) return operator;

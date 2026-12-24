@@ -90,7 +90,7 @@ Vision is subject to model image capability. Test and verifier roles use scoped 
 | Team resume/status/shutdown (status observational) | stable JSON read-only status, durable cancel and resume classification; live team lifecycle remains blocked by the T032 worker gate | T036,T046 |
 | Ultragoal ledger/revision/strict gate/steer | native local ledger, strict evidence, plan changes; read-only goal status is wired, mutations remain core API | T029,T034,T046 |
 | /goal default aggregate/per-story | OMD goal IDs and aggregate/subtask tracking; no private Codex API | T029 |
-| mission queue runner / dry-run / mark / rerun | sequential local prompt batch (not Factory Missions) | T047 |
+| mission queue runner / dry-run / mark / rerun | sequential local prompt batch with exact-input fingerprint, mission lock, attempt evidence, cancellation/deadline and manual reconciliation; plan/control/dry-run implemented, live engine run blocked by T032, not Factory Missions | T047 |
 | supervision | scoped read-only diagnostics and optional analysis/drafts; no default publish | T050 |
 | session search/export/friction/usage | own sanitized events, coverage unknown where native unavailable | T048 |
 | session timeline/turns/compare | matched tool events, bounded durations, failure/unknown comparison | T049 |
