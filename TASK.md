@@ -13,7 +13,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | VERIFIED |
 | T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | VERIFIED |
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | VERIFIED |
-| T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
+| T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | VERIFIED |
 | T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | VERIFIED |
 | T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | VERIFIED |
 | T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | VERIFIED |
@@ -160,6 +160,16 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Added model catalog validation and routing through explicit, role and tier references; exact ids must exist and requested efforts must be advertised. Unsupported ids/efforts are typed blockers unless `allowFallback` is explicitly enabled; `inherit` remains host-owned. Resolved routing config excludes state paths and unrelated sections.
 - Gates: format, lint, typecheck, test (24 files / 316 tests), build and config+routing tests (32 tests) all exit 0.
 - Limitation: the catalog is injected; no live SDK `listModels` adapter is wired yet (T015).
+
+### T009 — VERIFIED
+- Evidence: `docs/evidence/T009/`; owner leader, initial implementation delegated to a worker subagent, then reviewed and hardened in the main tree.
+- Added a run lock with owner UUID, PID/host/start identity, heartbeat expiry and positive fencing token; live, foreign-host and unverified owners are refused, while an expired dead owner or a provably reused PID permits takeover.
+- A short-lived exclusive guard serialises takeover, renew and release. Review found and fixed a double-steal race in the worker version; the guard plus atomic replacement replaces the unsafe archive flow.
+- Real Windows testing exposed transient `EPERM` on replace while readers were active; replacement retries with bounded backoff under the guard.
+- Corrupt locks and guards fail closed and remain byte-identical; release verifies owner, token and acquisition instant before unlinking.
+- Task leases reject missing/expired/foreign/stale claims; `nextTaskLease` raises the token above the prior claim and attempt count.
+- Gates: format, lint, typecheck, test (31 files / 405 tests), build and state tests (8 files / 82 tests) all exit 0; real-filesystem concurrency test passed 20 consecutive runs.
+- Limitation: a clean release starts a new token chain; Node's portable probe cannot read process start instants, so PID reuse with a live null-start owner fails closed. Only Windows executed.
 
 ### T013 — VERIFIED
 - Evidence: `docs/evidence/T013/`; owner leader.
