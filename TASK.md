@@ -14,7 +14,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | VERIFIED |
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | VERIFIED |
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
-| T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | IN_PROGRESS |
+| T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | VERIFIED |
 | T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | IN_PROGRESS |
 | T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | IN_PROGRESS |
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | PENDING |
@@ -147,4 +147,10 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Corrupt final tails are quarantined with fsync before repair; invalid middle lines, duplicate ids, chain breaks and mixed run ids leave the file unchanged.
 - Gates: format, lint, typecheck, test (24 files / 316 tests), build and state tests (5 files / 52 tests) all exit 0.
 - Limitation: cross-process exclusion is T009; same-size external rewrites are not detected by the size witness.
+
+### T010 — VERIFIED
+- Evidence: `docs/evidence/T010/`; owner leader.
+- Added a pure policy layer: cancellation precedence, run/task deadlines, per-run budget overrides with settings caps, worker/turn/attempt limits, agent tool allowlists, read-only-role write denial, typed denials, budget snapshots with cost explicitly unknown, and failure classification that never retries permission or organization denials and reconciles unknown outcomes.
+- Gates: format, lint, typecheck, test (24 files / 316 tests), build and policy tests (23 tests) all exit 0.
+- Limitation: cost/token totals remain unknown; no billing total is inferred.
 
