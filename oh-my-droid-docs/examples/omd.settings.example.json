@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "execution": {
+    "backend": "auto",
+    "maxWorkers": 3,
+    "workerCap": 8,
+    "maxRetries": 2,
+    "taskTimeoutMs": 1800000,
+    "runTimeoutMs": 7200000,
+    "qaMaxCycles": 5,
+    "autonomy": "inherit"
+  },
+  "models": {
+    "tiers": {
+      "light": "inherit",
+      "medium": "inherit",
+      "heavy": "inherit"
+    },
+    "roles": {
+      "executor": "inherit",
+      "team-executor": "inherit",
+      "code-reviewer": "inherit"
+    },
+    "allowFallback": false
+  },
+  "features": {
+    "workstreams": false,
+    "mcp": false,
+    "externalAdvisors": false,
+    "notifications": false,
+    "visualBrowser": false
+  },
+  "logging": {
+    "retentionDays": 14,
+    "includeTranscripts": false,
+    "redact": true
+  },
+  "git": {
+    "isolateWriters": true,
+    "autoPush": false
+  }
+}

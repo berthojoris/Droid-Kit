@@ -1,0 +1,16 @@
+# Operations and recovery
+## Operator playbook
+1. Run doctor: static prerequisites, scope/manifest/hooks, valid SDK/exec, model capabilities, state schema and lock ownership, permissions, worktree. --live optional bounded request; report installed-vs-runtime readiness separately.
+2. Before launch inspect effective config, branch/base, target actions, budget, environment and required integrations. New run UUID; read status via CLI or HUD.
+3. Monitor phase, remaining tasks, worker count, last heartbeat/state freshness, duration, actual capability, model and cost coverage, pending approvals. A 'working' report is not proof process is alive. Status commands never mutate task or lock.
+4. Blocker: diagnose specific task; mark blocked, continue unrelated tasks. Resume only after reconcile engine ID, worktree, plan revision and lease; no duplicate launches. If state corrupted, quarantine and restore valid journal prefix, never delete unknown files. User must approve forced cleanup of own dirty worktrees.
+5. Cancel: durable cancel flag first, stop scheduling, interrupt tracked sessions and wait bounded. If orphan uncertain, report manual inspect; no force kill by name. Cancellation always independent of completion proof.
+
+## Session intelligence
+Store local correlation IDs, project path (redacted where required), session/run ID, tool ID, event time/duration, result/failure/unknown, context compaction indicator and counts if native exposes. Search by sanitized local content only with scope. Export explicit file, redact by default, no overwrite. Usage snapshots cumulative per unique session, distinguish cached/reasoning subsets, no billing or period totals from last activity. Timeline pairs calls/results, unmatched known; turns wall time vs union of tool intervals, compare baseline/candidate comparable coverage and threshold. Friction rework, denied calls and retries, no guessed cost. Supervision defaults current scope, can opt-in wider local project; report diagnostic drafts locally, no issue upload. Read-only monitor cannot reclaim lock.
+
+## Mission batch
+Markdown checklist/JSON input parsed exact schema, validate/dry-run, store content hash and ordered task IDs; execute only approved tasks in sequence; record status and exit evidence; resume original saved input and verify fingerprint; rerun specific failed task after user intent, never automatically run completed batch. No dependence on Factory Missions.
+
+## Integrations
+Wiki Markdown-first stored project-local, source metadata, keyword search/tags/links, lint broken links, approved auto-capture excludes sensitive content. Notifications disabled default; webhook, Discord, Telegram, Slack and OpenClaw/Clawdbot bridge optional, custom command argv only, secret env reference, explicit test delivery, rate limit/timeouts, idempotency event ID. External advisors optional and installed separately; no code transmission without explicit scope. Tool utilities TypeScript diagnostics, shell-native bounded summary, CodeGraph mode off by default; don't install/index automatically. MCP local stdio service optional, restrict schema and root, no arbitrary shell or secrets. Factory Workstreams optional: verify org feature and target machine policy, list after ambiguous start before retry, no assumption local desktop-only workstream available through CLI.

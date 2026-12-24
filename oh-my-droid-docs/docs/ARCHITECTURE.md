@@ -1,0 +1,81 @@
+# Architecture and engineering design
+
+## Boundary
+```mermaid
+flowchart TD
+ U[User in Droid CLI] --> P[Native plugin skills and droids]
+ P --> C[OMD runtime facade]
+ H[Native hooks] --> C
+ O[Optional omd CLI / MCP] --> C
+ C --> S[Workflow state and policy]
+ C --> E[Scheduler and evidence]
+ E --> D[Droid adapter SDK or exec]
+ D --> F[Factory runtime and configured models]
+ E --> G[Git worktree / validators]
+ S --> J[Local journal and snapshots]
+```
+Native Droid owns models, sessions and effective permissions; OMD owns workflow intent, task DAG, artifacts, evidence, and cancel/retry bookkeeping. No attempt to change host goal state. Engine-neutral core supports only actual Droid engine in production; fake engine for tests. No model role may bypass host.
+
+## Package boundaries
+- core: Domain entities, workflow transitions, DAG validation, scheduler, lease fencing, policy, budget, validation, event projection. No SDK imports or direct process spawn.
+- droid-adapter: capability probe, session create/resume/stream/interrupt, exact role/model/tool options; normalize events, sanitize; SDK primary, exec fallback. Live SDK types and flags checked at T001. A Task adapter uses parent native Task; unsupported lifecycle is explicit.
+- filesystem/git-adapter: canonical root, atomic JSON, append journal, own file registry, locks, worktree creation/integration, subprocess tree cleanup.
+- plugin facade: generated manifest, skills and droids; native hooks parse strict input, resolve session run, call service bounded. No heavy or network work in synchronous hook. MCP optional stdio facade with typed, scoped operations.
+- cli: setup, doctor, launch/status/cancel/resume, plan/mission and diagnostics; exit codes and JSON stable. Dashboard reads state only. Integrations: separate notification, advisory, Workstreams, wiki adapters.
+- testing: dependency injection ports; fake clocks, fake engine and process runner; platform fixtures.
+
+## Proposed internal API (not Factory API)
+```ts
+type Capability = 'session' | 'stream' | 'interrupt' | 'tools' | 'worktree' | 'vision' | 'usage' | 'workstreams';
+interface EnginePort {
+  discover(): Promise<CapabilityReport>;
+  start(spec: AgentSpec, signal: AbortSignal): Promise<SessionRef>;
+  resume(ref: SessionRef, spec: AgentSpec, signal: AbortSignal): Promise<SessionRef>;
+  events(ref: SessionRef, signal: AbortSignal): AsyncIterable<EngineEvent>;
+  interrupt(ref: SessionRef): Promise<void>;
+}
+interface StatePort {
+  read(runId: string): Promise<RunSnapshot>;
+  append(runId: string, expectedRevision: number, event: WorkflowEvent): Promise<number>;
+}
+interface ValidatorPort {
+  evaluate(spec: ValidatorSpec, context: RunContext, signal: AbortSignal): Promise<Evidence>;
+}
+```
+AgentSpec constrains role, cwd, allowed tools, model ID, autonomy, effort, timeout, task ID, prompt reference. SessionRef holds opaque ID/backend; never includes keys. All messages are versioned and schema-validated. Distinguish model reports from verified check results.
+
+## Storage design
+```
+.omd/
+  settings.json             # OMD-owned config, no keys
+  registry.json             # run index only; derived/rebuildable
+  runs/<uuid>/
+    brief.md spec.md plan.md
+    snapshot.json           # projection at event rev
+    events.jsonl            # append-only source of truth
+    lock.json               # lease + owner + fencingToken
+    tasks/<id>.json         # derived materialized view only
+    evidence/<id>.json      # immutable bound evidence
+    agents/<id>.json        # sanitized ID/session mapping
+    logs/                   # redacted + rotation
+  wiki/
+```
+Run identity binds canonical project path + Git common dir + worktree + run UUID. OMD state separate from .factory and .omx. State root outside checkout allowed via explicit configuration, avoid repo tracking via .gitignore. Separate per-run directories; never use shared global writable session pointer by default. JSONL events include schemaVersion, eventId, runId, revision, UTC time, actor, type, payload, previous hash; hash chain diagnostic not cryptographic authorization. Fsync writes; atomic temp+rename in same volume; test Windows sharing violations. A partial final journal line is quarantined, prior valid prefix restored; corruption earlier in journal stops and requires explicit recovery. Snapshot rebuilt from journal; no mutation of immutable proof. Atomic lock with nonce/PID/start identity and heartbeat; stale PID alone insufficient to reclaim, fencing revision rejects expired owner. One integrator and one event writer. Commands are idempotent via operation ID; uncertain outcomes reconcile against engine/session/worktree before retry.
+
+## Workflow state machine
+Run: created -> clarifying -> planning -> reviewing-plan -> ready -> executing -> verifying -> reviewing-code -> completed.
+Allowed alternatives: planning/advisory -> planned (no edits); any active -> blocked/failed/cancelling -> cancelled; blocked/failed -> resumed after explicit authorization as needed; completed/cancelled terminal (new run for continuation). Evidence-backed replan increments plan revision and invalidates stale dependent evidence; retain old events. Stop hooks only ask to continue if active, owned and bounded; no locks after terminal.
+Task: pending -> ready -> leased -> running -> reported -> validating -> completed; failed retry -> ready (attempt+1); blocked, cancelled, superseded. Dependency cycle rejected at import. If a required dependency fails, downstream blocked. Completion only by leader, not worker. Heartbeat, lease expiry, bounded retry/backoff; no automatic rerun of external irreversible operation.
+Worker: created -> started -> working -> reported -> stopped; errors/stale/orphan monitored; task assignment and scoped worktree in worker contract. User stop triggers cancellation and waits bounded, kills only own tracked processes after graceful interrupt; never global process-kill.
+
+## Scheduler
+Topological sort DAG, choose ready tasks by priority then stable ID; limit concurrency and resource budget. Tasks declare write paths and dependencies; conflict graph detects overlap (including rename, generated lockfiles). For pure analysis, native Task can be used concurrently; for writes, SDK/exec session in dedicated git worktree off pinned base. Worktree starts with committed changes only; if dirty, ask to snapshot explicitly or serially handle authorized changes, never stash. Worktree names deterministic safe slug+UUID; path controlled, no symlink escape. Worker returns patch/commit and test evidence. Leader checks base, diff, scope and signatures, integrates sequentially, resolves or reports conflicts, reruns aggregate tests. Never auto-push. Keep failed worktree for inspection; clean only own clean worktrees by opt-in/approved cleanup.
+
+## Evidence schema
+evidenceId, run/task IDs, plan revision, repo base and resulting commit/diff SHA, command argv with secrets redacted, cwd root-relative, started/ended UTC, exitCode, status (pass/fail/unknown/blocked), artifact digest, test results, reviewer identity/session, notes. Artifact existence/hash checked by leader. Review follows independent reviewer + architecture reviewer for final high-risk gates. Plan review receipt binds plan exact bytes and revision; proof is lifecycle evidence not a security permission. If report is stale or different base, invalidate. No report alone closes goal.
+
+## Hook design
+Use native hook names/input/output only. SessionStart restore safe context for exact session; UserPromptSubmit parse explicit activation or ignore, distinguish literal docs/code examples and negation; PreToolUse policy checks on OMD-owned task scope only, never relax native; PostToolUse capture limited metadata; Stop/SubagentStop observe state and decide bounded continuation; PreCompact save pointers; SessionEnd cleanup; Notification opt-in. Hooks run concurrently: idempotent event IDs and lock short, no deadlock. User stop may bypass hooks; reconcile on next resume/doctor. Stop output decision:block only if work remains and budget not exhausted; prevent reentry storms with counter/cooldown. Unsupported/malformed input -> diagnostic, don't fake successful gate. Policy failures fail closed within relevant OMD action but cancel/repair remain available. Do not use local hooks as security authority.
+
+## Observability & limits
+Event IDs correlate engine session, task, tool call and duration; data unknown if engine doesn't supply. Budget/time/cost counters monotonic, default 3 workers/max 8, 2 retries, 30min task / 120min run, explicit opt-in for cost increments; hard cancel always wins. Do not promise actual token billing accuracy. Metrics emitted as structured JSON to local disk, no telemetry unless explicit. Document race between SDK turn result and background reports; wait on tracked worker completion instead of result alone.

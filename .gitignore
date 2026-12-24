@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.omd/
+.factory/settings.local.json
+.env
+.env.*
+!.env.example
+*.log
+spikes/**/node_modules/
+evidence/**/node_modules/

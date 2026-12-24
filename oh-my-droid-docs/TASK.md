@@ -1,0 +1,78 @@
+# TASK — Implementation backlog
+All items **PENDING**. This is a specification, not work already executed. ID Tnnn; update status (PENDING / IN_PROGRESS / BLOCKED / VERIFIED / COMPLETE), owner, evidence link, changed files, commit, notes on each item. Dependency numbers refer to task IDs. 'All core' means completion of relevant M1–M6 runtime items. Each row has concrete acceptance; separate additional subtasks without renumbering.
+
+| ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
+|---|---|---|---|---|---|---|
+| T001 | R03,R19 | — | Discovery & version pin | Capture sanitized help, SDK types, supported Node/OS, exact repo baseline; build compatibility manifest | CLI/version/help fixture + actual SDK compile; model availability explicitly recorded | PENDING |
+| T002 | R01 | 001 | Native plugin POC | Build minimal factory manifest, skill, read-only droid and hook in scratch marketplace | Install/discover/execute/uninstall in isolated authorized profile; no existing config loss | PENDING |
+| T003 | R03,R04 | 001 | SDK POC | Verify own auth session, types, streaming, interrupt, tool scoping and reasonings | Actual bounded read-only smoke or explicit live blocker; cancel and unknown model tests | PENDING |
+| T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | PENDING |
+| T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | PENDING |
+| T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | PENDING |
+| T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | PENDING |
+| T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | PENDING |
+| T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
+| T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | PENDING |
+| T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | PENDING |
+| T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | PENDING |
+| T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | PENDING |
+| T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | PENDING |
+| T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
+| T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | PENDING |
+| T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | PENDING |
+| T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | PENDING |
+| T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
+| T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | PENDING |
+| T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | PENDING |
+| T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | PENDING |
+| T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | PENDING |
+| T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | PENDING |
+| T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | PENDING |
+| T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | PENDING |
+| T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | PENDING |
+| T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | PENDING |
+| T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | PENDING |
+| T030 | R08,R17 | 011,014 | Git worktrees | Pinned base, generated safe names, dirty repo preservation, scope diff checks | Conflict/dirty base/junction fixture, no unauthorized stash | PENDING |
+| T031 | R08 | 009,010,029 | Scheduler | Topological ready queue, priorities, leases, retries/backoff and budget | Random DAG, dependency failure, concurrency cap property tested | PENDING |
+| T032 | R08 | 015,016,030,031 | Worker runtime | SDK isolated lane/native Task read-only bridge; ACK, mailbox, heartbeat/report | Two lanes complete, stale worker reaped; own processes only | PENDING |
+| T033 | R08,R09 | 013,030,032 | Integration leader | Verify scope/base, integrate serialized patches, independent aggregate tests | Conflicting changes block; no partial false success | PENDING |
+| T034 | R07 | 029,031,033 | Ultragoal | Goal loop, strict mode, team bridge, final cleanup/review gates | Multiple stories resume, incomplete reviewer/evidence cannot close | PENDING |
+| T035 | R07 | 023,025,034,019 | Autopilot | Parent phase ownership, handoffs, replan when evidence invalidates plan | E2E spec->review->execution->QA; no skipped phase or infinite loop | PENDING |
+| T036 | R05,R08,R20 | 019,032,034 | Cancel/recovery | Cancel flag, interrupt own workers, terminal state, resume reconcile | User stop, expired owner, crash, ambiguity and double launch tested | PENDING |
+| T037 | R09 | 013,032 | UltraQA | Validator flags, hostile fixture matrix, max five cycles, cleanup | Real fixture failure repaired, timeout and flaky scenario not false green | PENDING |
+| T038 | R09 | 017,013,033 | Code review | Read-only independent architecture and code review, findings and exact SHA, optional PR draft | Diff changed invalidates review; publish requires explicit permission | PENDING |
+| T039 | R09 | 037,038 | Anti-slop cleaner | Targeted behavior-preserving cleanup, before/after tests, reject unrelated edits | Regression rolled back own changes, evidence retained | PENDING |
+| T040 | R10 | 017,024 | Design skill | Canonical DESIGN.md and interaction/accessibility guidance | Owned design documented, no unsupported content copied | PENDING |
+| T041 | R10 | 034,037,040 | Visual Ralph | Reference consent, Playwright diff and semantic checks, visual budget, design tokens | Reproducible screenshot fixture; masks/threshold justified; denied reference blocked | PENDING |
+| T042 | R09 | 029,037 | Performance goal | Baseline metric evaluator, repeated trials, regression gate | Noise/benchmark fail blocks; pass requires measured artifact | PENDING |
+| T043 | R11 | 023,026,029 | Autoresearch | Validator script or independent architect mode, citations and artifacts | No self-certification; fail/unknown validator blocked | PENDING |
+| T044 | R12 | 011,017 | Git-master | Read-only advice, scoped local commits and approval for rewrite/push | Dirty state and remote publish consent tested | PENDING |
+| T045 | R12,R20 | 011,012 | Ask advisor | Opt-in local provider discovery, explicit scope, artifact and cost guard | Missing CLI clean blocker, no automatic install or secret transfer | PENDING |
+| T046 | R13 | 029,036 | Operator CLI | status/resume/cancel/team/goal commands, JSON stderr/exit convention | Status nonmutating and ambiguous IDs error | PENDING |
+| T047 | R13 | 031,046 | Mission runner | Ordered batch plan/dry-run/run/status/resume/rerun/mark, checks input fingerprint | No rerun completed task by accident; interruption safe | PENDING |
+| T048 | R14 | 008,015 | Session observability | Local sanitized event correlation, usage/search/export/friction | Partial data unknown, export private by default, redaction tests | PENDING |
+| T049 | R14 | 048 | Analytics | Timeline, turns, compare, regression thresholds, time coverage | Unpaired calls and missing durations reported; not billing totals | PENDING |
+| T050 | R14 | 049,022 | Supervision | Diagnostic active run scan, bounded optional analysis, drafts | No unintended public issue or cross-project content leakage | PENDING |
+| T051 | R13 | 046,049 | HUD | Read-only status, worker count/phase and stale state, presets | Does not mutate locks/tasks; Windows terminal tested | PENDING |
+| T052 | R12 | 008,020 | Wiki and skill management | Local Markdown CRUD/search/lint, scope/ownership, no secrets in capture | Reserved name and untrusted content handling, deletion confirmation | PENDING |
+| T053 | R15 | 010,048 | Notification gateway | Disable default; Discord Telegram Slack webhook/OpenClaw/Clawdbot/custom command opt-in, event dedupe | Mock retry, rate cap, secrets redacted, real delivery explicitly authorized | PENDING |
+| T054 | R16 | 011,017 | Shell/code intel | Bounded argv inspection, optional summary, TS diagnostics global+files, CodeGraph opt-in | No raw eval/auto indexing, diagnostic errors distinguish failed invocation | PENDING |
+| T055 | R16,R20 | 046,019 | Optional MCP/styles | Narrow local state/query tools, scope, schema and state version validation; output styles | MCP disabled default, malicious path/revision rejected; style not auth | PENDING |
+| T056 | R18 | 018,034,043 | Legacy catalog | Deprecated/merged routes and migration docs, retired explore, visual-verdict etc | Every legacy surface named; no automatic execution | PENDING |
+| T057 | R18 | 015,036 | Workstreams adapter | Feature gated unstable/REST supported methods, org check, explicit cloud/remote consent | Mock 403 and uncertain start reconciliation; live opt-in or experimental | PENDING |
+| T058 | R17 | 030,036,051 | Windows native | PowerShell/Git Bash PATH, spaces, CRLF, junction, process tree, atomic rename | Real Windows CI and authorized live smoke or declared blocker | PENDING |
+| T059 | R17 | 030,036 | Linux/macOS | CI actual OS, process cancellation/worktree/Unicode | Both matrix green; portability doc | PENDING |
+| T060 | R20 | all core | Threat tests | Injection, tampered state, credentials, symlink escape, denial, budgets and data redaction | No critical findings; regression suite passes | PENDING |
+| T061 | R19 | 018,021 | Packaging | Build dist, manifest/root, lock, third-party notices, tarball allowlist, marketplace fixture | Install from artifact on clean profile; no secrets/dev files | PENDING |
+| T062 | R19 | 061,058,059 | Release pipeline | CI gates, checksums/provenance, version, changelog and rollback | Dry release only; actual publish requires owner approval | PENDING |
+| T063 | R19 | 046,061 | Documentation | User install/upgrade/uninstall, examples, troubleshooting, settings schema and limitations | Examples tested with actual version or flagged proposal | PENDING |
+| T064 | R19,R20 | 060,063 | E2E pilot | Small Next.js/Laravel or KMP fixture, actual authorized Droid run budget, interruption and clean uninstall | Build & tests, session IDs, reviewer evidence, no out-of-scope edits | PENDING |
+| T065 | R19 | 064 | Final audit | All required skills/roles/operators, architecture, regression, release readiness | No unresolved P0/P1, no false green, explicitly labelled optional gaps | PENDING |
+| T066 | R01–R20 | 065 | Parity baseline refresh | Compare upstream pinned catalog/current changes, map each row to evidence/test/exception | All baseline rows documented; owners approve equivalents; release decision explicit | PENDING |
+
+## Task receipt template
+- Task ID, owner/agent, run ID, plan revision, status
+- Scope + file list, dependency evidence, model/effort/backend actually used
+- Commands with exit status, source/diff hash, reviewer, artifacts
+- Tests passed/failed/skipped and reason, blockers, known limitations
+- Next action; never mark complete on model prose alone.

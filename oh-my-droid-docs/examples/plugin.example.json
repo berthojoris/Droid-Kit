@@ -1,0 +1,13 @@
+{
+  "name": "oh-my-droid",
+  "description": "Independent workflow orchestration for Factory Droid CLI",
+  "version": "0.0.1",
+  "author": {
+    "name": "Project Maintainers"
+  },
+  "keywords": [
+    "droid",
+    "workflow",
+    "orchestration"
+  ]
+}
