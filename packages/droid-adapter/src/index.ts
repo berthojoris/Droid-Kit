@@ -9,3 +9,4 @@ export interface EngineProbe {
 }
 
 export * from './exec/index.js';
+export * from './sdk/index.js';

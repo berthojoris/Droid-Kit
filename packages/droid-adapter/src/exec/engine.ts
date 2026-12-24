@@ -1,14 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
-import path from 'node:path';
 
 import {
   PortError,
   agentSpecSchema,
   capabilityReportSchema,
   engineEventSchema,
-  realPathInside,
   runProcess,
   startLineProcess,
   systemClock,
@@ -22,7 +19,8 @@ import {
   type SessionRef,
 } from '@omd/core';
 
-import { DEFAULT_EXEC_PROMPT_FILE_MAX_BYTES, buildExecArgv } from './argv.js';
+import { readAgentPrompt } from '../prompt.js';
+import { buildExecArgv } from './argv.js';
 import {
   RpcEventMapper,
   sessionIdResultSchema,
@@ -74,30 +72,6 @@ class EventFactory {
     });
   }
 }
-
-const promptPathFor = async (spec: AgentSpec): Promise<string> => {
-  if (path.isAbsolute(spec.promptRef)) return spec.promptRef;
-  const candidate = path.resolve(spec.cwd, spec.promptRef);
-  try {
-    return await realPathInside(spec.cwd, candidate);
-  } catch (cause) {
-    throw new PortError('invalid-input', 'promptRef escapes the agent cwd', cause);
-  }
-};
-
-const readPrompt = async (spec: AgentSpec): Promise<string> => {
-  const promptPath = await promptPathFor(spec);
-  let text: string;
-  try {
-    text = await readFile(promptPath, 'utf8');
-  } catch (cause) {
-    throw new PortError('invalid-input', 'prompt file cannot be read', cause);
-  }
-  if (Buffer.byteLength(text, 'utf8') > DEFAULT_EXEC_PROMPT_FILE_MAX_BYTES) {
-    throw new PortError('invalid-input', 'prompt file exceeds the one MiB boundary');
-  }
-  return text;
-};
 
 /**
  * Droid CLI engine backed by the documented `stream-jsonrpc` protocol. It never uses a shell,
@@ -273,7 +247,7 @@ export class DroidExecEngine implements EnginePort {
     if (signal.aborted) throw new PortError('aborted', 'exec start was cancelled');
     const parsed = agentSpecSchema.safeParse(spec);
     if (!parsed.success) throw new PortError('invalid-input', 'agent spec is invalid');
-    const prompt = await readPrompt(parsed.data);
+    const prompt = await readAgentPrompt(parsed.data);
 
     let transport: ReturnType<typeof startLineProcess>;
     try {

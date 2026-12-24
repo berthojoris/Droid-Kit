@@ -19,7 +19,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | VERIFIED |
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | VERIFIED |
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | VERIFIED |
-| T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
+| T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | BLOCKED |
 | T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | VERIFIED |
 | T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | VERIFIED |
 | T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | VERIFIED |
@@ -227,4 +227,14 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Live packaged smoke: installed from a temporary local marketplace, `/omd-roles` returned all 18 roles (Droid session `4a352919-2c4a-48fc-ab7e-7bc6196e4aca`), then plugin and marketplace were removed.
 - Gates: format, lint, typecheck, test (41 files / 467 tests), build, bundle check and manifest verification all exit 0.
 - Limitation: the hook entry point is a safe placeholder until T019; only the role-guide command/skill is implemented. Only Windows executed.
+
+### T015 — BLOCKED (live credential), mock contract complete
+- Evidence: `docs/evidence/T015/`; owner leader.
+- Added `DroidSdkEngine` over the public SDK 0.12.0 `createSession`, `resumeSession`, `stream`, `updateSettings`, `interrupt`, `close`, `waitForBackgroundWork` and `listModels` surfaces, with a narrow injectable facade and lazy production loader.
+- Create options carry explicit cwd, model/effort/autonomy, allow-only `restrictToolIds` and an abort signal. Permission prompts always cancel; AskUser returns a validated cancellation.
+- Stream mapping covers assistant, tool call/result, usage, error and terminal result. Malformed known events produce `sdk-protocol` plus an `unknown` result. A passing result is withheld until background work settles; abort, timeout, idle interrupt and close are bounded.
+- Extracted the prompt-file realpath/one-MiB boundary into a shared adapter helper; exec tests still pass.
+- Gates: format, lint, typecheck, test (43 files / 483 tests), including 16 new SDK adapter tests, all exit 0. The adapter compiles against the installed SDK types.
+- Live smoke is BLOCKED by T003: `FACTORY_API_KEY` is absent and the SDK does not reuse the CLI login (`AuthenticationError`). No credential was searched for or extracted. Safe next action: provide a scoped key and run a bounded read-only SDK session.
+- Limitation: mock tests establish the contract only, not live compatibility; resumed sessions retain their creation-time tool list. Only Windows executed.
 

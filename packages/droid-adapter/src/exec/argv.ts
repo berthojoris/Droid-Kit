@@ -84,5 +84,3 @@ export const buildExecArgv = (options: ExecArgvOptions): string[] => {
   }
   return argv;
 };
-
-export const DEFAULT_EXEC_PROMPT_FILE_MAX_BYTES = 1_048_576;

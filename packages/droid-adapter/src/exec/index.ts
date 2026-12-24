@@ -1,8 +1,4 @@
-export {
-  DEFAULT_EXEC_PROMPT_FILE_MAX_BYTES,
-  buildExecArgv,
-  type ExecOutputFormat,
-} from './argv.js';
+export { buildExecArgv, type ExecOutputFormat } from './argv.js';
 export { DroidExecEngine, type DroidExecEngineOptions } from './engine.js';
 export {
   PERMISSION_OPTIONS,
