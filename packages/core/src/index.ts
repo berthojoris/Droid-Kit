@@ -6,6 +6,7 @@ export * from './hooks/index.js';
 export * from './interview/index.js';
 export * from './planning/index.js';
 export * from './ralplan/index.js';
+export * from './research/index.js';
 export * from './platform/index.js';
 export * from './plugin/index.js';
 export * from './policy/index.js';

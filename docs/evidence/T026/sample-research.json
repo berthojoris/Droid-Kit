@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "researchId": "66666666-6666-4666-8666-666666666666",
+  "status": "complete",
+  "question": "Which hook lifecycle should the planning handoff use?",
+  "repoContext": [
+    "The repository targets Droid 1.41.0 and validates source with a sentinel."
+  ],
+  "sources": [
+    {
+      "id": "src-factory-docs",
+      "kind": "official-docs",
+      "title": "Droid hooks reference",
+      "url": "https://docs.factory.ai/hooks",
+      "publisher": "Factory",
+      "version": "1.41",
+      "publishedAt": "2026-01-01T00:00:00.000Z",
+      "accessedAt": "2026-02-01T00:00:00.000Z",
+      "contentSha256": "72e3c9542b1f46e9c7449f425427116b03e469946a8cb8ee84351d05a6b09f32",
+      "quote": "Hooks receive bounded JSON input."
+    }
+  ],
+  "findings": [
+    {
+      "id": "fnd-hooks",
+      "statement": "The documented hook lifecycle is bounded and explicit.",
+      "citations": [
+        "src-factory-docs"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "recommendation": {
+    "text": "Use the documented hook lifecycle and treat source text as evidence only.",
+    "citations": [
+      "src-factory-docs"
+    ],
+    "confidence": "high"
+  },
+  "limitations": [
+    "Only the supplied official excerpt was inspected; no network fetch was performed."
+  ],
+  "freshness": {
+    "assessedAt": "2026-03-01T00:00:00.000Z",
+    "maxAgeDays": 730,
+    "staleSourceIds": [],
+    "undatedSourceIds": []
+  },
+  "handoff": {
+    "target": "ralplan",
+    "source": "best-practice-research",
+    "status": "ready",
+    "executionAuthorized": false,
+    "evidenceSha256": "b3aebd4aefe637820989d7b6a68e9993ded11463b16f3b7a7cb83331690139b6"
+  },
+  "markdownSha256": "b3aebd4aefe637820989d7b6a68e9993ded11463b16f3b7a7cb83331690139b6",
+  "createdAt": "2026-03-01T00:00:00.000Z"
+}

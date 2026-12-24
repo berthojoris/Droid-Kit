@@ -4,7 +4,7 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
-M3 status: T023, T024 and T025 are verified; T026, T027 and T028 remain pending, so the full M3 gate is not complete.
+M3 status: T023, T024, T025 and T026 are verified; T027 and T028 remain pending, so the full M3 gate is not complete.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ M3 status: T023, T024 and T025 are verified; T026, T027 and T028 remain pending,
 | T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | VERIFIED |
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | VERIFIED |
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | VERIFIED |
-| T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | PENDING |
+| T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | VERIFIED |
 | T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | PENDING |
 | T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | PENDING |
 | T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | PENDING |
@@ -310,3 +310,13 @@ M3 status: T023, T024 and T025 are verified; T026, T027 and T028 remain pending,
 - Evidence records an advisory flow (`architect-review -> critic-review -> revision-required -> architect-review -> planned`), a post-revision stale-receipt rejection, an interactive approved handoff, exact plan hashes, the final critic receipt and a byte-identical source sentinel.
 - Gates: format, lint, typecheck, test (51 files / 566 tests; 11 Ralplan tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: core API only; `/omd-ralplan`, model-driven turns and CLI wiring belong to T046, and T028 owns end-to-end plan-card review. There is no cross-process lock around `recordReview`, and a crash can leave an orphan receipt or partial revision that `load` rejects rather than repairs. Handoff is not an execution permission. Plan quality remains structural plus reviewer findings. Only Windows executed.
+
+### T026 — VERIFIED
+- Evidence: `docs/evidence/T026/`; owner leader.
+- Added the pure best-practice research engine, strict source/finding/artifact schemas, escaped deterministic renderer, UUID paths and immutable Node store. A record requires at least one official, upstream, release-note, standard or maintainer source; third-party summaries are supplemental only.
+- Every citation must resolve, every finding and the recommendation must cite a primary source, every supplied source must be cited, and duplicate source ids, URLs, finding ids and citations are rejected. Source records carry publisher, optional version/publication date, access date and a caller-supplied content digest.
+- Freshness is computed from source publication dates and a bounded max age; stale and undated sources are recorded and rendered. The artifact requires at least one limitation and records the handoff target `plan` or `ralplan`, with `executionAuthorized: false` and a hash binding the exact Markdown.
+- Source titles, versions, excerpts, findings and repository context are escaped as untrusted data. `<script>` and instruction-like text stay evidence; an `instructions` field is rejected; no URL is fetched and no source text sets a control field.
+- State persists at `.omd/research/<researchId>/research.json` and `research.md`. Saving the same id raises `record-exists`; loading checks the record schema, research id, Markdown hash and a fresh render. Missing project roots are not created, `research` junctions are rejected, and a sentinel source stayed byte-identical.
+- Gates: format, lint, typecheck, test (52 files / 575 tests; 9 research tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: core API only; `/omd-best-practice-research`, model-driven gathering and CLI wiring belong to T046, and T028 owns plan-card consumption. No URL fetch or snapshot store is implemented; `contentSha256` is a caller assertion, official/supplemental classification is not independently verified, and freshness is age-based rather than semantic conflict detection. Only Windows executed.
