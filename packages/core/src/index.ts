@@ -18,6 +18,7 @@ export * from './roles/index.js';
 export * from './routing/index.js';
 export * from './setup/index.js';
 export * from './state/index.js';
+export * from './worktrees/index.js';
 
 export const CORE_VERSION = '0.0.0' as const;
 

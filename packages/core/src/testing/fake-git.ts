@@ -9,6 +9,7 @@ import {
   gitCommitSchema,
   gitDiffSchema,
   gitRepositorySchema,
+  gitStatusSchema,
   gitWorktreeSchema,
   worktreeRequestSchema,
   type CommitRequest,
@@ -17,6 +18,7 @@ import {
   type GitDiff,
   type GitPort,
   type GitRepository,
+  type GitStatus,
   type GitWorktree,
   type WorktreeRequest,
 } from '../ports/index.js';
@@ -41,7 +43,9 @@ const isInside = (root: string, candidate: string): boolean => {
 /** In-memory Git facade. It models worktree ownership and expected-head conflicts, not objects. */
 export class FakeGit implements GitPort {
   private readonly repository: GitRepository;
-  private readonly worktrees = new Map<string, { worktree: GitWorktree; dirty: boolean }>();
+  private readonly worktrees = new Map<string, { worktree: GitWorktree; dirtyFiles: string[] }>();
+  private readonly commits = new Map<string, string[]>();
+  private rootDirtyFiles: string[] = [];
 
   constructor(options: FakeGitOptions) {
     this.repository = gitRepositorySchema.parse({
@@ -66,6 +70,9 @@ export class FakeGit implements GitPort {
   createWorktree(request: WorktreeRequest): Promise<GitWorktree> {
     return settle(() => {
       const parsed = this.parse(worktreeRequestSchema, request, 'worktree request');
+      if (!isInside(this.repository.root, parsed.path)) {
+        throw new PortError('invalid-input', 'worktree path is outside the repository');
+      }
       if (this.worktrees.has(parsed.path)) {
         throw new PortError('git-conflict', 'worktree path is already registered');
       }
@@ -80,7 +87,7 @@ export class FakeGit implements GitPort {
         base: parsed.base,
         head: parsed.base,
       });
-      this.worktrees.set(worktree.path, { worktree, dirty: false });
+      this.worktrees.set(worktree.path, { worktree, dirtyFiles: [] });
       return worktree;
     });
   }
@@ -91,7 +98,7 @@ export class FakeGit implements GitPort {
       if (!parsed.success) throw new PortError('invalid-input', 'worktree path is invalid');
       const entry = this.worktrees.get(parsed.data);
       if (entry === undefined) throw new PortError('invalid-input', 'worktree is not registered');
-      if (entry.dirty && !force) {
+      if (entry.dirtyFiles.length > 0 && !force) {
         throw new PortError('git-conflict', 'worktree has uncommitted changes');
       }
       this.worktrees.delete(parsed.data);
@@ -106,15 +113,19 @@ export class FakeGit implements GitPort {
       if (parsed.expectedHead !== undefined && parsed.expectedHead !== entry.worktree.head) {
         throw new PortError('git-conflict', 'worktree head does not match expectedHead');
       }
-      const commit = objectId(
-        [entry.worktree.head, parsed.message, parsed.paths.join('\0')].join('\0'),
-      );
+      if (parsed.paths.length === 0) {
+        throw new PortError('invalid-input', 'commit requires at least one path');
+      }
+      const parent = entry.worktree.head;
+      const commit = objectId([parent, parsed.message, parsed.paths.join('\0')].join('\0'));
+      const files = [...new Set(parsed.paths)].sort();
       entry.worktree = gitWorktreeSchema.parse({ ...entry.worktree, head: commit });
-      entry.dirty = false;
+      entry.dirtyFiles = [];
+      this.commits.set(commit, files);
       return gitCommitSchema.parse({
-        parent: entry.worktree.base,
+        parent,
         commit,
-        filesChanged: parsed.paths.length,
+        filesChanged: files.length,
       });
     });
   }
@@ -124,20 +135,61 @@ export class FakeGit implements GitPort {
       const parsed = this.parse(diffRequestSchema, request, 'diff request');
       const entry = this.worktrees.get(parsed.worktree);
       if (entry === undefined) throw new PortError('git-conflict', 'worktree is not registered');
+      const files = this.commits.get(parsed.result) ?? [];
       return gitDiffSchema.parse({
         base: parsed.base,
         result: parsed.result,
         sha256: digest(`${parsed.base}:${parsed.result}`),
-        filesChanged: entry.dirty ? 1 : 0,
+        filesChanged: files.length,
+        files,
       });
     });
   }
 
-  /** Test hook: mark a worktree dirty so non-forced cleanup is refused. */
-  markDirty(worktreePath: string): void {
+  status(worktreePath: string): Promise<GitStatus> {
+    return settle(() => {
+      const parsed = absolutePathSchema.safeParse(worktreePath);
+      if (!parsed.success) throw new PortError('invalid-input', 'worktree path is invalid');
+      let nested: { worktree: GitWorktree; dirtyFiles: string[] } | undefined;
+      for (const entry of this.worktrees.values()) {
+        if (
+          isInside(entry.worktree.path, parsed.data) &&
+          (nested === undefined || entry.worktree.path.length > nested.worktree.path.length)
+        ) {
+          nested = entry;
+        }
+      }
+      if (nested !== undefined) {
+        return gitStatusSchema.parse({
+          path: nested.worktree.path,
+          head: nested.worktree.head,
+          clean: nested.dirtyFiles.length === 0,
+          files: [...nested.dirtyFiles],
+        });
+      }
+      if (!isInside(this.repository.root, parsed.data)) {
+        throw new PortError('invalid-input', 'worktree is not registered');
+      }
+      return gitStatusSchema.parse({
+        path: this.repository.root,
+        head: this.repository.head,
+        clean: this.rootDirtyFiles.length === 0,
+        files: [...this.rootDirtyFiles],
+      });
+    });
+  }
+
+  /** Test hook: mark a worktree or the main checkout dirty, with optional changed paths. */
+  markDirty(worktreePath: string, files: readonly string[] = ['src/changed.ts']): void {
     const entry = this.worktrees.get(worktreePath);
-    if (entry === undefined) throw new PortError('invalid-input', 'worktree is not registered');
-    entry.dirty = true;
+    if (entry !== undefined) {
+      entry.dirtyFiles = [...files];
+      return;
+    }
+    if (!isInside(this.repository.root, worktreePath)) {
+      throw new PortError('invalid-input', 'worktree is not registered');
+    }
+    this.rootDirtyFiles = [...files];
   }
 
   private parse<T>(

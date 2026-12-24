@@ -229,7 +229,7 @@ describe('FakeGit', () => {
       commonDir: path.join(CWD, '.git'),
       head: REPO_BASE,
     });
-    const worktreePath = path.join(path.dirname(CWD), 'omd-fake-worktree');
+    const worktreePath = path.join(CWD, '.omd-fake-worktree');
     const worktree = await git.createWorktree({
       path: worktreePath,
       branch: 'omd/T014-ports',
@@ -237,6 +237,7 @@ describe('FakeGit', () => {
     });
     expect(worktree.head).toBe(REPO_BASE);
     expect((await git.discover(CWD)).head).toBe(REPO_BASE);
+    expect(await git.status(worktreePath)).toMatchObject({ clean: true, files: [] });
 
     const commit = await git.commit({
       worktree: worktreePath,
@@ -251,6 +252,7 @@ describe('FakeGit', () => {
       result: commit.commit,
     });
     expect(gitDiffSchema.parse(diff).sha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(diff.files).toEqual(['README.md']);
 
     await expect(
       git.commit({

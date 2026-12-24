@@ -8,7 +8,7 @@ import {
   sha256Schema,
 } from '../domain/index.js';
 
-const branchNameSchema = z
+export const branchNameSchema = z
   .string()
   .min(1)
   .max(200)
@@ -64,13 +64,35 @@ export const diffRequestSchema = z.strictObject({
 });
 export type DiffRequest = z.infer<typeof diffRequestSchema>;
 
-export const gitDiffSchema = z.strictObject({
-  base: gitObjectIdSchema,
-  result: gitObjectIdSchema,
-  sha256: sha256Schema,
-  filesChanged: nonNegativeIntSchema,
-});
+export const gitDiffSchema = z
+  .strictObject({
+    base: gitObjectIdSchema,
+    result: gitObjectIdSchema,
+    sha256: sha256Schema,
+    filesChanged: nonNegativeIntSchema,
+    files: z.array(repoRelativePathSchema).max(10_000),
+  })
+  .refine(
+    (diff) =>
+      diff.files.length === diff.filesChanged && new Set(diff.files).size === diff.files.length,
+    'diff files must be unique and match filesChanged',
+  );
 export type GitDiff = z.infer<typeof gitDiffSchema>;
+
+export const gitStatusSchema = z
+  .strictObject({
+    path: absolutePathSchema,
+    head: gitObjectIdSchema,
+    clean: z.boolean(),
+    files: z.array(repoRelativePathSchema).max(10_000),
+  })
+  .refine(
+    (status) =>
+      status.clean === (status.files.length === 0) &&
+      new Set(status.files).size === status.files.length,
+    'status clean flag and changed files are inconsistent',
+  );
+export type GitStatus = z.infer<typeof gitStatusSchema>;
 
 /**
  * Git facade. Worktree creation, commit and diff are explicit commands; there is no generic
@@ -82,4 +104,5 @@ export interface GitPort {
   removeWorktree(path: string, force: boolean): Promise<void>;
   commit(request: CommitRequest): Promise<GitCommit>;
   diff(request: DiffRequest): Promise<GitDiff>;
+  status(path: string): Promise<GitStatus>;
 }
