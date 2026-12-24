@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
+  "bin": {
+    "omd": "./dist/main.js"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {

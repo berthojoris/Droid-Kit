@@ -87,8 +87,8 @@ Vision is subject to model image capability. Test and verifier roles use scoped 
 | concurrent sessions / OMX_ROOT isolation | per-run OMD roots, explicit independent ownership | T009,T036 |
 | worktree launch, dirty worktree safeguards | Git worktree adapter, no auto stash/reset | T030 |
 | team worker count/roster/worktree/mailbox/worker takeover | SDK sessions/Task + durable own mailbox, leases and safe interrupt; no tmux paste | T031–T033,T051 |
-| Team resume/status/shutdown (status observational) | stable JSON read-only status; scoped cancel/resume | T036,T046 |
-| Ultragoal ledger/revision/strict gate/steer | native local ledger, strict evidence, plan changes | T029,T034 |
+| Team resume/status/shutdown (status observational) | stable JSON read-only status, durable cancel and resume classification; live team lifecycle remains blocked by the T032 worker gate | T036,T046 |
+| Ultragoal ledger/revision/strict gate/steer | native local ledger, strict evidence, plan changes; read-only goal status is wired, mutations remain core API | T029,T034,T046 |
 | /goal default aggregate/per-story | OMD goal IDs and aggregate/subtask tracking; no private Codex API | T029 |
 | mission queue runner / dry-run / mark / rerun | sequential local prompt batch (not Factory Missions) | T047 |
 | supervision | scoped read-only diagnostics and optional analysis/drafts; no default publish | T050 |

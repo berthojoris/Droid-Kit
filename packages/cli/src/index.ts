@@ -1,5 +1,6 @@
 import { CORE_VERSION } from '@omd/core';
 
+import { operatorCommand } from './operator.js';
 import { planCardCommand, type CliIo } from './plan-card.js';
 
 export type { CliIo } from './plan-card.js';
@@ -21,6 +22,8 @@ export const run = async (argv: readonly string[], io: CliIo = DEFAULT_IO): Prom
   if (argv[0] === 'plan' && argv[1] === 'card') {
     return planCardCommand(argv.slice(2), io);
   }
+  const operator = await operatorCommand(argv, io);
+  if (operator !== undefined) return operator;
   io.writeErr('omd: unknown command\n');
   return 2;
 };

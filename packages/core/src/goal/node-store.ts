@@ -52,6 +52,11 @@ export interface NodeGoalStoreOptions {
   readonly evidence: GoalEvidenceReader;
   readonly clock?: Clock;
   readonly newGoalId?: () => string;
+  /**
+   * A read-only operator may inspect the verified revision without repairing a stale root
+   * projection. The default keeps the existing repair-on-load behavior.
+   */
+  readonly repairProjection?: boolean;
 }
 
 export interface GoalStore {
@@ -116,6 +121,7 @@ export class NodeGoalStore implements GoalStore {
   private readonly evidence: GoalEvidenceReader;
   private readonly clock: Clock;
   private readonly newGoalId: () => string;
+  private readonly repairProjection: boolean;
 
   constructor(projectRoot: string, options: NodeGoalStoreOptions) {
     if (!isAbsoluteHostPath(projectRoot)) {
@@ -125,6 +131,7 @@ export class NodeGoalStore implements GoalStore {
     this.evidence = options.evidence;
     this.clock = options.clock ?? systemClock;
     this.newGoalId = options.newGoalId ?? ((): string => `g-${randomUUID()}`);
+    this.repairProjection = options.repairProjection ?? true;
   }
 
   private artifacts(goalId: string): GoalArtifacts {
@@ -426,6 +433,11 @@ export class NodeGoalStore implements GoalStore {
       // reader may leave a prior verified snapshot (or no root) there; repair only those states.
       if (rootText !== undefined && !verifiedTexts.has(rootText)) {
         throw new GoalError('state-invalid', 'goal record is not a verified revision');
+      }
+      if (!this.repairProjection) {
+        throw new GoalError('state-invalid', 'goal record projection is stale', {
+          path: artifacts.recordPath,
+        });
       }
       try {
         await writeFileAtomic(artifacts.recordPath, latestText);
