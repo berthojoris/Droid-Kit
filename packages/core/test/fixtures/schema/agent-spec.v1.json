@@ -1,0 +1,11 @@
+{
+  "role": "executor",
+  "cwd": "/work/omd-project/.omd/worktrees/t007-domain-schemas",
+  "allowedTools": ["Read", "Edit", "Bash"],
+  "modelId": "gpt-6.2-sol",
+  "autonomy": "low",
+  "effort": "high",
+  "timeoutMs": 1800000,
+  "taskId": "T007-domain-schemas",
+  "promptRef": "prompts/executor.md"
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "T007-domain-schemas",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "title": "Define canonical domain schemas",
+  "description": "Add strict Zod schemas for run, task, event, evidence, plan, agent and config documents.",
+  "role": "executor",
+  "status": "running",
+  "dependencies": ["T006-scaffold"],
+  "writePaths": ["packages/core/src/domain", "packages/core/test/domain"],
+  "acceptanceCriteria": ["Invalid payloads are rejected at the domain boundary"],
+  "priority": 10,
+  "attempts": 1,
+  "maxAttempts": 2,
+  "lease": {
+    "owner": "agent-7f3a",
+    "fencingToken": 3,
+    "expiresAt": "2024-05-01T10:40:00Z"
+  },
+  "createdAt": "2024-05-01T10:05:00Z",
+  "updatedAt": "2024-05-01T10:20:00Z",
+  "evidenceIds": ["ev-0001"]
+}

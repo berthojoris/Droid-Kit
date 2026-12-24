@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "ev-0002",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "planRevision": 2,
+  "repoBase": "f58e1b418888b62d66c1999e776f6798c01c7977",
+  "argv": ["pnpm", "lint"],
+  "cwd": "packages/core",
+  "startedAt": "2024-05-01T10:25:00Z",
+  "endedAt": "2024-05-01T10:24:00Z",
+  "exitCode": 1,
+  "status": "fail",
+  "artifacts": []
+}

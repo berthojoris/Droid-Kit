@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "eventId": "6d1b0e2a-1f4c-4e7a-8b2d-9c3e5f7a1b2c",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "revision": 1,
+  "at": "2024-05-01T10:00:00Z",
+  "actor": "leader",
+  "type": "run.created",
+  "payload": {
+    "projectRoot": "/work/omd-project",
+    "gitCommonDir": "/work/omd-project/.git",
+    "worktreePath": "/work/omd-project",
+    "stateRoot": "/work/omd-project/.omd"
+  },
+  "prevHash": "40cb64f13a2a287084953ee12ae3826294b3335ad2e0b541e5c85531c59c275e"
+}

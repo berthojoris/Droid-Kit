@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "eventId": "7a2c3d4e-5f60-4a71-9b82-0c1d2e3f4a5b",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "revision": 2,
+  "at": "2024-05-01T10:01:00Z",
+  "actor": "leader",
+  "type": "run.transitioned",
+  "payload": {
+    "from": "created",
+    "to": "clarifying",
+    "reason": "Brief captured from the user request"
+  },
+  "prevHash": "85cff7131187e87fae44283c2f91fd75d8324e3dd0e42ca30eeae109d640bcf5"
+}

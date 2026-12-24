@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 0,
+  "eventId": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "revision": 3,
+  "ts": "2024-05-01T10:02:00Z",
+  "actor": "system",
+  "type": "run.created",
+  "payload": {
+    "projectRoot": "/work/omd-project",
+    "gitCommonDir": "/work/omd-project/.git",
+    "worktreePath": "/work/omd-project",
+    "stateRoot": "/work/omd-project/.omd"
+  }
+}

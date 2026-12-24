@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "ev-0001",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "taskId": "T007-domain-schemas",
+  "planRevision": 2,
+  "repoBase": "f58e1b418888b62d66c1999e776f6798c01c7977",
+  "diffSha": "66C31F527C2A2F5C031164807A8898D058CA4D6F35A1DD0682519471FFB3F51F",
+  "argv": ["pnpm", "test", "--", "packages/core"],
+  "cwd": "packages/core",
+  "startedAt": "2024-05-01T10:20:00Z",
+  "endedAt": "2024-05-01T10:22:31Z",
+  "exitCode": 0,
+  "status": "pass",
+  "artifacts": []
+}

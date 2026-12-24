@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "agentId": "agent-7f3a",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "taskId": "T007-domain-schemas",
+  "backend": "sdk",
+  "sessionRef": {
+    "id": "sess-4f2b",
+    "backend": "sdk"
+  },
+  "status": "working",
+  "startedAt": "2024-05-01T10:06:00Z"
+}

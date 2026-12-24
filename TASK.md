@@ -11,7 +11,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | BLOCKED |
 | T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | VERIFIED |
 | T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | VERIFIED |
-| T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | IN_PROGRESS |
+| T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | VERIFIED |
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | PENDING |
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
 | T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | PENDING |
@@ -127,7 +127,17 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 
 ### M0 gate — NOT PASSED IN FULL
 - T003 is blocked on a live SDK credential; the SDK does not reuse `droid login`. See `docs/evidence/T003/`.
-- T004 is missing `SubagentStop`, `PreCompact`, `SessionEnd`, cancellation, and Linux/macOS checks. See `docs/evidence/T004/`.
+- T004 captured `PreCompact` manual, `SessionEnd`, and cancellation, but real `SubagentStop` is blocked by Task policy and Linux/macOS checks need those hosts. See `docs/evidence/T004/`.
 - The exec backend is proven; the SDK backend remains experimental. T006 and schema-only work may proceed because they depend on T001/T005.
 - No M0 completion is claimed. `docs/evidence/M0/STATUS.md` records the exact blocker and safe next action.
+
+## M1 progress receipts
+
+### T007 — VERIFIED
+- Evidence: `docs/evidence/T007/`; owner leader, delegated to a worker subagent on the inherited model.
+- Added strict Zod schemas for primitives, run, task, event (14-member discriminated union), evidence, plan, agent, config, and a v0-to-v1 event migration.
+- Config schema now parses `examples/omd.settings.example.json` directly; `DEFAULT_CONFIG` is locked to it by a drift test.
+- Timestamps reject impossible calendar dates; task graphs reject self-dependency, unknown dependencies and cycles; plan receipts reject revision or digest mismatch.
+- Gates: format, lint, typecheck, test (16 files / 209 tests), build and test-source typecheck all exit 0.
+- Limitation: no transition-legality or cross-document invariant enforcement yet; those belong to T008 onward.
 

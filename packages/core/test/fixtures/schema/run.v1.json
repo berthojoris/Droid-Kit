@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "status": "executing",
+  "planRevision": 2,
+  "projectRoot": "/work/omd-project",
+  "gitCommonDir": "/work/omd-project/.git",
+  "worktreePath": "/work/omd-project/.omd/worktrees/t007-domain-schemas",
+  "stateRoot": "/work/omd-project/.omd",
+  "createdAt": "2024-05-01T10:00:00Z",
+  "updatedAt": "2024-05-01T10:15:30.250Z",
+  "budget": {
+    "maxWorkers": 3,
+    "maxAttempts": 2,
+    "taskTimeoutMs": 1800000,
+    "runTimeoutMs": 7200000
+  }
+}

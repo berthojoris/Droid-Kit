@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "ev-0001",
+  "runId": "5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d",
+  "taskId": "T007-domain-schemas",
+  "planRevision": 2,
+  "repoBase": "f58e1b418888b62d66c1999e776f6798c01c7977",
+  "resultCommit": "6da8ccd5b7a04ad8803fadada327b2545afe668e",
+  "diffSha": "66c31f527c2a2f5c031164807a8898d058ca4d6f35a1dd0682519471ffb3f51f",
+  "argv": ["pnpm", "test", "--", "packages/core"],
+  "cwd": "packages/core",
+  "startedAt": "2024-05-01T10:20:00Z",
+  "endedAt": "2024-05-01T10:22:31Z",
+  "exitCode": 0,
+  "status": "pass",
+  "artifacts": [
+    {
+      "path": "/work/omd-project/.omd/runs/5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d/evidence/vitest.log",
+      "sha256": "0ac1b240f2ef590d6a144366f398b12fefc0a7d5b0c7066be75b0dc06601dcbf",
+      "sizeBytes": 4096
+    }
+  ],
+  "testResults": {
+    "passed": 42,
+    "failed": 0,
+    "skipped": 1,
+    "durationMs": 121000
+  },
+  "reviewer": {
+    "identity": "code-reviewer",
+    "sessionId": "sess-4f2b"
+  },
+  "notes": "All schema tests green."
+}
