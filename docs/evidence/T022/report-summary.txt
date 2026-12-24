@@ -1,0 +1,5 @@
+status not-ready
+installedReady false
+runtimeReady false
+authSmoke skipped
+issues plugin-scope: Oh My Droid is not installed

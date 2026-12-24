@@ -1,4 +1,5 @@
 export * from './config/index.js';
+export * from './doctor/index.js';
 export * from './domain/index.js';
 export * from './evidence/index.js';
 export * from './platform/index.js';

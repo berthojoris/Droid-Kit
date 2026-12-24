@@ -1,0 +1,20 @@
+droid --version: 1.41.0
+plugin list:
+  PLUGIN                STATUS    SOURCE   VERSION
+  core@factory-plugins  disabled  project  e3ff29f752fb
+git worktree list:
+  worktree C:/DEKSTOP/TYPESCRIPT/oh-my-droid
+  HEAD df3a580c88d0cf5ea8f896442033e37d1265e7e4
+  branch refs/heads/master
+
+  worktree C:/Users/ajoris/AppData/Local/Temp/omd-t009-9d3c1b7a
+  HEAD 363f04ac1e771588664605549fe5bbfdd903ed26
+  branch refs/heads/omd/t009
+
+  worktree C:/Users/ajoris/AppData/Local/Temp/omd-t011-022085b002834dd7acc46bd6adc997ba
+  HEAD 677de0208d2be9457ad9956013bc0591329f4376
+  branch refs/heads/omd/t011
+
+hooks: 9 events: Notification,PostToolUse,PreCompact,PreToolUse,SessionEnd,SessionStart,Stop,SubagentStop,UserPromptSubmit
+model probe: 302 tools listed for gpt-6.1-sol; exit 0
+SDK package: 0.12.0 (types compile; live auth not run)

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T11:00:00.000Z",
+  "status": "not-ready",
+  "productionReady": false,
+  "installedReady": false,
+  "runtimeReady": false,
+  "expectedScope": "project",
+  "checks": [
+    {
+      "id": "cli",
+      "title": "Droid CLI",
+      "status": "pass",
+      "summary": "droid 1.41.0 is available"
+    },
+    {
+      "id": "engine",
+      "title": "Engine adapter",
+      "status": "pass",
+      "summary": "exec engine is available"
+    },
+    {
+      "id": "auth",
+      "title": "Live authentication smoke",
+      "status": "skipped",
+      "summary": "live auth smoke not requested"
+    },
+    {
+      "id": "models",
+      "title": "Model discovery",
+      "status": "pass",
+      "summary": "1 models discovered; request resolves"
+    },
+    {
+      "id": "worktree",
+      "title": "Git worktree",
+      "status": "pass",
+      "summary": "worktree isolation is available"
+    },
+    {
+      "id": "hooks",
+      "title": "Hook registration",
+      "status": "pass",
+      "summary": "all 9 hook events registered"
+    },
+    {
+      "id": "plugin-scope",
+      "title": "Plugin install",
+      "status": "fail",
+      "summary": "installed at user scope but project scope was requested"
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "status": "pass",
+      "summary": "settings match the OMD schema"
+    },
+    {
+      "id": "state",
+      "title": "State access",
+      "status": "pass",
+      "summary": "state root is writable"
+    }
+  ],
+  "authSmoke": "skipped",
+  "issues": [
+    "plugin-scope: installed at user scope but project scope was requested"
+  ]
+}

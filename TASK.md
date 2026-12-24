@@ -26,7 +26,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
 | T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | VERIFIED |
 | T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | VERIFIED |
-| T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | PENDING |
+| T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | VERIFIED |
 | T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | PENDING |
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | PENDING |
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | PENDING |
@@ -256,3 +256,13 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Tests cover upgrade, reinstall, missing manifest, version mismatch, downgrade refusal/allow, simulated manifest-write failure with byte restoration, concurrent-edit rollback conflict, exact uninstall restoration, pristine and modified settings, unmanaged files and repeated uninstall.
 - Gates: format, lint, typecheck, test (45 files / 505 tests), build, bundle check and manifest verification all exit 0.
 - Limitation: core API only; command wiring and cross-process locking remain later work. A crash-orphaned `prepared` transaction requires manual snapshot review; it is not replayed automatically. Only Windows executed.
+
+### T022 — VERIFIED
+- Evidence: `docs/evidence/T022/`; owner leader.
+- Added a pure `runDoctor` report over strict probe input with nine checks: CLI, engine, auth, models, worktree, hooks, plugin scope, settings and optional state.
+- Readiness is split into `installedReady` (static checks, auth excluded), `runtimeReady` (static pass plus a passing live auth smoke) and the documented `productionReady` release field, so a static-only report cannot claim live runtime readiness.
+- A live auth smoke is optional; skipped on request is a warning, failed is `not-ready`, and skip mode always reports `skipped`. Missing explicit models, malformed or short hook registrations, invalid settings, an unwritable state root and plugin scope mismatches are all diagnosed with exact issue text.
+- Static tests cover simulated auth failure staying `not-ready`, scope mismatch, model `inherit` versus an undiscovered explicit model, hook count/malformed events, omitted state, unknown input fields and an invalid clock.
+- Real probes on Windows 11: `droid` 1.41.0, all nine packaged hook events, model probe exit 0, SDK 0.12.0 types compile; the OMD plugin is not installed in the repository, so the recorded real report is honestly `not-ready` on `plugin-scope`. No live auth or model request was made.
+- Gates: format, lint, typecheck, test (46 files / 516 tests), build, bundle check and manifest verification all exit 0.
+- Limitation: core evaluator only; `/omd-doctor` CLI wiring and probe collection remain later work. Live SDK auth stays blocked by T003 (`FACTORY_API_KEY`). Only Windows executed.
