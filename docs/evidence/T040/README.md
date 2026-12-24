@@ -47,13 +47,11 @@ Status: **VERIFIED for the native design governance skill, canonical DESIGN.md a
 
 ## Gates
 
-- Targeted design + bundle + packaged-plugin tests: 3 files, 28 tests passed, exit 0 (`15` design, `7` bundle, `6` packaged E2E).
-- Full Windows 11 suite: `pnpm test -- --maxWorkers=4` → 71 files passed, 1 file with 7 opt-in Git tests skipped; 894 tests passed, 7 skipped, exit 0.
-- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`: exit 0.
-- `pnpm build`: exit 0, generated 30 plugin files.
-- `pnpm check:plugin`: exit 0, bundle current (30 files).
-- `pnpm verify:plugin`: exit 0, manifest valid.
-- Windows 11 was executed for this receipt. Linux/macOS behavior is not re-claimed by T040; the T059 matrix records the cross-platform state.
+- Targeted design + bundle + packaged-plugin tests: 3 files, 28 tests passed, exit 0 (`15` design, `7` bundle, `6` packaged E2E) on Windows 11 and on Ubuntu 24.04 WSL2 at commit `780addc`.
+- Full Windows 11 suite: 71 files passed, 1 file with 7 opt-in Git tests skipped; 894 tests passed, 7 skipped, exit 0.
+- Full Ubuntu suite: `vitest run --maxWorkers=4` → 71 files passed, 1 file with 7 opt-in Git tests skipped; 894 tests passed, 7 skipped, exit 0. A first uncapped run spawned 72 workers and hit the 10-second timeout in the pre-existing `command-validator` ENOENT case; that case passed alone in 1.46s and in the capped run in 1.64s. The uncapped run is recorded here as an environment/load failure, not a product result.
+- `format:check`, `lint`, `typecheck`, `build`, `check:plugin` and `verify:plugin` exit 0 on both platforms; `build` generates 30 plugin files and `check:plugin` confirms the bundle is current.
+- Windows 11 and Ubuntu 24.04 WSL2 were executed for this receipt. macOS behavior is not claimed by T040; the T059 matrix records the cross-platform state.
 
 ## Independent review
 
@@ -73,4 +71,4 @@ The review also noted lower-confidence risks. Empty-section enforcement was limi
 - No browser, screenshot, reference approval, pixel diff, semantic layout check, design-token extraction or visual budget is exercised. Those are T041 Visual Ralph work.
 - The generated `/omd-design` command and skill are validated in the bundled plugin, but no live Droid profile installation or interactive invocation is claimed. Live plugin discovery/install remains T018/T061 scope.
 - The skill may write only DESIGN.md by instruction, but `allowed-tools` metadata is not enforcement. Droid's host permission model remains authoritative.
-- Windows 11 executed the suite. Linux and macOS path/browser behavior is not claimed by T040; T059 tracks the platform matrix.
+- Windows 11 and Ubuntu 24.04 WSL2 executed the suite. macOS path and browser behavior is not claimed by T040; T059 tracks the platform matrix.
