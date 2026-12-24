@@ -8,9 +8,9 @@ import {
   opaqueIdSchema,
   positiveIntSchema,
   redactedArgvSchema,
-  repoRelativePathSchema,
   runIdSchema,
   taskIdSchema,
+  workingDirectorySchema,
   type Evidence,
 } from '../domain/index.js';
 
@@ -24,8 +24,12 @@ export const validatorSpecSchema = z.strictObject({
   validatorId: opaqueIdSchema,
   kind: validatorKindSchema,
   argv: redactedArgvSchema,
-  cwd: repoRelativePathSchema,
+  cwd: workingDirectorySchema,
   timeoutMs: positiveIntSchema.max(24 * 60 * 60 * 1000),
+  /**
+   * Exit codes the caller tolerates. Only a zero exit can produce passing evidence because goal
+   * completion rejects a pass record with a non-zero code; other tolerated codes remain failures.
+   */
   expectedExitCodes: z.array(z.int().min(0).max(255)).min(1).max(16).optional(),
 });
 export type ValidatorSpec = z.infer<typeof validatorSpecSchema>;

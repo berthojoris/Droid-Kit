@@ -86,7 +86,8 @@ export const maxWorkersSchema = z.int().min(1).max(8);
 export const workerCapSchema = z.int().min(1).max(8);
 export const maxAttemptsSchema = z.int().min(1).max(10);
 export const maxRetriesSchema = z.int().min(0).max(10);
-export const qaMaxCyclesSchema = z.int().min(1).max(5);
+export const QA_MAX_CYCLES = 5;
+export const qaMaxCyclesSchema = z.int().min(1).max(QA_MAX_CYCLES);
 export const retentionDaysSchema = z.int().min(1).max(3650);
 
 /** Model-supplied tool names, including namespaced MCP tool names. */
@@ -123,6 +124,12 @@ export const repoRelativePathSchema = z
     if (value.includes(':') || value.includes('\0')) return false;
     return value.split(/[\\/]/).every((segment) => !FORBIDDEN_PATH_SEGMENTS.has(segment));
   }, 'expected a normalized repo-relative path');
+
+/**
+ * Working directory relative to a checkout. `.` denotes the checkout root; every other value
+ * follows the canonical repo-relative rules. Evidence and validator specs both use this shape.
+ */
+export const workingDirectorySchema = z.union([z.literal('.'), repoRelativePathSchema]);
 
 /**
  * Command argv. OMD always spawns with `shell: false`, so line breaks, NUL bytes and empty

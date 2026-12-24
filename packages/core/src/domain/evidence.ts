@@ -8,11 +8,11 @@ import {
   nonNegativeIntSchema,
   opaqueIdSchema,
   redactedArgvSchema,
-  repoRelativePathSchema,
   runIdSchema,
   sha256Schema,
   taskIdSchema,
   utcTimestampSchema,
+  workingDirectorySchema,
 } from './primitives.js';
 
 export const EVIDENCE_STATUSES = ['pass', 'fail', 'unknown', 'blocked'] as const;
@@ -51,7 +51,7 @@ const evidenceBaseSchema = z.strictObject({
   resultCommit: gitObjectIdSchema.optional(),
   diffSha: sha256Schema.optional(),
   argv: redactedArgvSchema,
-  cwd: repoRelativePathSchema,
+  cwd: workingDirectorySchema,
   startedAt: utcTimestampSchema,
   endedAt: utcTimestampSchema,
   exitCode: z.int().optional(),
