@@ -256,7 +256,7 @@ const buildGate = (
   };
 };
 
-const buildPlanSummary = (plan: PlanArtifact): PlanCard['plan'] => ({
+export const buildPlanSummary = (plan: PlanArtifact): PlanCard['plan'] => ({
   planId: plan.plan.planId,
   runId: plan.plan.runId,
   revision: plan.plan.revision,

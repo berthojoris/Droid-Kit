@@ -7,9 +7,13 @@ import { completeGoalInputSchema } from '../goal/types.js';
 
 const summarySchema = z.string().min(1).max(2000);
 
+export const ULTRAGOAL_RUN_STATUSES = ['completed', 'blocked', 'failed'] as const;
+export const ultragoalRunStatusSchema = z.enum(ULTRAGOAL_RUN_STATUSES);
+export type UltragoalRunStatus = z.infer<typeof ultragoalRunStatusSchema>;
+
 export const teamTaskResultSchema = z
   .strictObject({
-    status: z.enum(['completed', 'blocked', 'failed']),
+    status: ultragoalRunStatusSchema,
     evidenceIds: z
       .array(evidenceIdSchema)
       .max(64)
@@ -81,8 +85,6 @@ export const ultragoalConfigSchema = z.strictObject({
   maxParallel: positiveIntSchema.max(8),
   maxTasksPerRun: positiveIntSchema.max(256),
 });
-
-export type UltragoalRunStatus = 'completed' | 'blocked' | 'failed';
 
 export interface UltragoalRunResult {
   readonly goal: GoalRecord;
