@@ -3,6 +3,8 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
+M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
+
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
 | T001 | R03,R19 | — | Discovery & version pin | Capture sanitized help, SDK types, supported Node/OS, exact repo baseline; build compatibility manifest | CLI/version/help fixture + actual SDK compile; model availability explicitly recorded | VERIFIED |
