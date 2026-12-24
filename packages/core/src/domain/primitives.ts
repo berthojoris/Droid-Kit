@@ -58,6 +58,13 @@ export const taskIdSchema = opaqueIdSchema;
 export type TaskId = z.infer<typeof taskIdSchema>;
 export const evidenceIdSchema = opaqueIdSchema;
 export type EvidenceId = z.infer<typeof evidenceIdSchema>;
+
+/**
+ * Locale-independent ordering for opaque ids. JS string comparison uses UTF-16 code units, so the
+ * same ids sort identically on every host; `localeCompare` can change with the host locale.
+ */
+export const compareOpaqueIds = (left: string, right: string): number =>
+  left < right ? -1 : left > right ? 1 : 0;
 export const planIdSchema = opaqueIdSchema;
 export type PlanId = z.infer<typeof planIdSchema>;
 export const agentIdSchema = opaqueIdSchema;

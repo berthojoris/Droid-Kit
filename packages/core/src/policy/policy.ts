@@ -182,15 +182,17 @@ export const evaluatePolicy = (input: PolicyInput): PolicyDecision => {
   return { allowed: true };
 };
 
-export type FailureClass =
-  | 'engine'
-  | 'tool'
-  | 'validation'
-  | 'timeout'
-  | 'cancelled'
-  | 'permission'
-  | 'org-policy'
-  | 'unknown';
+export const FAILURE_CLASSES = [
+  'engine',
+  'tool',
+  'validation',
+  'timeout',
+  'cancelled',
+  'permission',
+  'org-policy',
+  'unknown',
+] as const;
+export type FailureClass = (typeof FAILURE_CLASSES)[number];
 
 export interface RetryDecision {
   readonly retry: boolean;

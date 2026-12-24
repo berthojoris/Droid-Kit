@@ -16,6 +16,7 @@ export * from './policy/index.js';
 export * from './ports/index.js';
 export * from './roles/index.js';
 export * from './routing/index.js';
+export * from './scheduler/index.js';
 export * from './setup/index.js';
 export * from './state/index.js';
 export * from './worktrees/index.js';

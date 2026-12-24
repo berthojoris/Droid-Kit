@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   DomainError,
   assertAcyclicDependencies,
+  compareOpaqueIds,
   type Task,
   type TaskStatus,
 } from '../domain/index.js';
@@ -848,7 +849,7 @@ export const readyTaskIds = (goal: GoalRecord): readonly string[] =>
             goal.tasks.find((candidate) => candidate.id === dependencyId)?.status === 'completed',
         ),
     )
-    .sort((left, right) => right.priority - left.priority || left.id.localeCompare(right.id))
+    .sort((left, right) => right.priority - left.priority || compareOpaqueIds(left.id, right.id))
     .map((task) => task.id);
 
 export const goalStatusView = (goal: GoalRecord): GoalStatusView => {
