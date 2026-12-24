@@ -12,11 +12,11 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | VERIFIED |
 | T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | VERIFIED |
 | T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | VERIFIED |
-| T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | PENDING |
+| T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | VERIFIED |
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
-| T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | PENDING |
-| T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | PENDING |
-| T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | PENDING |
+| T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | IN_PROGRESS |
+| T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | IN_PROGRESS |
+| T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | IN_PROGRESS |
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | PENDING |
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | PENDING |
 | T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
@@ -140,4 +140,11 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Timestamps reject impossible calendar dates; task graphs reject self-dependency, unknown dependencies and cycles; plan receipts reject revision or digest mismatch.
 - Gates: format, lint, typecheck, test (16 files / 209 tests), build and test-source typecheck all exit 0.
 - Limitation: no transition-legality or cross-document invariant enforcement yet; those belong to T008 onward.
+
+### T008 — VERIFIED
+- Evidence: `docs/evidence/T008/`; owner leader, delegated to a worker subagent on the inherited model.
+- Added `EventJournal` (canonical append, fsync, contiguous revisions, SHA-256 `prevHash` chain, duplicate-id and foreign-run rejection, in-process serialization), `SnapshotStore` (atomic temp/fsync/rename, strict read expectations), deterministic projection, canonical JSON, injectable `JournalFs` and `NodeJournalFs`, and typed journal errors.
+- Corrupt final tails are quarantined with fsync before repair; invalid middle lines, duplicate ids, chain breaks and mixed run ids leave the file unchanged.
+- Gates: format, lint, typecheck, test (24 files / 316 tests), build and state tests (5 files / 52 tests) all exit 0.
+- Limitation: cross-process exclusion is T009; same-size external rewrites are not detected by the size witness.
 
