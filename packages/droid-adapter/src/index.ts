@@ -1,0 +1,9 @@
+import type { BackendKind } from '@omd/core';
+
+export const ADAPTER_VERSION = '0.0.0' as const;
+
+export interface EngineProbe {
+  readonly backend: BackendKind;
+  readonly droidVersion: string | null;
+  readonly sdkVersion: string | null;
+}

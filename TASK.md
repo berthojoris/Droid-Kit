@@ -1,6 +1,8 @@
 # TASK — Implementation backlog
 Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only when its acceptance row was exercised. ID Tnnn; update status (PENDING / IN_PROGRESS / BLOCKED / VERIFIED / COMPLETE), owner, evidence link, changed files, commit, notes on each item. Dependency numbers refer to task IDs. 'All core' means completion of relevant M1–M6 runtime items. Each row has concrete acceptance; separate additional subtasks without renumbering.
 
+M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 IN_PROGRESS. Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
+
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
 | T001 | R03,R19 | — | Discovery & version pin | Capture sanitized help, SDK types, supported Node/OS, exact repo baseline; build compatibility manifest | CLI/version/help fixture + actual SDK compile; model availability explicitly recorded | VERIFIED |
@@ -8,7 +10,7 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 | T003 | R03,R04 | 001 | SDK POC | Verify own auth session, types, streaming, interrupt, tool scoping and reasonings | Actual bounded read-only smoke or explicit live blocker; cancel and unknown model tests | BLOCKED |
 | T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | IN_PROGRESS |
 | T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | VERIFIED |
-| T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | PENDING |
+| T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | VERIFIED |
 | T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | PENDING |
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | PENDING |
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
@@ -112,4 +114,18 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 - Catalog manifest at the tag: 33 skills, 30 agents; names match `docs/PARITY_MATRIX.md` with zero differences (`docs/evidence/T005/catalog-diff.txt`).
 - Added `LICENSE`, `NOTICE`, `docs/evidence/T005/baseline-manifest.json`, and `license-inventory.md`; no upstream source vendored.
 - Limitation: name-level parity only; behavioral parity remains open.
+
+### T006 — VERIFIED
+- Evidence: `docs/evidence/T006/`.
+- Fresh copy without `node_modules`, `dist`, `.git`, or `docs`: frozen install, format check, lint, typecheck, test, build, and plugin verification all exit 0.
+- Toolchain: Node v24.19.0, pnpm 11.24.0, TypeScript 5.9.3, ESLint 10.17.0, Vitest 5.1.2.
+- TypeScript pinned to 5.9.3 because typescript-eslint 8.77.0 peers on `<6.1.0`; the T001 SDK probe used 7.1.2.
+- Added workspace packages `@omd/core`, `@omd/droid-adapter`, `@omd/cli`, `@omd/mcp`, CI matrix, contract test, POC layout test, and `verify:plugin`.
+- Not yet proven: the CI workflow has not run on GitHub; only local Windows execution is recorded.
+
+### M0 gate — NOT PASSED IN FULL
+- T003 is blocked on a live SDK credential; the SDK does not reuse `droid login`. See `docs/evidence/T003/`.
+- T004 is missing `SubagentStop`, `PreCompact`, `SessionEnd`, cancellation, and Linux/macOS checks. See `docs/evidence/T004/`.
+- The exec backend is proven; the SDK backend remains experimental. T006 and schema-only work may proceed because they depend on T001/T005.
+- No M0 completion is claimed. `docs/evidence/M0/STATUS.md` records the exact blocker and safe next action.
 

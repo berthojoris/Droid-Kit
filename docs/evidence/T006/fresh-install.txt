@@ -1,0 +1,15 @@
+Fresh-copy scaffold validation (Windows 11, 2026-12-24)
+Source commit: 9014a2f
+Node: v24.19.0
+pnpm: 11.24.0
+
+Commands and exit codes:
+install (pnpm install --frozen-lockfile) = 0
+format (pnpm format:check) = 0
+lint (pnpm lint) = 0
+typecheck (pnpm typecheck) = 0
+test (pnpm test) = 0 (6 files, 6 tests)
+build (pnpm build) = 0
+verify (pnpm verify:plugin) = 0
+
+The copy excluded node_modules, dist, .git, and docs. Temporary path is intentionally omitted.

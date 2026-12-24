@@ -1,0 +1,10 @@
+export const CORE_VERSION = '0.0.0' as const;
+
+export type BackendKind = 'sdk' | 'exec';
+
+export type OmdErrorCode = 'invalid-input' | 'blocked' | 'cancelled' | 'timeout';
+
+export interface OmdError {
+  readonly code: OmdErrorCode;
+  readonly message: string;
+}

@@ -125,18 +125,18 @@
       "SessionEnd"
     ],
     "absentAssumedEvents": ["PostCompact", "SubagentStart"],
-    "pluginHookSources": [
-      "hooks/hooks.json",
-      "hooks.json",
-      "plugin.json#hooks"
-    ],
+    "pluginHookSources": ["hooks/hooks.json", "hooks.json", "plugin.json#hooks"],
     "pluginShells": ["bash", "powershell"],
     "execForm": true,
     "windowsPluginShell": "Git Bash when installed; cmd.exe otherwise",
     "stopContinuation": "decision:block with reason; guard with stop_hook_active",
     "capturedEvents": ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"],
     "uncapturedEvents": ["SubagentStop", "PreCompact", "SessionEnd"],
-    "evidence": ["docs/evidence/T004/README.md", "docs/evidence/T004/hook-events.jsonl", "https://docs.factory.ai/harness/hooks"]
+    "evidence": [
+      "docs/evidence/T004/README.md",
+      "docs/evidence/T004/hook-events.jsonl",
+      "https://docs.factory.ai/harness/hooks"
+    ]
   },
   "skills": {
     "entryPoint": "skills/<name>/SKILL.md",

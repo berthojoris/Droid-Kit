@@ -1,0 +1,24 @@
+{
+  "name": "@omd/droid-adapter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@factory/droid-sdk": "0.12.0",
+    "@omd/core": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

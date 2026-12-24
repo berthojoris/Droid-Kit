@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
+docs/
+spikes/
+**/*.md
+pnpm-lock.yaml
