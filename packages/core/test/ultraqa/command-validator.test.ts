@@ -85,6 +85,18 @@ describe('CommandValidator', () => {
     expect(result).not.toHaveProperty('stderr');
   });
 
+  it('records the expected diff digest when the caller supplies one', async () => {
+    const diffSha = 'd'.repeat(64);
+    const result = await validator().evaluate(
+      spec([NODE, '-e', 'process.exit(0)']),
+      context(),
+      new AbortController().signal,
+      diffSha,
+    );
+
+    expect(result).toMatchObject({ status: 'pass', diffSha });
+  });
+
   it('does not trust success text when the command exits non-zero', async () => {
     const result = await validator().evaluate(
       spec([NODE, '-e', "console.log('PASS'); console.error('ok'); process.exit(1)"]),

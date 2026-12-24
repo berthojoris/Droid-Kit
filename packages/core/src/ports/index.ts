@@ -6,5 +6,7 @@ export * from './git.js';
 export * from './integration.js';
 export * from './native-task.js';
 export * from './notification.js';
+export * from './review.js';
+export * from './slop.js';
 export * from './state.js';
 export * from './validator.js';

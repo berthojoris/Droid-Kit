@@ -48,5 +48,14 @@ export const runContextSchema = z.strictObject({
 export type RunContext = z.infer<typeof runContextSchema>;
 
 export interface ValidatorPort {
-  evaluate(spec: ValidatorSpec, context: RunContext, signal: AbortSignal): Promise<Evidence>;
+  /**
+   * `expectedDiffSha` binds the evidence to the exact workspace snapshot being validated. It is
+   * optional because not every caller has a diff; adapters that receive it must record it.
+   */
+  evaluate(
+    spec: ValidatorSpec,
+    context: RunContext,
+    signal: AbortSignal,
+    expectedDiffSha?: string,
+  ): Promise<Evidence>;
 }

@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
-import { evidenceSchema, type Evidence, type EvidenceStatus } from '../domain/index.js';
+import {
+  evidenceSchema,
+  sha256Schema,
+  type Evidence,
+  type EvidenceStatus,
+} from '../domain/index.js';
 import {
   PortError,
   runContextSchema,
@@ -72,6 +77,7 @@ export class CommandValidator implements ValidatorPort {
     rawSpec: ValidatorSpec,
     rawContext: RunContext,
     signal: AbortSignal,
+    rawDiffSha?: string,
   ): Promise<Evidence> {
     const specResult = validatorSpecSchema.safeParse(rawSpec);
     if (!specResult.success) {
@@ -81,8 +87,13 @@ export class CommandValidator implements ValidatorPort {
     if (!contextResult.success) {
       return invalidSpec(`run context is invalid (${issueCodes(contextResult.error.issues)})`);
     }
+    const diffResult = rawDiffSha === undefined ? undefined : sha256Schema.safeParse(rawDiffSha);
+    if (diffResult !== undefined && !diffResult.success) {
+      return invalidSpec('expected diff digest is invalid');
+    }
     const spec = specResult.data;
     const context = contextResult.data;
+    const diffSha = diffResult?.data;
     if (isAborted(signal)) throw new PortError('aborted', 'validator was cancelled');
 
     // The schema accepts either separator so a spec authored on another host still resolves to
@@ -110,7 +121,16 @@ export class CommandValidator implements ValidatorPort {
         throw new PortError('invalid-input', 'validator command options are invalid', cause);
       }
       if (isPlatformError(cause) && cause.code === 'process-spawn-failed') {
-        return this.evidence(spec, context, 'unknown', startedAt, undefined, 'command not started');
+        return this.evidence(
+          spec,
+          context,
+          'unknown',
+          startedAt,
+          undefined,
+          'command not started',
+          undefined,
+          diffSha,
+        );
       }
       throw new PortError('io', 'validator command could not be executed', cause);
     }
@@ -139,7 +159,7 @@ export class CommandValidator implements ValidatorPort {
     // A timeout/output-cap termination can carry a host-assigned exit code; only a normal
     // child exit is a command result worth recording.
     const exitCode = result.status === 'exited' ? (result.code ?? undefined) : undefined;
-    return this.evidence(spec, context, status, startedAt, exitCode, notes, endedAt);
+    return this.evidence(spec, context, status, startedAt, exitCode, notes, endedAt, diffSha);
   }
 
   private evidence(
@@ -150,11 +170,13 @@ export class CommandValidator implements ValidatorPort {
     exitCode: number | undefined,
     notes?: string,
     endedAt = this.clock.now().toISOString(),
+    diffSha?: string,
   ): Evidence {
     return evidenceSchema.parse({
       schemaVersion: 1,
       evidenceId: this.nextEvidenceId(),
       runId: context.runId,
+      ...(diffSha === undefined ? {} : { diffSha }),
       ...(context.taskId === undefined ? {} : { taskId: context.taskId }),
       planRevision: context.planRevision,
       repoBase: context.repoBase,
