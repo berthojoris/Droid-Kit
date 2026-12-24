@@ -7,3 +7,5 @@ export interface EngineProbe {
   readonly droidVersion: string | null;
   readonly sdkVersion: string | null;
 }
+
+export * from './exec/index.js';

@@ -20,7 +20,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | VERIFIED |
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | VERIFIED |
 | T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
-| T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | PENDING |
+| T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | VERIFIED |
 | T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | PENDING |
 | T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | PENDING |
 | T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
@@ -199,4 +199,15 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Added `fast-check` 5.0.1 property coverage for canonical JSON key-order/digest invariance and accepted dependency chains with rejected back edges, plus the existing crash-recovery and lock-fencing suites.
 - Gates: format, lint, typecheck, test (34 files / 418 tests), build and the property suite (2 tests, 300 seeded runs) all exit 0.
 - Carried blockers: M0 remains incomplete because T003 needs `FACTORY_API_KEY` and T004 needs an allowed Task policy plus Linux/macOS hosts. No live SDK compatibility is claimed.
+
+## M2 progress receipts
+
+### T016 — VERIFIED
+- Evidence: `docs/evidence/T016/`; owner leader.
+- Added the reviewed platform `startLineProcess` transport, safe one-shot argv construction, JSON result parsing, JSON-RPC envelope parsing, `RpcChannel` and `DroidExecEngine implements EnginePort`.
+- The engine never emits `--skip-permissions-unsafe`, defaults permission requests to `cancel`, rejects flag-like values, confines prompt references to the agent cwd, and sends explicit `off` autonomy instead of letting the host escalate.
+- Turn results fail closed: protocol errors, early process exit and timeouts produce an error plus an `unknown` result; only a completed turn is `pass`; interruption is `fail`.
+- Tests use a real child Node process speaking newline-delimited JSON-RPC, covering negotiation, settings, permission cancellation, malformed input, early exit, interruption, resume and request timeout.
+- Gates: format, lint, typecheck, test (38 files / 447 tests), build and the targeted adapter/line-process suite (5 files / 30 tests) all exit 0.
+- Limitation: the fixture proves framing and process handling, not a live Droid run. SDK-versus-exec parity is at the shared port/event contract until T015 exists; live SDK smoke stays blocked by T003. Only Windows executed.
 

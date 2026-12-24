@@ -6,7 +6,8 @@ export type PlatformErrorCode =
   | 'realpath-failed'
   | 'atomic-write-failed'
   | 'invalid-process-options'
-  | 'process-spawn-failed';
+  | 'process-spawn-failed'
+  | 'process-stdin-closed';
 
 /** Failure raised by a platform port; `code` is stable so callers can branch without parsing text. */
 export class PlatformError extends Error {

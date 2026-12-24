@@ -29,6 +29,7 @@ export default tseslint.config(
       sourceType: 'module',
       globals: {
         process: 'readonly',
+        setTimeout: 'readonly',
       },
     },
   },

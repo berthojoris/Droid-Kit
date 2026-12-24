@@ -16,7 +16,8 @@
   ],
   "dependencies": {
     "@factory/droid-sdk": "0.12.0",
-    "@omd/core": "workspace:*"
+    "@omd/core": "workspace:*",
+    "zod": "4.6.7"
   },
   "scripts": {
     "build": "tsc -b"

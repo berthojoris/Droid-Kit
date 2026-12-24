@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
+import { StringDecoder } from 'node:string_decoder';
 
 import { PlatformError } from './errors.js';
 import { isAbsoluteHostPath } from './paths.js';
@@ -357,3 +358,350 @@ export const runProcess = (
     // listener registration must still terminate the child.
     if (options.signal?.aborted === true) onAbort();
   });
+
+export type LineProcessStatus =
+  'exited' | 'aborted' | 'timeout' | 'output-overflow' | 'spawn-failed';
+
+export interface LineProcessExit {
+  readonly status: LineProcessStatus;
+  readonly code: number | null;
+  readonly signal: NodeJS.Signals | null;
+  readonly stderr: string;
+  readonly outputTruncated: boolean;
+  readonly durationMs: number;
+}
+
+export interface LineProcessOptions extends Omit<ProcessRunOptions, 'maxStdoutBytes'> {
+  /** Maximum UTF-8 bytes in one stdout line before the process is terminated. */
+  readonly maxLineBytes?: number;
+  /** Maximum queued lines before the consumer is considered too slow. */
+  readonly maxQueuedLines?: number;
+}
+
+/**
+ * A long-lived stdout line stream with an argv-only child, a writable stdin and a settled exit.
+ * It is the transport for newline-delimited protocols; the consumer owns framing and validation.
+ */
+export interface LineProcess {
+  readonly pid: number | undefined;
+  readonly lines: AsyncIterable<string>;
+  writeLine(line: string): Promise<void>;
+  readonly exit: Promise<LineProcessExit>;
+  terminate(reason?: 'aborted' | 'timeout'): Promise<LineProcessExit>;
+}
+
+const DEFAULT_MAX_LINE_BYTES = 1_048_576;
+const DEFAULT_MAX_QUEUED_LINES = 4_096;
+
+class AsyncLineQueue {
+  private readonly values: string[] = [];
+  private readonly waiters = new Set<() => void>();
+  private closed = false;
+
+  get size(): number {
+    return this.values.length;
+  }
+
+  push(value: string): void {
+    if (this.closed) return;
+    this.values.push(value);
+    this.wake();
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.wake();
+  }
+
+  async *iterate(): AsyncGenerator<string> {
+    for (;;) {
+      while (this.values.length === 0 && !this.closed) {
+        await new Promise<void>((resolve) => {
+          this.waiters.add(resolve);
+        });
+      }
+      const value = this.values.shift();
+      if (value !== undefined) {
+        yield value;
+        continue;
+      }
+      if (this.closed) return;
+    }
+  }
+
+  private wake(): void {
+    for (const resolve of this.waiters) resolve();
+    this.waiters.clear();
+  }
+}
+
+const assertLineProcessOptions = (options: LineProcessOptions): void => {
+  assertArgvEntry(options.command, 'command');
+  for (const arg of options.args ?? []) assertArgvEntry(arg, 'argument');
+  if (!isAbsoluteHostPath(options.cwd)) {
+    throw new PlatformError(
+      'invalid-process-options',
+      `cwd must be an absolute path: ${JSON.stringify(options.cwd)}`,
+    );
+  }
+  if (options.timeoutMs !== undefined) assertPositiveInt(options.timeoutMs, 'timeoutMs');
+  if (options.maxLineBytes !== undefined) assertPositiveInt(options.maxLineBytes, 'maxLineBytes');
+  if (options.maxQueuedLines !== undefined) {
+    assertPositiveInt(options.maxQueuedLines, 'maxQueuedLines');
+  }
+  if (options.maxStderrBytes !== undefined) {
+    assertPositiveInt(options.maxStderrBytes, 'maxStderrBytes');
+  }
+};
+
+/**
+ * Spawns an argv-only process and exposes newline-delimited stdout. The child gets only the
+ * allowlisted environment, never a shell. Abort, timeout, line/stderr caps and a slow consumer
+ * all terminate only the tracked child (and its descendants on Windows).
+ */
+export const startLineProcess = (
+  options: LineProcessOptions,
+  deps: ProcessDeps = {},
+): LineProcess => {
+  const spawnImpl: SpawnFn = deps.spawn ?? spawn;
+  const platform = deps.platform ?? process.platform;
+  const now = deps.now ?? Date.now;
+  const killDeadlineMs = deps.killDeadlineMs ?? DEFAULT_KILL_DEADLINE_MS;
+  const startedAt = now();
+  const queue = new AsyncLineQueue();
+  const lineCap = options.maxLineBytes ?? DEFAULT_MAX_LINE_BYTES;
+  const queueCap = options.maxQueuedLines ?? DEFAULT_MAX_QUEUED_LINES;
+  const stderrCap = options.maxStderrBytes ?? DEFAULT_MAX_OUTPUT_BYTES;
+
+  try {
+    assertLineProcessOptions(options);
+  } catch (error) {
+    throw error instanceof PlatformError
+      ? error
+      : new PlatformError(
+          'invalid-process-options',
+          error instanceof Error ? error.message : String(error),
+          error,
+        );
+  }
+
+  if (options.signal?.aborted === true) {
+    queue.close();
+    const abortExit: LineProcessExit = {
+      status: 'aborted',
+      code: null,
+      signal: null,
+      stderr: '',
+      outputTruncated: false,
+      durationMs: 0,
+    };
+    return {
+      pid: undefined,
+      lines: queue.iterate(),
+      writeLine: () =>
+        Promise.reject(new PlatformError('process-stdin-closed', 'process was never started')),
+      exit: Promise.resolve(abortExit),
+      terminate: () => Promise.resolve(abortExit),
+    };
+  }
+
+  let child: ChildProcess;
+  try {
+    child = spawnImpl(options.command, [...(options.args ?? [])], {
+      cwd: options.cwd,
+      env: selectEnv(
+        options.env ?? process.env,
+        options.envAllowlist ?? DEFAULT_ENV_ALLOWLIST,
+        platform,
+      ),
+      shell: false,
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  } catch (cause) {
+    throw new PlatformError(
+      'process-spawn-failed',
+      `cannot spawn ${JSON.stringify(options.command)}: ${
+        cause instanceof Error ? cause.message : String(cause)
+      }`,
+      cause,
+    );
+  }
+
+  const stderrChunks: Buffer[] = [];
+  const stderrBudget: ByteBudget = { bytes: 0 };
+  const decoder = new StringDecoder('utf8');
+  let pending = '';
+  let outputTruncated = false;
+  let settled = false;
+  let termination: LineProcessStatus | null = null;
+  let timeoutTimer: NodeJS.Timeout | undefined;
+  let forceTimer: NodeJS.Timeout | undefined;
+  let forceFinish: ((reason: LineProcessStatus) => void) | undefined;
+
+  const exit = new Promise<LineProcessExit>((resolve) => {
+    const finish = (
+      status: LineProcessStatus,
+      code: number | null,
+      signal: NodeJS.Signals | null,
+    ): void => {
+      if (settled) return;
+      settled = true;
+      if (timeoutTimer !== undefined) clearTimeout(timeoutTimer);
+      if (forceTimer !== undefined) clearTimeout(forceTimer);
+      options.signal?.removeEventListener('abort', onAbort);
+      queue.close();
+      resolve({
+        status,
+        code,
+        signal,
+        stderr: Buffer.concat(stderrChunks).toString('utf8'),
+        outputTruncated,
+        durationMs: now() - startedAt,
+      });
+    };
+    forceFinish = (reason) => {
+      finish(reason, child.exitCode, child.signalCode);
+    };
+
+    const requestTermination = (reason: 'aborted' | 'timeout' | 'output-overflow'): void => {
+      if (termination !== null || settled) return;
+      termination = reason;
+      forceTimer = setTimeout(() => {
+        finish(reason, child.exitCode, child.signalCode);
+      }, killDeadlineMs);
+      void terminateChild(child, platform, spawnImpl, killDeadlineMs).catch(() => undefined);
+    };
+
+    const emit = (line: string): void => {
+      if (line.trim().length === 0) return;
+      if (queue.size >= queueCap) {
+        outputTruncated = true;
+        requestTermination('output-overflow');
+        return;
+      }
+      queue.push(line);
+    };
+
+    const failOverflow = (): void => {
+      outputTruncated = true;
+      requestTermination('output-overflow');
+    };
+
+    const consume = (chunk: Buffer, flush: boolean): void => {
+      pending += decoder.write(chunk);
+      while (pending.includes('\n')) {
+        const index = pending.indexOf('\n');
+        const raw = pending.slice(0, index);
+        pending = pending.slice(index + 1);
+        const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+        if (Buffer.byteLength(line, 'utf8') > lineCap) {
+          failOverflow();
+        } else {
+          emit(line);
+        }
+      }
+      if (flush) {
+        pending += decoder.end();
+        if (pending.length > 0) {
+          const line = pending.endsWith('\r') ? pending.slice(0, -1) : pending;
+          if (Buffer.byteLength(line, 'utf8') > lineCap) {
+            failOverflow();
+          } else {
+            emit(line);
+          }
+          pending = '';
+        }
+      }
+      if (Buffer.byteLength(pending, 'utf8') > lineCap) failOverflow();
+    };
+
+    const onAbort = (): void => {
+      requestTermination('aborted');
+    };
+
+    child.once('error', (error) => {
+      if (!settled) {
+        stderrChunks.push(Buffer.from(error.message, 'utf8'));
+        finish('spawn-failed', null, null);
+      }
+    });
+
+    child.once('close', (code: number | null, signal: NodeJS.Signals | null) => {
+      consume(Buffer.alloc(0), true);
+      finish(termination ?? 'exited', code, signal);
+    });
+
+    child.stdout?.on('data', (chunk: Buffer) => {
+      consume(chunk, false);
+    });
+    child.stderr?.on('data', (chunk: Buffer) => {
+      if (captureChunk(stderrChunks, stderrBudget, chunk, stderrCap)) {
+        outputTruncated = true;
+        requestTermination('output-overflow');
+      }
+    });
+
+    if (options.timeoutMs !== undefined) {
+      timeoutTimer = setTimeout(() => {
+        requestTermination('timeout');
+      }, options.timeoutMs);
+    }
+    options.signal?.addEventListener('abort', onAbort, { once: true });
+    if (options.signal?.aborted === true) onAbort();
+  });
+
+  const writeLine = (line: string): Promise<void> => {
+    if (settled) {
+      return Promise.reject(new PlatformError('process-stdin-closed', 'process has exited'));
+    }
+    if (line.length === 0 || /[\0\r\n]/.test(line)) {
+      return Promise.reject(
+        new PlatformError(
+          'invalid-process-options',
+          'a protocol line must be non-empty and must not contain NUL or line breaks',
+        ),
+      );
+    }
+    if (Buffer.byteLength(line, 'utf8') > lineCap) {
+      return Promise.reject(
+        new PlatformError('invalid-process-options', 'a protocol line exceeds maxLineBytes'),
+      );
+    }
+    const stdin = child.stdin;
+    if (stdin === null || stdin.destroyed || stdin.writableEnded) {
+      return Promise.reject(new PlatformError('process-stdin-closed', 'child stdin is closed'));
+    }
+    return new Promise<void>((resolve, reject) => {
+      stdin.write(`${line}\n`, (error) => {
+        if (error !== null && error !== undefined) {
+          reject(new PlatformError('process-stdin-closed', error.message, error));
+          return;
+        }
+        resolve();
+      });
+    });
+  };
+
+  const terminate = (reason: 'aborted' | 'timeout' = 'aborted'): Promise<LineProcessExit> => {
+    if (!settled) {
+      if (termination === null) {
+        termination = reason;
+        forceTimer = setTimeout(() => {
+          forceFinish?.(reason);
+        }, killDeadlineMs);
+        void terminateChild(child, platform, spawnImpl, killDeadlineMs).catch(() => undefined);
+      }
+    }
+    return exit;
+  };
+
+  return {
+    pid: child.pid,
+    lines: queue.iterate(),
+    writeLine,
+    exit,
+    terminate,
+  };
+};
