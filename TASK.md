@@ -4,7 +4,7 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
-M3 status: T023, T024, T025, T026 and T027 are verified; T028 remains pending, so the full M3 gate is not complete.
+M3 status: T023, T024, T025, T026, T027 and T028 are verified and the M3 planning gate is passed for the documented scope. See `docs/evidence/M3/README.md`.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ M3 status: T023, T024, T025, T026 and T027 are verified; T028 remains pending, s
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | VERIFIED |
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | VERIFIED |
 | T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | VERIFIED |
-| T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | PENDING |
+| T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | VERIFIED |
 | T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | PENDING |
 | T030 | R08,R17 | 011,014 | Git worktrees | Pinned base, generated safe names, dirty repo preservation, scope diff checks | Conflict/dirty base/junction fixture, no unauthorized stash | PENDING |
 | T031 | R08 | 009,010,029 | Scheduler | Topological ready queue, priorities, leases, retries/backoff and budget | Random DAG, dependency failure, concurrency cap property tested | PENDING |
@@ -330,3 +330,14 @@ M3 status: T023, T024, T025, T026 and T027 are verified; T028 remains pending, s
 - A sentinel source stayed byte-identical and the source file was not edited. The evidence records three ranked labels, the cited `src/divide.ts:1-3` excerpt, source-drift invalidation, wrong-excerpt rejection, inference-basis rejection and path-traversal rejection.
 - Gates: format, lint, typecheck, test (53 files / 583 tests; 8 analysis tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: core API only; `/omd-analyze`, model-driven exploration and CLI wiring belong to T046. The caller supplies evidence and findings; the store verifies cited lines but not a whole-file digest or semantic causality. Causal status is not modelled. Only Windows executed.
+
+### T028 — VERIFIED
+- Evidence: `docs/evidence/T028/`; owner leader.
+- Added the planning conformance card engine, strict card/authorization schemas, escaped renderer, optional plan-card store and the read-only `omd plan card` command. The card composes the plan identity and digest, scope, testable criteria, risks, current Ralplan receipts, optional research evidence, branch policy and gate blockers.
+- A review-mode plan without a Ralplan session is `missing`; an incomplete session is `pending`; blocked, revision-required and advisory sessions keep the gate closed. Approved cards require architect and critic approvals; interactive cards additionally require user-draft and user-final approvals. `authorizePlanExecution` rejects a closed gate with `approval-missing`.
+- The branch policy requires an `omd/` branch distinct from the base and protected branches, a worktree and no push. It is declarative and does not create a branch or worktree; T030 owns that boundary.
+- Research is attached as evidence with stale/undated warnings and a `ralplan`/`plan` target check. It never changes the approval gate. A plan/session mismatch and a tampered card are rejected.
+- `NodePlanStore.loadDocument` now re-verifies a bound interview spec on reload; a changed spec invalidates the plan. The source sentinel stayed byte-identical and the evidence records `sourceEdits=none`.
+- The CLI tests cover blocked JSON, `--require-approved` exit 3, approved JSON, unsafe branch exit 2, malformed input and help. The core conformance suite covers approved, interactive, missing, pending, advisory, research, branch and tamper cases.
+- Gates: format, lint, typecheck, test (55 files / 596 tests; 9 conformance and 3 CLI tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: branch policy is declarative; no Git discovery, branch creation or worktree exists until T030. The card is local lifecycle evidence, not host permission. `omd plan card` is a narrow read-only slice; wider CLI remains T046. No interactive question UI is added. Only Windows executed.

@@ -284,6 +284,22 @@ describe('planning', () => {
     );
   });
 
+  it('invalidates a reloaded plan when its source interview spec changes', async () => {
+    const root = await tempRoot();
+    const interview = await completeInterview(root);
+    const created = create(
+      root,
+      directDraft({ mode: 'interview', sourceInterview: sourceOf(interview) }),
+    );
+    const store = new NodePlanStore(root);
+    await store.save(created.artifact, created.markdown);
+    expect(await store.load(PLAN_ID)).toEqual(created.artifact);
+
+    if (interview.spec === undefined) throw new Error('interview spec missing');
+    await writeFile(interview.spec.path, 'tampered spec');
+    await expectPlanErrorAsync(() => store.load(PLAN_ID), 'source-invalid');
+  });
+
   it('marks review plans as requiring independent review and still makes no edits', async () => {
     const root = await tempRoot();
     const interview = await completeInterview(root);

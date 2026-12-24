@@ -5,6 +5,8 @@ These are design proposals, not existing implemented commands. Native Droid publ
 /omd-autopilot, /omd-deep-interview, /omd-ralplan, /omd-plan, /omd-ultragoal, /omd-team, /omd-ultraqa, /omd-autoresearch, /omd-best-practice-research, /omd-performance-goal, /omd-visual-ralph, /omd-design, /omd-analyze, /omd-code-review, /omd-ai-slop-cleaner, /omd-git-master, /omd-ask, /omd-wiki, /omd-skill, /omd-hud, /omd-doctor, /omd-setup, /omd-cancel, /omd-configure-notifications. Internal worker not directly invocable. Deprecated aliases return migration guidance.
 
 ## Companion CLI
+The read-only `omd plan card --project <absolute-path> --plan <plan-id> [--base <branch>] [--branch <name>] [--research <id>] [--json] [--require-approved]` command is implemented. It composes the plan, optional Ralplan session and optional research artifact, prints the card and exits `3` if `--require-approved` is set while independent review is missing. It does not create a branch, worktree or source edit. The other commands below remain proposals until their tasks land; T046 owns the broader operator CLI.
+
 | Command | Contract |
 |---|---|
 | omd setup --scope project/user [--merge-agents] | preview changes, explicit scope, preserve user config and managed region, --no-merge-agents/--clear-merge-agents-policy |

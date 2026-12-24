@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "plan": {
+    "planId": "p-88888888-8888-4888-8888-888888888888",
+    "runId": "99999999-9999-4999-8999-999999999999",
+    "revision": 0,
+    "sha256": "3b4c9e3434aa61ed8ecec8b68c01c771a90dcf614fa7c6b65fa0dcc8033c8182",
+    "title": "Review the planning card before execution",
+    "summary": "Compose a read-only card from the plan, independent receipts and research evidence.",
+    "mode": "review",
+    "status": "draft",
+    "reviewRequired": true,
+    "affectedPaths": [
+      {
+        "path": "packages/core/src/conformance",
+        "change": "Add the plan card and branch gate."
+      },
+      {
+        "path": "packages/cli/src/plan-card.ts",
+        "change": "Add the read-only CLI command."
+      }
+    ],
+    "dependencyOrder": [
+      "plan",
+      "architect",
+      "critic",
+      "branch policy"
+    ],
+    "acceptanceCriteria": [
+      {
+        "criterion": "A missing independent review blocks execution.",
+        "verification": "Run the planning conformance suite",
+        "kind": "test"
+      },
+      {
+        "criterion": "The execution branch is separate from the base branch.",
+        "verification": "Inspect the card branch policy",
+        "kind": "artifact"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "A stale receipt is shown as approved.",
+        "mitigation": "Reload the full session and bind every receipt to the plan digest."
+      }
+    ],
+    "failureAndRollback": "A failed card leaves the plan, review receipts and source unchanged.",
+    "complexity": "medium",
+    "nonGoals": [
+      "Do not create a worktree or push."
+    ],
+    "assumptions": [
+      "The user reviews the card before any execution."
+    ]
+  },
+  "review": {
+    "required": true,
+    "state": "approved",
+    "sessionId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "mode": "deliberate",
+    "iteration": 1,
+    "receipts": [
+      {
+        "role": "architect",
+        "verdict": "approve",
+        "reviewerIdentity": "architect-evidence",
+        "reviewerSessionId": "sess-architect-evidence",
+        "receiptSha256": "8f1d0b9c9616847431849bd28ad1870c65ef43dfb2eef14262681e9fdc253d13",
+        "reviewedAt": "2026-05-01T00:00:02.000Z",
+        "findings": []
+      },
+      {
+        "role": "critic",
+        "verdict": "approve",
+        "reviewerIdentity": "critic-evidence",
+        "reviewerSessionId": "sess-critic-evidence",
+        "receiptSha256": "bf6bd606e3e90fc699e9e45b9c53902e1f600eb86d99dc4ae268970731095e2f",
+        "reviewedAt": "2026-05-01T00:00:02.000Z",
+        "findings": []
+      }
+    ]
+  },
+  "research": {
+    "researchId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "handoffTarget": "ralplan",
+    "evidenceSha256": "fed56fa4a382153740a4eedc26528737ed5b88ed87d051975684c26a5574c8d9",
+    "staleSourceIds": [
+      "src-factory-spec-mode"
+    ],
+    "undatedSourceIds": []
+  },
+  "branch": {
+    "baseBranch": "main",
+    "executionBranch": "omd/p-88888888-8888-4888-8888-888888888888",
+    "worktreeRequired": true,
+    "pushAllowed": false
+  },
+  "gate": {
+    "approved": true,
+    "executionAuthorized": true,
+    "blockers": [],
+    "warnings": [
+      "Research evidence includes stale sources."
+    ]
+  },
+  "cardSha256": "0691f8823618ddc9a8fd8d780a635cb49461a4b4c5daf4d842c5f815e2f6f383"
+}

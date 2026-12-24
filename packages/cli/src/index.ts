@@ -1,10 +1,28 @@
 import { CORE_VERSION } from '@omd/core';
 
-export function main(argv: readonly string[]): number {
-  if (argv.includes('--version')) {
-    process.stdout.write(`${CORE_VERSION}\n`);
+import { planCardCommand, type CliIo } from './plan-card.js';
+
+export type { CliIo } from './plan-card.js';
+
+const DEFAULT_IO: CliIo = {
+  writeOut: (text) => process.stdout.write(text),
+  writeErr: (text) => process.stderr.write(text),
+};
+
+export const run = async (argv: readonly string[], io: CliIo = DEFAULT_IO): Promise<number> => {
+  if (argv.length === 0) {
+    io.writeErr('omd: no command selected\n');
+    return 2;
+  }
+  if (argv.length === 1 && argv[0] === '--version') {
+    io.writeOut(`${CORE_VERSION}\n`);
     return 0;
   }
-  process.stderr.write('omd: no command selected\n');
+  if (argv[0] === 'plan' && argv[1] === 'card') {
+    return planCardCommand(argv.slice(2), io);
+  }
+  io.writeErr('omd: unknown command\n');
   return 2;
-}
+};
+
+export const main = (argv: readonly string[]): Promise<number> => run(argv);

@@ -24,9 +24,15 @@ const errorCode = (error: unknown): string | undefined => {
   return undefined;
 };
 
+export interface PlanDocument {
+  readonly artifact: PlanArtifact;
+  readonly markdown: string;
+}
+
 export interface PlanStore {
   save(artifact: PlanArtifact, markdown: string): Promise<void>;
   load(planId: string): Promise<PlanArtifact>;
+  loadDocument(planId: string): Promise<PlanDocument>;
 }
 
 /**
@@ -190,7 +196,7 @@ export class NodePlanStore implements PlanStore {
     }
   }
 
-  async load(planId: string): Promise<PlanArtifact> {
+  async loadDocument(planId: string): Promise<PlanDocument> {
     const artifacts = planArtifacts(this.projectRoot, planId);
     await this.verifyDirectory(artifacts.directory);
     await this.verifyRegularFile(artifacts.recordPath, 'plan record');
@@ -221,6 +227,11 @@ export class NodePlanStore implements PlanStore {
       throw new PlanError('state-invalid', 'plan markdown not found', artifacts.markdownPath);
     }
     assertPlanDigest(artifact, markdown);
-    return artifact;
+    await this.verifySourceInterview(artifact);
+    return { artifact, markdown };
+  }
+
+  async load(planId: string): Promise<PlanArtifact> {
+    return (await this.loadDocument(planId)).artifact;
   }
 }
