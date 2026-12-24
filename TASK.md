@@ -194,3 +194,9 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Gates: format, lint, typecheck, test (27 files / 359 tests), build and platform tests (3 files / 43 tests) all exit 0.
 - Limitation: only Windows executed; POSIX direct-child kill is implemented but waits for the T059 matrix. Runner-level `cancelAll` is deferred to T014/T036.
 
+### M1 exit gate — VERIFIED
+- Evidence: `docs/evidence/M1/`; tasks T006–T014 are VERIFIED.
+- Added `fast-check` 5.0.1 property coverage for canonical JSON key-order/digest invariance and accepted dependency chains with rejected back edges, plus the existing crash-recovery and lock-fencing suites.
+- Gates: format, lint, typecheck, test (34 files / 418 tests), build and the property suite (2 tests, 300 seeded runs) all exit 0.
+- Carried blockers: M0 remains incomplete because T003 needs `FACTORY_API_KEY` and T004 needs an allowed Task policy plus Linux/macOS hosts. No live SDK compatibility is claimed.
+
