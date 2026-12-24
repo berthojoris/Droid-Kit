@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -40,7 +40,14 @@ describe('runProcess', () => {
   });
 
   it('passes argv entries literally without a shell', async () => {
-    const hostile = ['; rm -rf /', '&& echo pwned', '$(whoami)', '`id`', 'a b\tc'];
+    const hostile = [
+      '; rm -rf /',
+      '&& echo pwned',
+      '$(whoami)',
+      '`id`',
+      'a b\tc',
+      'spaced ünïcode 日本 🧪',
+    ];
     const result = await runProcess({
       command: NODE,
       args: ['-e', 'process.stdout.write(process.argv.slice(1).join("|"))', ...hostile],
@@ -52,6 +59,19 @@ describe('runProcess', () => {
     expect(result.stdout).toBe(hostile.join('|'));
     expect(result.stderr).toBe('');
     expect(result.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('spawns in a directory with spaces and Unicode', async () => {
+    const directory = path.join(workspace, 'spaced ünïcode 日本 🧪');
+    await mkdir(directory);
+    const result = await runProcess({
+      command: NODE,
+      args: ['-e', 'require("node:fs").writeFileSync("cwd.txt", process.cwd())'],
+      cwd: directory,
+    });
+
+    expect(result).toMatchObject({ status: 'exited', code: 0, stderr: '' });
+    expect(await readFile(path.join(directory, 'cwd.txt'), 'utf8')).toBe(await realpath(directory));
   });
 
   it('spawns with shell disabled and an allowlisted environment', async () => {

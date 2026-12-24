@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import path from 'node:path';
 
 import { absolutePathSchema, gitObjectIdSchema, type GitObjectId } from '../domain/index.js';
+import { assertPathInside } from '../platform/paths.js';
 import {
   PortError,
   cherryPickRequestSchema,
@@ -40,8 +40,12 @@ const objectId = (input: string): GitObjectId =>
   gitObjectIdSchema.parse(digest(input).slice(0, 40));
 
 const isInside = (root: string, candidate: string): boolean => {
-  const relative = path.relative(root, candidate);
-  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+  try {
+    assertPathInside(root, candidate);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 /** In-memory Git facade. It models worktree ownership and expected-head conflicts, not objects. */
