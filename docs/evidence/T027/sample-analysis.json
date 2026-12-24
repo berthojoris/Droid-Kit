@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "analysisId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  "question": "How does the divide helper handle a zero divisor?",
+  "scope": [
+    "src/divide.ts"
+  ],
+  "evidence": [
+    {
+      "id": "ev-divide-body",
+      "path": "src/divide.ts",
+      "startLine": 1,
+      "endLine": 3,
+      "excerpt": "export function divide(a: number, b: number) {\n  return a / b;\n}"
+    }
+  ],
+  "findings": [
+    {
+      "id": "fnd-divide-evidence",
+      "rank": 1,
+      "statement": "The helper divides its first argument by its second argument.",
+      "label": "evidence",
+      "confidence": "high",
+      "evidenceIds": [
+        "ev-divide-body"
+      ]
+    },
+    {
+      "id": "fnd-divide-inference",
+      "rank": 2,
+      "statement": "A numeric zero divisor would produce a non-finite result.",
+      "label": "inference",
+      "confidence": "medium",
+      "evidenceIds": [
+        "ev-divide-body"
+      ],
+      "basis": "The implementation uses the division operator without a zero check."
+    },
+    {
+      "id": "fnd-divide-unknown",
+      "rank": 3,
+      "statement": "No callers validate the divisor before calling this helper.",
+      "label": "unknown",
+      "confidence": "low",
+      "evidenceIds": [],
+      "nextProbe": "Search call sites and input validation at the API boundary."
+    }
+  ],
+  "unknowns": [],
+  "markdownSha256": "2480881d3d5b49e33ea6f66831b81e0846d111203e324d127131a8e0fe90644d",
+  "createdAt": "2026-03-01T00:00:00.000Z"
+}

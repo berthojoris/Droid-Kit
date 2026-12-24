@@ -1,0 +1,16 @@
+scenario=read-only-analysis
+analysisId=cccccccc-cccc-4ccc-8ccc-cccccccccccc
+markdownSha256=2480881d3d5b49e33ea6f66831b81e0846d111203e324d127131a8e0fe90644d
+rankedFindings=3
+labels=evidence,inference,unknown
+evidenceRefs=ev-divide-body
+sourceSentinelSha256=7978d33938aa2c134c68896bd1c81afd4fedeecbbeafe4cabc4aa58d9b6d931c
+sourceSentinelUnchanged=true
+sourceEdits=none
+reportReadOnly=true
+files=analysis.json,report.md
+loadedRoundTrip=true
+sourceChangedInvalidated=true
+wrongExcerpt=state-invalid
+inferenceBasisRequired=invalid-input
+pathTraversal=invalid-input

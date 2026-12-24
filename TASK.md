@@ -4,7 +4,7 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
-M3 status: T023, T024, T025 and T026 are verified; T027 and T028 remain pending, so the full M3 gate is not complete.
+M3 status: T023, T024, T025, T026 and T027 are verified; T028 remains pending, so the full M3 gate is not complete.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
@@ -34,7 +34,7 @@ M3 status: T023, T024, T025 and T026 are verified; T027 and T028 remain pending,
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | VERIFIED |
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | VERIFIED |
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | VERIFIED |
-| T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | PENDING |
+| T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | VERIFIED |
 | T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | PENDING |
 | T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | PENDING |
 | T030 | R08,R17 | 011,014 | Git worktrees | Pinned base, generated safe names, dirty repo preservation, scope diff checks | Conflict/dirty base/junction fixture, no unauthorized stash | PENDING |
@@ -320,3 +320,13 @@ M3 status: T023, T024, T025 and T026 are verified; T027 and T028 remain pending,
 - State persists at `.omd/research/<researchId>/research.json` and `research.md`. Saving the same id raises `record-exists`; loading checks the record schema, research id, Markdown hash and a fresh render. Missing project roots are not created, `research` junctions are rejected, and a sentinel source stayed byte-identical.
 - Gates: format, lint, typecheck, test (52 files / 575 tests; 9 research tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: core API only; `/omd-best-practice-research`, model-driven gathering and CLI wiring belong to T046, and T028 owns plan-card consumption. No URL fetch or snapshot store is implemented; `contentSha256` is a caller assertion, official/supplemental classification is not independently verified, and freshness is age-based rather than semantic conflict detection. Only Windows executed.
+
+### T027 — VERIFIED
+- Evidence: `docs/evidence/T027/`; owner leader.
+- Added the pure analysis report engine, strict ranked finding schemas, escaped renderer, UUID paths and read-only Node store. Findings are numbered contiguously and labelled `evidence`, `inference` or `unknown`, each with a confidence.
+- Evidence records cite repository-relative paths and line ranges with an excerpt. Evidence findings require cited evidence and no inference basis; inference findings require both; missing, unused, duplicate or unresolved evidence is rejected. Unknown findings and top-level unknowns carry the unresolved question and an optional next probe.
+- The store resolves every cited path under the real project root, rejects symlinks, non-files and files over 4 MiB, and verifies the excerpt equals the exact source lines. Saving writes only `.omd/analysis/<analysisId>/analysis.json` and `report.md`; loading re-verifies the source lines and invalidates a report after a cited line changes.
+- The report binds its exact Markdown hash and a fresh render, so a changed record statement or Markdown is rejected. A scope or evidence path traversal, a source symlink and an `.omd/analysis` junction all fail closed; a missing project root is not created.
+- A sentinel source stayed byte-identical and the source file was not edited. The evidence records three ranked labels, the cited `src/divide.ts:1-3` excerpt, source-drift invalidation, wrong-excerpt rejection, inference-basis rejection and path-traversal rejection.
+- Gates: format, lint, typecheck, test (53 files / 583 tests; 8 analysis tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: core API only; `/omd-analyze`, model-driven exploration and CLI wiring belong to T046. The caller supplies evidence and findings; the store verifies cited lines but not a whole-file digest or semantic causality. Causal status is not modelled. Only Windows executed.
