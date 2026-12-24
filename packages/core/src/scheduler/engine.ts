@@ -1,6 +1,8 @@
 import { z, ZodError } from 'zod';
 
 import {
+  ACTIVE_TASK_STATUSES,
+  FINISHED_TASK_STATUSES,
   SCHEMA_VERSION,
   agentIdSchema,
   assertAcyclicDependencies,
@@ -34,8 +36,9 @@ import {
 } from './types.js';
 
 const MAX_TASKS = 64;
-const ACTIVE_STATUSES = new Set(['leased', 'running', 'reported', 'validating']);
+const ACTIVE_STATUSES = new Set<string>(ACTIVE_TASK_STATUSES);
 const FAILED_DEPENDENCY_STATUSES = new Set(['blocked', 'cancelled', 'failed', 'superseded']);
+const FINISHED_STATUSES = new Set<string>(FINISHED_TASK_STATUSES);
 const RUNTIME_STARTED_STATUSES = new Set(['running', 'reported', 'validating']);
 
 const tasksSchema = z.array(taskSchema).min(1).max(MAX_TASKS);
@@ -498,6 +501,30 @@ export class Scheduler {
     );
     this.reconcileAt();
     return cloneTask(this.requireTask(task.id));
+  }
+
+  /**
+   * Terminates every unfinished task for a run-level stop. Failed and blocked tasks are already
+   * terminal and keep their recorded reason; completed and superseded work is never rewritten.
+   */
+  cancelAll(): readonly string[] {
+    const { now } = this.reconcileAt();
+    const cancelled: string[] = [];
+    for (const task of this.tasksInOrder()) {
+      if (FINISHED_STATUSES.has(task.status)) continue;
+      if (task.status === 'failed' || task.status === 'blocked') continue;
+      const at = this.timeAt(task, now);
+      this.retryAt.delete(task.id);
+      this.failures.set(task.id, {
+        failure: 'cancelled',
+        reason: 'run cancelled',
+        at,
+      });
+      this.replace(task, { status: 'cancelled', lease: undefined, updatedAt: at }, task.id);
+      cancelled.push(task.id);
+    }
+    this.reconcileAt();
+    return cancelled.sort();
   }
 
   /** Pure snapshot; call `reconcile()` first when the caller needs expired leases reflected. */

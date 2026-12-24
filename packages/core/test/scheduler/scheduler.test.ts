@@ -19,6 +19,7 @@ interface TaskOverrides {
   readonly maxAttempts?: number;
   readonly status?: Task['status'];
   readonly attempts?: number;
+  readonly lease?: Task['lease'];
   readonly runId?: string;
 }
 
@@ -37,6 +38,7 @@ const task = (id: string, overrides: TaskOverrides = {}): Task =>
     priority: overrides.priority ?? 0,
     attempts: overrides.attempts ?? 0,
     maxAttempts: overrides.maxAttempts ?? 3,
+    lease: overrides.lease,
     createdAt: AT,
     updatedAt: AT,
     evidenceIds: [],
@@ -124,6 +126,43 @@ describe('Scheduler validation', () => {
       lease: { owner: OWNER, fencingToken: 1, expiresAt: '2024-05-01T10:01:00.000Z' },
     };
     expect(() => setup([terminal])).toThrow(/must not carry a lease/);
+  });
+});
+
+describe('Scheduler run cancellation', () => {
+  it('cancels every unfinished task without rewriting terminal history', () => {
+    const lease = (fencingToken: number): Task['lease'] => ({
+      owner: OWNER,
+      fencingToken,
+      expiresAt: '2024-05-01T10:01:00.000Z',
+    });
+    const { scheduler, clock } = setup([
+      task('t-pending'),
+      task('t-leased', { status: 'leased', lease: lease(1) }),
+      task('t-running', { status: 'running', attempts: 1, lease: lease(2) }),
+      task('t-completed', { status: 'completed', attempts: 1 }),
+      task('t-failed', { status: 'failed', attempts: 1 }),
+      task('t-blocked', { status: 'blocked', attempts: 1 }),
+    ]);
+
+    const cancelled = scheduler.cancelAll();
+    expect(cancelled).toEqual(['t-leased', 't-pending', 't-running']);
+    const statuses = new Map(
+      scheduler.tasksInOrder().map((entry) => [entry.id, entry.status] as const),
+    );
+    expect(statuses.get('t-pending')).toBe('cancelled');
+    expect(statuses.get('t-leased')).toBe('cancelled');
+    expect(statuses.get('t-running')).toBe('cancelled');
+    expect(statuses.get('t-completed')).toBe('completed');
+    expect(statuses.get('t-failed')).toBe('failed');
+    expect(statuses.get('t-blocked')).toBe('blocked');
+    expect(scheduler.tasksInOrder().every((entry) => entry.lease === undefined)).toBe(true);
+
+    const state = scheduler.exportState();
+    const restored = Scheduler.restore(state, OPTIONS, { clock });
+    expect(restored.tasksInOrder().map((entry) => entry.status)).toEqual(
+      scheduler.tasksInOrder().map((entry) => entry.status),
+    );
   });
 });
 

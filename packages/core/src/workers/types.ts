@@ -108,7 +108,8 @@ export const workerFailureSchema = z.strictObject({
 export type WorkerFailure = z.infer<typeof workerFailureSchema>;
 
 const ACTIVE_WORKER_STATUSES = ['started', 'working', 'reported'] as const;
-const ENDED_WORKER_STATUSES = ['stopped', 'stale', 'orphaned'] as const;
+/** Terminal worker statuses shared by record validation and restart inspection. */
+export const WORKER_ENDED_STATUSES = ['stopped', 'stale', 'orphaned'] as const;
 
 /** Sanitized, prompt-free view of one worker for state, status and restart inspection. */
 export const workerRecordSchema = z
@@ -170,7 +171,7 @@ export const workerRecordSchema = z
       issue('a started, working or reported worker must carry startedAt', ['startedAt']);
     }
     if (
-      (ENDED_WORKER_STATUSES as readonly string[]).includes(record.status) &&
+      (WORKER_ENDED_STATUSES as readonly string[]).includes(record.status) &&
       record.endedAt === undefined
     ) {
       issue('a stopped, stale or orphaned worker must carry endedAt', ['endedAt']);

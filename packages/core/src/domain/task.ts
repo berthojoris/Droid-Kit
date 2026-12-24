@@ -31,6 +31,11 @@ export const TASK_STATUSES = [
 export const taskStatusSchema = z.enum(TASK_STATUSES);
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
+/** A task is active while it holds a lease or its result is awaiting leader validation. */
+export const ACTIVE_TASK_STATUSES = ['leased', 'running', 'reported', 'validating'] as const;
+/** Finished tasks must never be rewritten by a run-level stop. */
+export const FINISHED_TASK_STATUSES = ['completed', 'superseded', 'cancelled'] as const;
+
 export const taskLeaseSchema = z.strictObject({
   owner: agentIdSchema,
   fencingToken: positiveIntSchema,

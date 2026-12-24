@@ -14,6 +14,7 @@ export * from './ralplan/index.js';
 export * from './research/index.js';
 export * from './platform/index.js';
 export * from './plugin/index.js';
+export * from './recovery/index.js';
 export * from './policy/index.js';
 export * from './ports/index.js';
 export * from './roles/index.js';

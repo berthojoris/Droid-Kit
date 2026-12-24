@@ -17,6 +17,15 @@ const FORBIDDEN_PATH_SEGMENTS = new Set(['', '.', '..']);
 
 const ISO_UTC_TIMESTAMP = z.iso.datetime({ offset: false });
 
+/** Shared guard for identifiers and human text that must never carry terminal controls. */
+export const hasControlCharacters = (value: string): boolean => {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+};
+
 /**
  * Timestamps are persisted as ISO-8601 UTC strings ending in `Z`, with no numeric offset,
  * so that journal ordering and hash chaining never depend on the writer's timezone. The ISO

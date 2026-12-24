@@ -8,6 +8,7 @@ import { z } from 'zod';
 import {
   SCHEMA_VERSION,
   agentIdSchema,
+  hasControlCharacters,
   positiveIntSchema,
   runIdSchema,
   taskLeaseSchema,
@@ -33,14 +34,6 @@ const noop = (): void => undefined;
 
 /** Guards held by this process; lets a failed cleanup be recovered without touching a live peer. */
 const activeGuards = new Set<string>();
-
-const hasControlCharacters = (value: string): boolean => {
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index);
-    if (code < 0x20 || code === 0x7f) return true;
-  }
-  return false;
-};
 
 /**
  * Single-writer claim for one run. The fencing token grows across stale takeovers, so a writer
