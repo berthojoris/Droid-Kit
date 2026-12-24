@@ -15,7 +15,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | VERIFIED |
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
 | T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | VERIFIED |
-| T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | IN_PROGRESS |
+| T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | VERIFIED |
 | T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | VERIFIED |
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | PENDING |
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | PENDING |
@@ -160,4 +160,10 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Added model catalog validation and routing through explicit, role and tier references; exact ids must exist and requested efforts must be advertised. Unsupported ids/efforts are typed blockers unless `allowFallback` is explicitly enabled; `inherit` remains host-owned. Resolved routing config excludes state paths and unrelated sections.
 - Gates: format, lint, typecheck, test (24 files / 316 tests), build and config+routing tests (32 tests) all exit 0.
 - Limitation: the catalog is injected; no live SDK `listModels` adapter is wired yet (T015).
+
+### T011 — VERIFIED
+- Evidence: `docs/evidence/T011/`; owner leader, delegated to a worker subagent in an isolated worktree, then reviewed and integrated.
+- Added absolute-path classification, lexical containment with Windows drive/case and sibling-prefix defense, realpath containment against symlink/junction escapes, atomic temp/fsync/rename writes, and argv-only process execution with allowlisted env, byte caps, timeout/abort and tracked-child termination.
+- Gates: format, lint, typecheck, test (27 files / 359 tests), build and platform tests (3 files / 43 tests) all exit 0.
+- Limitation: only Windows executed; POSIX direct-child kill is implemented but waits for the T059 matrix. Runner-level `cancelAll` is deferred to T014/T036.
 
