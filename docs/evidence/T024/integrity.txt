@@ -1,0 +1,17 @@
+planId=p-66666666-6666-4666-8666-666666666666
+revision=0
+status=draft
+mode=review
+reviewRequired=true
+renderedMarkdownSha256=15d571be2ed14ad58d75fedb046cd5115a41bac49d2e79af881b2c40187479d8
+storedRecordSha256=458712dedf63a83a05acdd8e2409c75a2976d77c562df16f6ff4d2252193f261
+storedMarkdownSha256=15d571be2ed14ad58d75fedb046cd5115a41bac49d2e79af881b2c40187479d8
+sampleMarkdownSha256=15d571be2ed14ad58d75fedb046cd5115a41bac49d2e79af881b2c40187479d8
+pathPlaceholderNote=paths below use <projectRoot> instead of the temporary evidence directory
+planPath=<projectRoot>\.omd\plans\p-66666666-6666-4666-8666-666666666666\plan.md
+sourceInterviewId=55555555-5555-4555-8555-555555555555
+sourceSpecSha256=f07521cc1cdadbf969f1d868df3ee4602a822d571b91e0f71739754edc4df3da
+sourceSpecPath=<projectRoot>\.omd\interviews\55555555-5555-4555-8555-555555555555\spec.md
+storedFiles=plan.json,plan.md
+sentinelSha256=5d8f65d2774e206bc9f7a7a4ad39ca2dc563b5c31e46ab57ef4874961237ce29
+sentinelUnchanged=true

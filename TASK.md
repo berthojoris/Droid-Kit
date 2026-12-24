@@ -4,6 +4,7 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
+M3 status: T023 and T024 are verified; T025, T026, T027 and T028 remain pending, so the full M3 gate is not complete.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
@@ -30,7 +31,7 @@ M2 status: the clean-install and native-capability gate passed; T015 remains BLO
 | T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | VERIFIED |
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | VERIFIED |
 | T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | VERIFIED |
-| T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | PENDING |
+| T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | VERIFIED |
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | PENDING |
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | PENDING |
 | T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | PENDING |
@@ -289,3 +290,13 @@ M2 status: the clean-install and native-capability gate passed; T015 remains BLO
 - A sentinel source file stayed byte-identical; only `session.json` and `spec.md` were created. Deterministic parent-flow and cap fixtures are recorded in the evidence.
 - Gates: format, lint, typecheck, test (49 files / 548 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: core API only; `/omd-deep-interview` and `omd` CLI wiring belong to T046. Clarity updates are caller-supplied heuristics, not NLP or calibrated probability. Autoresearch records a contract only; T026/T043 create and verify research. Only Windows executed.
+
+### T024 — VERIFIED
+- Evidence: `docs/evidence/T024/`; owner leader.
+- Added the pure planning engine, deterministic Markdown renderer and Node plan store. A draft requires affected paths, dependency order, acceptance criteria with verification and evidence kind, failure/rollback, at least one risk with mitigation, complexity, non-goals and assumptions.
+- Direct plans have no interview source; interview plans require a complete source; review plans set `reviewRequired` and may start from either a direct draft or a frozen interview. Every duplicate path, dependency or criterion and every criterion whose verification merely copies it is rejected.
+- Plan identity is revision 0 and `draft`. The record stores the SHA-256 of the exact Markdown bytes; the digest is not embedded, so it is not self-referential. Loading rechecks the id, path, schema and Markdown digest.
+- Sourced plans must resolve to a complete interview whose spec path and digest match; the store re-hashes the spec bytes before writing. `.omd` and plan directories are checked per segment with `lstat` and real-path containment, so junction redirection cannot receive a write.
+- The Markdown is written before the record. A sentinel source file stayed byte-identical; only `.omd/plans/<planId>/plan.json` and `plan.md` were created. Deterministic review-plan evidence is recorded with its rendered hash.
+- Gates: format, lint, typecheck, test (50 files / 555 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: core API only; `/omd-plan` and `omd plan` wiring belong to T046. A review plan records the requirement but not a receipt; independent review, revisions and stale-receipt rejection are T025. Testability is structural, not semantic. `runId` is required until T029 supplies run creation. Only Windows executed.
