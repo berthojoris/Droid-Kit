@@ -130,11 +130,26 @@
     "execForm": true,
     "windowsPluginShell": "Git Bash when installed; cmd.exe otherwise",
     "stopContinuation": "decision:block with reason; guard with stop_hook_active",
-    "capturedEvents": ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"],
-    "uncapturedEvents": ["SubagentStop", "PreCompact", "SessionEnd"],
+    "capturedEvents": [
+      "SessionStart",
+      "UserPromptSubmit",
+      "PreToolUse",
+      "PostToolUse",
+      "Stop",
+      "PreCompact",
+      "SessionEnd"
+    ],
+    "uncapturedEvents": ["SubagentStop", "Notification"],
+    "preCompactTriggers": ["manual"],
+    "sessionEndReasons": ["other", "prompt_input_exit"],
+    "subagentStopBlocker": "Native Task tool is blocked by policy at low and medium autonomy",
+    "cancellationObserved": "Esc during generation produced no Stop and no automatic relaunch; workflow-level test pending",
     "evidence": [
       "docs/evidence/T004/README.md",
       "docs/evidence/T004/hook-events.jsonl",
+      "docs/evidence/T004/precompact.txt",
+      "docs/evidence/T004/session-end.txt",
+      "docs/evidence/T004/cancel.txt",
       "https://docs.factory.ai/harness/hooks"
     ]
   },
@@ -165,7 +180,7 @@
   "limitations": [
     "gpt-6.2-sol inference is proven through droid exec; the SDK live-session path remains unverified until T003",
     "Tool inventory reflects the invoking account and configured MCP servers, not a universal default",
-    "SubagentStop, PreCompact, SessionEnd, and user cancellation are not yet captured; T004 remains in progress",
+    "SubagentStop, Notification, automatic PreCompact, and Linux/macOS hook execution are not yet captured; T004 is blocked on host policy and non-Windows hosts",
     "Only Windows 11 was exercised in this capture; Linux and macOS remain unverified"
   ]
 }
