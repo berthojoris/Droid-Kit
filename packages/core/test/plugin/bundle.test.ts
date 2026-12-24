@@ -21,7 +21,7 @@ const jsonObject = (path: string): Record<string, unknown> => {
 
 describe('generated plugin bundle', () => {
   it('contains every required native surface with deterministic paths', () => {
-    expect(files).toHaveLength(30);
+    expect(files).toHaveLength(32);
     expect(byPath.size).toBe(files.length);
     expect([...byPath.keys()]).toEqual([
       '.factory-plugin/plugin.json',
@@ -29,8 +29,10 @@ describe('generated plugin bundle', () => {
       'README.md',
       'skills/omd-role-guide/SKILL.md',
       'skills/omd-design-contract/SKILL.md',
+      'skills/omd-performance-evaluator/SKILL.md',
       'commands/omd-roles.md',
       'commands/omd-design.md',
+      'commands/omd-performance-goal.md',
       'hooks/hooks.json',
       'hooks/omd-hook.mjs',
       'output-styles/omd-evidence.md',
@@ -98,9 +100,11 @@ describe('generated plugin bundle', () => {
         surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
       }
     }
-    expect(surfaces.size).toBe(18 + 5);
+    expect(surfaces.size).toBe(18 + 7);
     expect(surfaces.has('omd-design-contract')).toBe(true);
     expect(surfaces.has('omd-design')).toBe(true);
+    expect(surfaces.has('omd-performance-evaluator')).toBe(true);
+    expect(surfaces.has('omd-performance-goal')).toBe(true);
     const skill = byPath.get('skills/omd-role-guide/SKILL.md') ?? '';
     expect(skill).toContain('omd-role-guide');
     expect(skill).toContain('omd-executor');
@@ -119,6 +123,22 @@ describe('generated plugin bundle', () => {
     expect(command).toContain('$ARGUMENTS');
     expect(command).toContain('omd-design-contract');
     expect(command).toContain('DESIGN.md');
+  });
+
+  it('ships the performance evaluator skill and command without borrowed identity', () => {
+    const skill = byPath.get('skills/omd-performance-evaluator/SKILL.md') ?? '';
+    const command = byPath.get('commands/omd-performance-goal.md') ?? '';
+    expect(skill).toContain('name: omd-performance-evaluator');
+    expect(skill).toContain('user-invocable: true');
+    expect(skill).toContain('Execute');
+    expect(skill).not.toContain('Bash');
+    expect(skill).toContain('sample count (5-30)');
+    expect(skill).toContain('SHA-256');
+    expect(skill).toContain('Task: $ARGUMENTS');
+    expect(skill).not.toMatch(/\b(?:Codex|OMX)\b/);
+    expect(command).toContain('$ARGUMENTS');
+    expect(command).toContain('omd-performance-evaluator');
+    expect(command).toContain('noise');
   });
 
   it('rejects invalid versions and case-insensitive path collisions', () => {

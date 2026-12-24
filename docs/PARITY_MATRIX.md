@@ -11,7 +11,7 @@ Scope is catalog and public documented surfaces, not every internal source imple
 | ultraqa | active | /omd-ultraqa | W07: Validator loop, dynamic E2E | T037 | NOT BUILT |
 | autoresearch | active | /omd-autoresearch | W11: Validator-backed research | T043 | NOT BUILT |
 | autoresearch-goal | deprecated | migration to /omd-autoresearch | W15: legacy guidance, no resurrected runtime | T056 | NOT BUILT |
-| performance-goal | active | /omd-performance-goal | W12: Local measurable goal/evaluator | T042 | NOT BUILT |
+| performance-goal | active | /omd-performance-goal | W12: local repeated-trial evaluator with a noise limit, regression gate and digest-verified artifact; production benchmark probe remains future wiring | T042 | BUILT |
 | pipeline | deprecated | migration to /omd-autopilot | W15: legacy guidance, no resurrected runtime | T056 | NOT BUILT |
 | ultragoal | active | /omd-ultragoal | W04: Replace Codex Goal API with OMD evidence ledger | T029,T034 | NOT BUILT |
 | plan | active | /omd-plan | W02: Native skill & read-only role | T024 | NOT BUILT |

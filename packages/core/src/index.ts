@@ -11,6 +11,7 @@ export * from './hooks/index.js';
 export * from './integration/index.js';
 export * from './interview/index.js';
 export * from './mission/index.js';
+export * from './performance/index.js';
 export * from './planning/index.js';
 export * from './ralplan/index.js';
 export * from './research/index.js';

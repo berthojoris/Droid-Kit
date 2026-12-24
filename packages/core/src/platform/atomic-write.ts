@@ -30,6 +30,8 @@ export interface AtomicWriteOptions {
   readonly randomSuffix?: () => string;
   /** Directory fsync gives rename durability on POSIX; set false only for tests. */
   readonly syncDirectory?: boolean;
+  /** Cancellation is checked before the final rename; a committed write is already atomic. */
+  readonly signal?: AbortSignal;
 }
 
 /**
@@ -95,6 +97,7 @@ export const writeFileAtomic = async (
     );
   }
 
+  options.signal?.throwIfAborted();
   const fs = options.fs ?? nodeAtomicWriteFs;
   const api = pathApi(flavor);
   const directory = api.dirname(target);
@@ -105,6 +108,7 @@ export const writeFileAtomic = async (
   let handle: AtomicFileHandle | undefined;
   let tempExists = false;
   try {
+    options.signal?.throwIfAborted();
     handle = await fs.open(tempPath, 'wx');
     tempExists = true;
     await handle.write(bytes);
@@ -112,6 +116,7 @@ export const writeFileAtomic = async (
     await handle.close();
     handle = undefined;
 
+    options.signal?.throwIfAborted();
     await fs.rename(tempPath, target);
     tempExists = false;
 
