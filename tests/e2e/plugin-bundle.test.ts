@@ -36,7 +36,9 @@ describe('packaged Oh My Droid plugin', () => {
     const files = await walk(pluginRoot);
     expect(files).toContain('.factory-plugin/plugin.json');
     expect(files).toContain('skills/omd-role-guide/SKILL.md');
+    expect(files).toContain('skills/omd-design-contract/SKILL.md');
     expect(files).toContain('commands/omd-roles.md');
+    expect(files).toContain('commands/omd-design.md');
     expect(files).toContain('hooks/hooks.json');
     expect(files).toContain('hooks/omd-hook.mjs');
     expect(files).toContain('output-styles/omd-evidence.md');
@@ -66,7 +68,7 @@ describe('packaged Oh My Droid plugin', () => {
       expect(names.has(name.toLowerCase())).toBe(false);
       names.set(name.toLowerCase(), file);
     }
-    expect(names.size).toBe(21);
+    expect(names.size).toBe(23);
   });
 
   it('parses every generated droid and keeps read-only tools bounded', async () => {

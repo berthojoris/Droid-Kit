@@ -2,6 +2,7 @@ export * from './analyze/index.js';
 export * from './autopilot/index.js';
 export * from './conformance/index.js';
 export * from './config/index.js';
+export * from './design/index.js';
 export * from './doctor/index.js';
 export * from './domain/index.js';
 export * from './evidence/index.js';

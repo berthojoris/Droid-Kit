@@ -28,6 +28,7 @@ Nama OMD, nama package dan command adalah working names; periksa konflik nama, i
 | docs/RELEASE.md | Instalasi, distribusi, migrasi, backward compatibility |
 | docs/OPERATIONS.md | Monitoring, recovery, wiki, integrations |
 | docs/ADR.md | Keputusan teknis dan alternatif |
+| DESIGN.md | Canonical product, interaction and accessibility design contract |
 | docs/SOURCES.md | Evidence snapshot dan known unknowns |
 | examples/ | Draft config, manifest dan acceptance examples (non-installable) |
 

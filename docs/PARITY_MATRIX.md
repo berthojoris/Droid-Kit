@@ -1,5 +1,5 @@
 # Parity matrix — OMX 0.28.5 baseline
-Scope is catalog and public documented surfaces, not every internal source implementation/test. Status column deliberately all NOT BUILT. Categories/status are from OMX templates/catalog-manifest.json blob SHA 328d6adb1046ea321b73609d80e97acdd0b039ff. Native replacements are functional, not exact internal parity. Workflows Wxx in WORKFLOWS.md; tasks Tnnn in TASK.md. All required rows must be verified or documented as accepted equivalent before v1.
+Scope is catalog and public documented surfaces, not every internal source implementation/test. Status is NOT BUILT unless the native surface is generated and tested; BUILT names any remaining implementation scope in the row. Categories/status are from OMX templates/catalog-manifest.json blob SHA 328d6adb1046ea321b73609d80e97acdd0b039ff. Native replacements are functional, not exact internal parity. Workflows Wxx in WORKFLOWS.md; tasks Tnnn in TASK.md. All required rows must be verified or documented as accepted equivalent before v1.
 
 ## Skill inventory (33 catalog records)
 | OMX | Upstream status | OMD surface (proposed) | Implementation | Task | Status |
@@ -22,7 +22,7 @@ Scope is catalog and public documented surfaces, not every internal source imple
 | ai-slop-cleaner | active | /omd-ai-slop-cleaner | W09: Scoped edits, regression gate | T039 | NOT BUILT |
 | code-review | active | /omd-code-review | W08: Independent reviews, source hash | T038 | NOT BUILT |
 | visual-ralph | active | /omd-visual-ralph | W10: Playwright/reference/evidence; no Codex imagegen dependency | T041 | NOT BUILT |
-| design | active | /omd-design | W10: DESIGN.md | T040 | NOT BUILT |
+| design | active | /omd-design | W10: repo-owned DESIGN.md with structural validation and interaction/accessibility guidance; visual implementation remains T041 | T040 | BUILT |
 | git-master | alias | /omd-git-master | W13: Git-safe local actions | T044 | NOT BUILT |
 | ask | active | /omd-ask | W13: Optional local advisors | T045 | NOT BUILT |
 | cancel | active | /omd-cancel | W14: Native interruption and own state | T036 | NOT BUILT |

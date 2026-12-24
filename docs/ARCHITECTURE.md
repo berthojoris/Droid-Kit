@@ -17,7 +17,7 @@ flowchart TD
 Native Droid owns models, sessions and effective permissions; OMD owns workflow intent, task DAG, artifacts, evidence, and cancel/retry bookkeeping. No attempt to change host goal state. Engine-neutral core supports only actual Droid engine in production; fake engine for tests. No model role may bypass host.
 
 ## Package boundaries
-- core: Domain entities, workflow transitions, DAG validation, scheduler, lease fencing, policy, budget, validation, event projection. No SDK imports or direct process spawn.
+- core: Domain entities, workflow transitions, DAG validation, scheduler, lease fencing, policy, budget, validation, event projection and the structural DESIGN.md validator. No SDK imports or direct process spawn.
 - droid-adapter: capability probe, session create/resume/stream/interrupt, exact role/model/tool options; normalize events, sanitize; SDK primary, exec fallback. Live SDK types and flags checked at T001. A Task adapter uses parent native Task; unsupported lifecycle is explicit.
 - filesystem/git-adapter: canonical root, atomic JSON, append journal, own file registry, locks, worktree creation/integration, subprocess tree cleanup.
 - plugin facade: generated manifest, skills and droids; native hooks parse strict input, resolve session run, call service bounded. No heavy or network work in synchronous hook. MCP optional stdio facade with typed, scoped operations.

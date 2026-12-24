@@ -21,14 +21,16 @@ const jsonObject = (path: string): Record<string, unknown> => {
 
 describe('generated plugin bundle', () => {
   it('contains every required native surface with deterministic paths', () => {
-    expect(files).toHaveLength(28);
+    expect(files).toHaveLength(30);
     expect(byPath.size).toBe(files.length);
     expect([...byPath.keys()]).toEqual([
       '.factory-plugin/plugin.json',
       'mcp.json',
       'README.md',
       'skills/omd-role-guide/SKILL.md',
+      'skills/omd-design-contract/SKILL.md',
       'commands/omd-roles.md',
+      'commands/omd-design.md',
       'hooks/hooks.json',
       'hooks/omd-hook.mjs',
       'output-styles/omd-evidence.md',
@@ -82,7 +84,7 @@ describe('generated plugin bundle', () => {
     expect(catalog['version']).toBe('1.2.3');
   });
 
-  it('keeps skill, command, droid and style names distinct', () => {
+  it('keeps the role, droid, command and style surfaces discoverable', () => {
     const surfaces = new Set<string>();
     for (const file of files) {
       if (file.path.startsWith('skills/')) surfaces.add(file.path.split('/')[1] ?? '');
@@ -96,11 +98,27 @@ describe('generated plugin bundle', () => {
         surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
       }
     }
-    expect(surfaces.size).toBe(18 + 3);
+    expect(surfaces.size).toBe(18 + 5);
+    expect(surfaces.has('omd-design-contract')).toBe(true);
+    expect(surfaces.has('omd-design')).toBe(true);
     const skill = byPath.get('skills/omd-role-guide/SKILL.md') ?? '';
     expect(skill).toContain('omd-role-guide');
     expect(skill).toContain('omd-executor');
     expect(byPath.get('commands/omd-roles.md')).toContain('$ARGUMENTS');
+  });
+
+  it('ships the design contract skill and command without borrowed identity', () => {
+    const skill = byPath.get('skills/omd-design-contract/SKILL.md') ?? '';
+    const command = byPath.get('commands/omd-design.md') ?? '';
+    expect(skill).toContain('name: omd-design-contract');
+    expect(skill).toContain('user-invocable: true');
+    expect(skill).toContain('WCAG 2.2 AA');
+    expect(skill).toContain('DESIGN.md');
+    expect(skill).toContain('Task: $ARGUMENTS');
+    expect(skill).not.toMatch(/\b(?:Codex|OMX)\b/);
+    expect(command).toContain('$ARGUMENTS');
+    expect(command).toContain('omd-design-contract');
+    expect(command).toContain('DESIGN.md');
   });
 
   it('rejects invalid versions and case-insensitive path collisions', () => {

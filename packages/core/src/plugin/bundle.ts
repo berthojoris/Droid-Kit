@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DESIGN_COMMAND_MARKDOWN, designSkillMarkdown } from '../design/skill.js';
 import { ROLE_CATALOG, type DroidRoleDefinition } from '../roles/catalog.js';
 import { renderDroidMarkdown } from '../roles/droid.js';
 
@@ -176,15 +177,23 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     },
     {
       path: 'README.md',
-      content: `# Oh My Droid\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role catalog. It ships compiled JavaScript for its\nsmall metadata runtime and does not need TypeScript or a build step on the user machine.\n\n- \`droids/\`: ${String(roles.length)} native role droids\n- \`skills/omd-role-guide/SKILL.md\`: generated role guide\n- \`commands/omd-roles.md\`: \`/omd-roles\` command\n- \`hooks/hooks.json\`: native lifecycle hook registration\n- \`hooks/omd-hook.mjs\`: dependency-free bounded Stop/SubagentStop continuation bridge\n- \`output-styles/omd-evidence.md\`: evidence-oriented output style\n- \`runtime/omd.mjs\`: dependency-free metadata runtime\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
+      content: `# Oh My Droid\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role catalog. It ships compiled JavaScript for its\nsmall metadata runtime and does not need TypeScript or a build step on the user machine.\n\n- \`droids/\`: ${String(roles.length)} native role droids\n- \`skills/omd-role-guide/SKILL.md\`: generated role guide\n- \`skills/omd-design-contract/SKILL.md\`: generated design-contract workflow\n- \`commands/omd-roles.md\`: \`/omd-roles\` command\n- \`commands/omd-design.md\`: \`/omd-design\` command\n- \`hooks/hooks.json\`: native lifecycle hook registration\n- \`hooks/omd-hook.mjs\`: dependency-free bounded Stop/SubagentStop continuation bridge\n- \`output-styles/omd-evidence.md\`: evidence-oriented output style\n- \`runtime/omd.mjs\`: dependency-free metadata runtime\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
     },
     {
       path: 'skills/omd-role-guide/SKILL.md',
       content: skillMarkdown(roles),
     },
     {
+      path: 'skills/omd-design-contract/SKILL.md',
+      content: designSkillMarkdown(),
+    },
+    {
       path: 'commands/omd-roles.md',
       content: commandMarkdown(),
+    },
+    {
+      path: 'commands/omd-design.md',
+      content: DESIGN_COMMAND_MARKDOWN,
     },
     {
       path: 'hooks/hooks.json',
