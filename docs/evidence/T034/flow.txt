@@ -1,0 +1,11 @@
+firstGoalStatus=completed
+firstGoalTaskCount=3
+firstGoalCompletedTasks=3
+firstGoalMaxParallel=2
+firstGoalFinalGateCalls=1
+firstGoalReviewer=flow-reviewer
+firstGoalArchitect=flow-architect
+missingEvidenceStatus=failed
+missingEvidenceTaskStatus=failed
+missingEvidenceGoalStatus=active
+missingEvidenceFinalGateCalls=0
