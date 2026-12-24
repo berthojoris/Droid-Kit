@@ -4,6 +4,7 @@ export * from './config/index.js';
 export * from './doctor/index.js';
 export * from './domain/index.js';
 export * from './evidence/index.js';
+export * from './goal/index.js';
 export * from './hooks/index.js';
 export * from './interview/index.js';
 export * from './planning/index.js';

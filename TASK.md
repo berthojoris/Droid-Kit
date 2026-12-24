@@ -5,6 +5,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
 M3 status: T023, T024, T025, T026, T027 and T028 are verified and the M3 planning gate is passed for the documented scope. See `docs/evidence/M3/README.md`.
+M4 status: T029 is verified for the core goal manager. T030–T036 and the full M4 gate remain pending. See `docs/evidence/T029/README.md`.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
@@ -36,7 +37,7 @@ M3 status: T023, T024, T025, T026, T027 and T028 are verified and the M3 plannin
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | VERIFIED |
 | T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | VERIFIED |
 | T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | VERIFIED |
-| T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | PENDING |
+| T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | VERIFIED |
 | T030 | R08,R17 | 011,014 | Git worktrees | Pinned base, generated safe names, dirty repo preservation, scope diff checks | Conflict/dirty base/junction fixture, no unauthorized stash | PENDING |
 | T031 | R08 | 009,010,029 | Scheduler | Topological ready queue, priorities, leases, retries/backoff and budget | Random DAG, dependency failure, concurrency cap property tested | PENDING |
 | T032 | R08 | 015,016,030,031 | Worker runtime | SDK isolated lane/native Task read-only bridge; ACK, mailbox, heartbeat/report | Two lanes complete, stale worker reaped; own processes only | PENDING |
@@ -341,3 +342,13 @@ M3 status: T023, T024, T025, T026, T027 and T028 are verified and the M3 plannin
 - The CLI tests cover blocked JSON, `--require-approved` exit 3, approved JSON, unsafe branch exit 2, malformed input and help. The core conformance suite covers approved, interactive, missing, pending, advisory, research, branch and tamper cases.
 - Gates: format, lint, typecheck, test (55 files / 596 tests; 9 conformance and 3 CLI tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: branch policy is declarative; no Git discovery, branch creation or worktree exists until T030. The card is local lifecycle evidence, not host permission. `omd plan card` is a narrow read-only slice; wider CLI remains T046. No interactive question UI is added. Only Windows executed.
+
+### T029 — VERIFIED
+- Evidence: `docs/evidence/T029/`; owner leader.
+- Added the core goal manager in `packages/core/src/goal/`: strict goal/revision/ledger schemas, plan-card-bound creation, DAG import and cycle/scope checks, legal task transitions, append-only add/reorder/revise/annotate/supersede/split steering, evidence-bound checkpoints and a strict completion record.
+- Goals live under `.omd/goals/<goalId>/` with an exclusive `goal.json`, a hash-chained `ledger.jsonl` and one immutable `revisions/NNNNNN/goal.json` snapshot per mutation. Loading rejects tampered snapshots, a broken chain, non-contiguous revisions and a rolled-back head.
+- Completion requires every non-superseded task completed with fresh pass evidence, the same approved plan card, four distinct goal-scoped records in cleanup → post-clean → final → review order, independent code-review and architecture-review approvals, and a proved invariant entry for each requirement. Failed gates write no revision.
+- Evidence scenario: create at revision 1, resume at revision 3 with `g002-cli` ready, reject a stale-source checkpoint without writing, add and supersede a steering task at revisions 6–7, then complete at revision 8 with two completed tasks and one superseded task. A cyclic DAG and an unapproved card are both `invalid-input`; the source sentinel stayed unchanged.
+- Tests: goal suite 20 cases covering DAG rejection, stale/wrong-task/failed evidence, attempts, partial resume, all steering kinds, strict completion, superseded dependencies, invariant evidence distinctness, clock rollback and tamper/rollback. Full gates: format, lint, typecheck, test (56 files / 616 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Independent review found and we fixed: atomic temp files no longer poison the allowed directory set; a missing or stale root projection that matches a verified revision is repaired on load; a backward clock is rejected before it poisons the ledger; steering cannot add or split a task that depends on superseded work; invariant implementation/test/review evidence must be distinct; caller limit violations are reported as input errors rather than corruption. The root is never accepted as authority over the ledger.
+- Limitation: core API only; typed `omd ultragoal` CLI/MCP and caller identity belong to T046, scheduler/worker integration to T031/T034. The creation caller supplies an immutable evidence source revision, so all goal evidence must use that source; an advancing run journal needs a future rebind. Local state is lifecycle evidence, not a permission or a cross-process lock; concurrent writers are guarded by exclusive creation and stale-revision checks, not a lock service. A crash between revision snapshot and ledger still fails closed; reconciliation remains T036. No live model turn, worktree or source edit is exercised. Only Windows was run.

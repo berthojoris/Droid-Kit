@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "goalId": "g-33333333-3333-4333-8333-333333333333",
+  "runId": "99999999-9999-4999-8999-999999999999",
+  "title": "Deliver T029 goal manager",
+  "objective": "Prove a durable DAG ledger with strict completion gates.",
+  "status": "completed",
+  "revision": 8,
+  "plan": {
+    "planId": "p-88888888-8888-4888-8888-888888888888",
+    "planRevision": 0,
+    "planSha256": "3b4c9e3434aa61ed8ecec8b68c01c771a90dcf614fa7c6b65fa0dcc8033c8182",
+    "baseBranch": "main",
+    "executionBranch": "omd/p-88888888-8888-4888-8888-888888888888",
+    "worktreeRequired": true,
+    "pushAllowed": false,
+    "cardSha256": "0691f8823618ddc9a8fd8d780a635cb49461a4b4c5daf4d842c5f815e2f6f383"
+  },
+  "scope": [
+    "packages/core/src/conformance",
+    "packages/cli/src/plan-card.ts"
+  ],
+  "createdBy": {
+    "identity": "goal-leader-evidence"
+  },
+  "evidenceSource": {
+    "revision": 1,
+    "lastEventHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "tasks": [
+    {
+      "schemaVersion": 1,
+      "id": "g001-core",
+      "runId": "99999999-9999-4999-8999-999999999999",
+      "title": "Persist the goal ledger",
+      "description": "Write immutable revisions and a hash-chained ledger.",
+      "role": "executor",
+      "status": "completed",
+      "dependencies": [],
+      "writePaths": [
+        "packages/core/src/conformance"
+      ],
+      "acceptanceCriteria": [
+        "A completed goal reloads from its latest revision."
+      ],
+      "priority": 2,
+      "attempts": 1,
+      "maxAttempts": 3,
+      "createdAt": "2026-07-01T00:00:00.000Z",
+      "updatedAt": "2026-07-01T00:00:02.000Z",
+      "evidenceIds": [
+        "ev-core"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "g002-cli",
+      "runId": "99999999-9999-4999-8999-999999999999",
+      "title": "Expose the read-only status",
+      "description": "Report the next ready task from durable state.",
+      "role": "executor",
+      "status": "completed",
+      "dependencies": [
+        "g001-core"
+      ],
+      "writePaths": [
+        "packages/cli/src/plan-card.ts"
+      ],
+      "acceptanceCriteria": [
+        "A partial goal resumes with the next ready task."
+      ],
+      "priority": 1,
+      "attempts": 1,
+      "maxAttempts": 3,
+      "createdAt": "2026-07-01T00:00:00.000Z",
+      "updatedAt": "2026-07-01T00:00:05.000Z",
+      "evidenceIds": [
+        "ev-cli"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "g003-note",
+      "runId": "99999999-9999-4999-8999-999999999999",
+      "title": "Add an operator note",
+      "description": "Record an optional follow-up.",
+      "role": "executor",
+      "status": "superseded",
+      "dependencies": [
+        "g001-core"
+      ],
+      "writePaths": [
+        "packages/core/src/conformance"
+      ],
+      "acceptanceCriteria": [
+        "The note is part of the ledger."
+      ],
+      "priority": 0,
+      "attempts": 0,
+      "maxAttempts": 3,
+      "createdAt": "2026-07-01T00:00:06.000Z",
+      "updatedAt": "2026-07-01T00:00:07.000Z",
+      "evidenceIds": []
+    }
+  ],
+  "annotations": [
+    {
+      "at": "2026-07-01T00:00:06.000Z",
+      "note": "The accepted plan permits a follow-up note.",
+      "taskId": "g003-note"
+    },
+    {
+      "at": "2026-07-01T00:00:07.000Z",
+      "note": "superseded: The note is delivered by another workflow.",
+      "taskId": "g003-note"
+    }
+  ],
+  "completion": {
+    "completedAt": "2026-07-01T00:00:08.000Z",
+    "planCardSha256": "0691f8823618ddc9a8fd8d780a635cb49461a4b4c5daf4d842c5f815e2f6f383",
+    "planSha256": "3b4c9e3434aa61ed8ecec8b68c01c771a90dcf614fa7c6b65fa0dcc8033c8182",
+    "evidenceSource": {
+      "revision": 1,
+      "lastEventHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "cleanupEvidenceId": "ev-cleanup",
+    "postCleanupVerificationEvidenceId": "ev-post-clean",
+    "finalVerificationEvidenceId": "ev-final",
+    "codeReviewEvidenceId": "ev-review",
+    "codeReviewEvidenceSha256": "a8f78fe12a7314c7f4720799b6d08c912638c8e76d93ebaaa72d65737a3be4d0",
+    "reviewer": {
+      "identity": "goal-code-reviewer"
+    },
+    "architect": {
+      "identity": "goal-architect"
+    },
+    "architectureInvariants": [
+      {
+        "invariant": "Goal writes stay inside the approved plan scope.",
+        "source": "docs/ARCHITECTURE.md",
+        "implementationEvidenceId": "ev-final",
+        "testEvidenceId": "ev-post-clean",
+        "reviewEvidenceId": "ev-review"
+      }
+    ],
+    "taskEvidence": [
+      {
+        "taskId": "g001-core",
+        "evidenceIds": [
+          "ev-core"
+        ]
+      },
+      {
+        "taskId": "g002-cli",
+        "evidenceIds": [
+          "ev-cli"
+        ]
+      }
+    ]
+  },
+  "createdAt": "2026-07-01T00:00:00.000Z",
+  "updatedAt": "2026-07-01T00:00:08.000Z",
+  "previousRevisionSha256": "fe364e2958578d6a313d2cbace4500d40d10f479f48c98bd1b435da9f86b1c5b",
+  "recordSha256": "105100df0acc383e4672cada3efccc6b1a547e47752d40b542b0aeecc6ee155c"
+}

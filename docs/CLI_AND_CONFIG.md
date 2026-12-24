@@ -28,6 +28,8 @@ The read-only `omd plan card --project <absolute-path> --plan <plan-id> [--base 
 | omd hud [--watch] | standalone read-only TUI/JSON; no patching Droid terminal |
 | omd notifications test/disable | explicit channel and amount; secrets through refs only |
 
+The T029 goal manager is a core `NodeGoalStore` with `.omd/goals/<goalId>/` revisions and a hash-chained ledger. It validates an approved plan-card authorization, imports the task DAG, applies append-only steering, records evidence-bound checkpoints and enforces the strict completion gate. Typed `omd ultragoal` CLI/MCP wiring, including caller role ownership, remains T046; the core API does not create a run, branch, worktree or source edit.
+
 Exit codes proposed: 0 success (for status, successful read); 1 failure; 2 invalid input/config; 3 blocked/unsupported; 4 cancelled; 5 verification failed; 6 timeout/budget; 7 conflict/state ownership. Diagnostics command may return 0 when report valid even with found errors, report status field distinguishes. JSON stdout only, human progress stderr. No auto fallback from blocked permission to unsafe flags.
 
 ## OMD config
