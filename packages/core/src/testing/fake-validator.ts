@@ -84,6 +84,9 @@ export class FakeValidator implements ValidatorPort {
         status,
         artifacts: this.outcome.artifacts ?? [],
         ...(parsedContext.data.taskId === undefined ? {} : { taskId: parsedContext.data.taskId }),
+        ...(parsedContext.data.resultCommit === undefined
+          ? {}
+          : { resultCommit: parsedContext.data.resultCommit }),
         ...(this.outcome.testResults === undefined
           ? {}
           : { testResults: this.outcome.testResults }),

@@ -122,6 +122,11 @@ export interface RecordEvidenceInput {
   readonly validator: Reviewer;
 }
 
+/** Narrow read contract shared by goal completion and integration gates. */
+export interface EvidenceRecordReader {
+  readRecord(evidenceId: string, expectedSource?: EvidenceSource): Promise<ValidationRecord>;
+}
+
 export interface ReviewInput {
   readonly record: ValidationRecord;
   readonly role: ReviewRole;

@@ -269,6 +269,51 @@ describe('FakeGit', () => {
     await git.removeWorktree(worktreePath, true);
   });
 
+  it('cherry-picks a commit, resets the owned checkout and reports conflicts', async () => {
+    const git = new FakeGit({
+      root: CWD,
+      commonDir: path.join(CWD, '.git'),
+      head: REPO_BASE,
+    });
+    const workerPath = path.join(CWD, '.omd-fake-worker');
+    const integrationPath = path.join(CWD, '.omd-fake-integration');
+    await git.createWorktree({ path: workerPath, branch: 'omd/T033-worker', base: REPO_BASE });
+    await git.createWorktree({
+      path: integrationPath,
+      branch: 'omd/T033-integration',
+      base: REPO_BASE,
+    });
+    const commit = await git.commit({
+      worktree: workerPath,
+      message: 'feat: worker',
+      paths: ['src/app.ts'],
+      expectedHead: REPO_BASE,
+    });
+
+    const picked = await git.cherryPick({
+      worktree: integrationPath,
+      commit: commit.commit,
+      expectedHead: REPO_BASE,
+    });
+    expect(picked).toMatchObject({ parent: REPO_BASE, filesChanged: 1 });
+    const restored = await git.reset({
+      worktree: integrationPath,
+      commit: REPO_BASE,
+      expectedHead: picked.commit,
+    });
+    expect(restored).toMatchObject({ head: REPO_BASE, clean: true });
+
+    git.markCherryPickConflict(commit.commit);
+    await expect(
+      git.cherryPick({
+        worktree: integrationPath,
+        commit: commit.commit,
+        expectedHead: REPO_BASE,
+      }),
+    ).rejects.toMatchObject({ code: 'git-conflict' });
+    expect((await git.status(integrationPath)).head).toBe(REPO_BASE);
+  });
+
   it('rejects a working directory outside the repository', async () => {
     const git = new FakeGit({ root: CWD, commonDir: path.join(CWD, '.git'), head: REPO_BASE });
     await expect(git.discover(path.dirname(CWD))).rejects.toMatchObject({ code: 'invalid-input' });

@@ -8,6 +8,7 @@ import { ZodError } from 'zod';
 import { absolutePathSchema, gitObjectIdSchema } from '../domain/index.js';
 import { PortError } from '../ports/errors.js';
 import {
+  cherryPickRequestSchema,
   commitRequestSchema,
   diffRequestSchema,
   gitCommitSchema,
@@ -15,7 +16,9 @@ import {
   gitRepositorySchema,
   gitStatusSchema,
   gitWorktreeSchema,
+  resetRequestSchema,
   worktreeRequestSchema,
+  type CherryPickRequest,
   type CommitRequest,
   type DiffRequest,
   type GitCommit,
@@ -24,6 +27,7 @@ import {
   type GitRepository,
   type GitStatus,
   type GitWorktree,
+  type ResetRequest,
   type WorktreeRequest,
 } from '../ports/git.js';
 
@@ -111,7 +115,8 @@ const mapPlatform = (cause: unknown, label: string): PortError => {
 
 /**
  * Git adapter for the local host. Every invocation is argv-based with `shell:false`; the adapter
- * never stashes, resets, pushes or fetches. Force removal is only what the caller explicitly asks.
+ * never stashes, pushes or fetches. `reset` is limited to a linked worktree and refuses the main
+ * checkout; force removal is only what the caller explicitly asks.
  */
 export class NodeGitPort implements GitPort {
   private readonly git: string;
@@ -233,17 +238,7 @@ export class NodeGitPort implements GitPort {
       if (!samePath(repository.root, target)) {
         throw new PortError('invalid-input', 'path is not a worktree root');
       }
-      const gitDir = await this.real(
-        await this.gitText(
-          ['rev-parse', '--path-format=absolute', '--git-dir'],
-          target,
-          'worktree git dir',
-        ),
-        'worktree git dir',
-      );
-      if (samePath(gitDir, repository.commonDir)) {
-        throw new PortError('invalid-input', 'refusing to remove the main working tree');
-      }
+      await this.assertLinkedWorktree(target, repository, 'remove');
       const args = ['worktree', 'remove'];
       if (force) args.push('--force');
       args.push(target);
@@ -309,6 +304,116 @@ export class NodeGitPort implements GitPort {
         commit: after.head,
         filesChanged,
       });
+    });
+  }
+
+  async cherryPick(request: CherryPickRequest): Promise<GitCommit> {
+    return this.settle('cherry-pick commit', async () => {
+      const parsed = cherryPickRequestSchema.safeParse(request);
+      if (!parsed.success) throw new PortError('invalid-input', 'cherry-pick request is invalid');
+      const worktree = await this.real(parsed.data.worktree, 'worktree');
+      const current = await this.discover(worktree);
+      if (!samePath(current.root, worktree)) {
+        throw new PortError('invalid-input', 'cherry-pick worktree must be a repository root');
+      }
+      await this.assertLinkedWorktree(worktree, current, 'cherry-pick');
+      if (parsed.data.expectedHead !== undefined && parsed.data.expectedHead !== current.head) {
+        throw new PortError('git-conflict', 'worktree head does not match expectedHead');
+      }
+      const exists = await this.runGit(
+        ['cat-file', '-e', `${parsed.data.commit}^{commit}`],
+        worktree,
+        'check cherry-pick commit',
+      );
+      if (exists.code !== 0) throw new PortError('invalid-input', 'commit does not exist');
+      if (parsed.data.expectedHead !== undefined) {
+        const before = await this.discover(worktree);
+        if (before.head !== parsed.data.expectedHead) {
+          throw new PortError('git-conflict', 'worktree head changed before cherry-pick');
+        }
+      }
+      const picked = await this.runGit(
+        ['cherry-pick', '--no-edit', parsed.data.commit],
+        worktree,
+        'git cherry-pick',
+      );
+      if (picked.code !== 0) {
+        // The worktree is owned by the integration leader; aborting is the only safe recovery.
+        const aborted = await this.runGit(
+          ['cherry-pick', '--abort'],
+          worktree,
+          'abort cherry-pick',
+        );
+        if (aborted.code !== 0) {
+          const recovered = await this.runGit(
+            ['reset', '--hard', current.head],
+            worktree,
+            'recover cherry-pick',
+          );
+          const cleaned =
+            recovered.code === 0
+              ? await this.runGit(['clean', '-fd'], worktree, 'clean cherry-pick')
+              : recovered;
+          if (recovered.code !== 0 || cleaned.code !== 0) {
+            throw new PortError('io', 'cherry-pick conflict could not be aborted');
+          }
+        }
+        throw classifyGitFailure(picked.stderr);
+      }
+      const after = await this.discover(worktree);
+      if (after.head === current.head) {
+        throw new PortError('io', 'Git cherry-pick did not create a commit');
+      }
+      const changed = await this.runGit(
+        ['diff-tree', '--no-commit-id', '--name-only', '-z', '-r', '--no-renames', after.head],
+        worktree,
+        'cherry-pick files',
+      );
+      if (changed.code !== 0) throw classifyGitFailure(changed.stderr);
+      return gitCommitSchema.parse({
+        parent: current.head,
+        commit: after.head,
+        filesChanged: parseNulPaths(changed.stdout, 'cherry-pick files').length,
+      });
+    });
+  }
+
+  async reset(request: ResetRequest): Promise<GitStatus> {
+    return this.settle('reset worktree', async () => {
+      const parsed = resetRequestSchema.safeParse(request);
+      if (!parsed.success) throw new PortError('invalid-input', 'reset request is invalid');
+      const worktree = await this.real(parsed.data.worktree, 'worktree');
+      const current = await this.discover(worktree);
+      if (!samePath(current.root, worktree)) {
+        throw new PortError('invalid-input', 'reset worktree must be a repository root');
+      }
+      await this.assertLinkedWorktree(worktree, current, 'reset');
+      if (parsed.data.expectedHead !== undefined && parsed.data.expectedHead !== current.head) {
+        throw new PortError('git-conflict', 'worktree head does not match expectedHead');
+      }
+      const exists = await this.runGit(
+        ['cat-file', '-e', `${parsed.data.commit}^{commit}`],
+        worktree,
+        'check reset commit',
+      );
+      if (exists.code !== 0) throw new PortError('invalid-input', 'commit does not exist');
+      if (parsed.data.expectedHead !== undefined) {
+        const before = await this.discover(worktree);
+        if (before.head !== parsed.data.expectedHead) {
+          throw new PortError('git-conflict', 'worktree head changed before reset');
+        }
+      }
+      // The integration leader owns this disposable checkout; no user refs are moved.
+      const reset = await this.runGit(
+        ['reset', '--hard', parsed.data.commit],
+        worktree,
+        'git reset',
+      );
+      if (reset.code !== 0) throw classifyGitFailure(reset.stderr);
+      // Validator output is untracked; the leader-owned checkout must be clean before retrying.
+      const cleaned = await this.runGit(['clean', '-fd'], worktree, 'git clean');
+      if (cleaned.code !== 0) throw classifyGitFailure(cleaned.stderr);
+      return this.status(worktree);
     });
   }
 
@@ -387,6 +492,24 @@ export class NodeGitPort implements GitPort {
         files,
       });
     });
+  }
+
+  private async assertLinkedWorktree(
+    worktree: string,
+    repository: GitRepository,
+    label: string,
+  ): Promise<void> {
+    const gitDir = await this.real(
+      await this.gitText(
+        ['rev-parse', '--path-format=absolute', '--git-dir'],
+        worktree,
+        'worktree git dir',
+      ),
+      'worktree git dir',
+    );
+    if (samePath(gitDir, repository.commonDir)) {
+      throw new PortError('invalid-input', `refusing to ${label} the main working tree`);
+    }
   }
 
   private async real(value: string, label: string): Promise<string> {

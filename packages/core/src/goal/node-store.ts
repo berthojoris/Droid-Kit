@@ -5,6 +5,7 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import type {
+  EvidenceRecordReader,
   EvidenceSource,
   ReviewRole,
   ReviewerReceipt,
@@ -38,8 +39,7 @@ import {
   type GoalStatusView,
 } from './types.js';
 
-export interface GoalEvidenceReader {
-  readRecord(evidenceId: string, expectedSource?: EvidenceSource): Promise<ValidationRecord>;
+export interface GoalEvidenceReader extends EvidenceRecordReader {
   readReceipt(evidenceId: string, role: ReviewRole): Promise<ReviewerReceipt>;
   assertReceiptBinding(
     record: ValidationRecord,

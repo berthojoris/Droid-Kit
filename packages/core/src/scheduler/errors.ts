@@ -24,3 +24,6 @@ export class SchedulerError extends Error {
     this.reason = options.reason;
   }
 }
+
+export const isSchedulerError = (value: unknown): value is SchedulerError =>
+  value instanceof SchedulerError;

@@ -38,6 +38,8 @@ export const runContextSchema = z.strictObject({
   planRevision: nonNegativeIntSchema,
   repoBase: gitObjectIdSchema,
   taskId: taskIdSchema.optional(),
+  /** Present when the validator runs on a specific integrated commit. */
+  resultCommit: gitObjectIdSchema.optional(),
 });
 export type RunContext = z.infer<typeof runContextSchema>;
 

@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { NodeIntegrationWorkspace } from '../../src/platform/integration-workspace.js';
 import { NodeGitPort } from '../../src/platform/git.js';
 import { DEFAULT_ENV_ALLOWLIST, runProcess } from '../../src/platform/process.js';
 import { ManualClock } from '../../src/testing/index.js';
@@ -188,6 +189,126 @@ describeRealGit('NodeGitPort with a real repository', () => {
     );
     expect(head).toHaveLength(40);
   }, 180_000);
+
+  it('cherry-picks a worker commit and aborts a conflicting pick', async (context) => {
+    if (!gitAvailable) context.skip();
+    const { repo, head, port, manager } = await createRepo();
+    const first = await manager.create({
+      runId: RUN_ID,
+      taskId: TASK_ID,
+      writePaths: ['src'],
+      base: head,
+    });
+    const secondManager = new WorktreeManager(repo, {
+      git: port,
+      clock: new ManualClock('2026-01-02T00:00:00.000Z'),
+      newWorktreeId: () => 'w-node0002',
+    });
+    const second = await secondManager.create({
+      runId: RUN_ID,
+      taskId: TASK_ID,
+      writePaths: ['src'],
+      base: head,
+    });
+
+    await writeFile(path.join(first.path, 'src', 'app.ts'), 'export const value = 2;\n');
+    const workerCommit = await port.commit({
+      worktree: first.path,
+      message: 'feat: worker change',
+      paths: ['src/app.ts'],
+      expectedHead: head,
+    });
+    await expect(
+      port.cherryPick({ worktree: repo, commit: workerCommit.commit }),
+    ).rejects.toMatchObject({ code: 'invalid-input' });
+    await expect(port.reset({ worktree: repo, commit: head })).rejects.toMatchObject({
+      code: 'invalid-input',
+    });
+    const picked = await port.cherryPick({
+      worktree: second.path,
+      commit: workerCommit.commit,
+      expectedHead: head,
+    });
+    expect(picked.parent).toBe(head);
+    expect(picked.commit).not.toBe(head);
+    expect(await readFile(path.join(second.path, 'src', 'app.ts'), 'utf8')).toBe(
+      'export const value = 2;\n',
+    );
+    expect((await port.status(second.path)).clean).toBe(true);
+
+    await writeFile(path.join(second.path, 'scratch.txt'), 'temporary\n');
+    const restored = await port.reset({
+      worktree: second.path,
+      commit: head,
+      expectedHead: picked.commit,
+    });
+    expect(restored).toMatchObject({ head, clean: true });
+    await expect(stat(path.join(second.path, 'scratch.txt'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+    expect(await readFile(path.join(second.path, 'src', 'app.ts'), 'utf8')).toBe(
+      'export const value = 1;\n',
+    );
+    const replayed = await port.cherryPick({
+      worktree: second.path,
+      commit: workerCommit.commit,
+      expectedHead: head,
+    });
+    expect(replayed.parent).toBe(head);
+    expect(replayed.commit).not.toBe(head);
+
+    await writeFile(path.join(second.path, 'src', 'app.ts'), 'export const value = 3;\n');
+    const secondCommit = await port.commit({
+      worktree: second.path,
+      message: 'feat: conflicting change',
+      paths: ['src/app.ts'],
+      expectedHead: replayed.commit,
+    });
+    await expect(
+      port.cherryPick({
+        worktree: second.path,
+        commit: workerCommit.commit,
+        expectedHead: secondCommit.commit,
+      }),
+    ).rejects.toMatchObject({ code: 'git-conflict' });
+    expect(await readFile(path.join(second.path, 'src', 'app.ts'), 'utf8')).toBe(
+      'export const value = 3;\n',
+    );
+    expect(await git(second.path, ['rev-parse', 'HEAD'])).toBe(secondCommit.commit);
+    expect(await git(second.path, ['status', '--porcelain'])).toBe('');
+  }, 600_000);
+
+  it('creates an idempotent integration workspace and removes it', async (context) => {
+    if (!gitAvailable) context.skip();
+    const { repo, head, port } = await createRepo();
+    const workspace = new NodeIntegrationWorkspace(port);
+    const integrationPath = path.join(repo, '.omd', 'integration', `run-${RUN_ID}`);
+    const spec = {
+      schemaVersion: 1 as const,
+      runId: RUN_ID,
+      repositoryRoot: repo,
+      path: integrationPath,
+      branch: 'omd/integration-test',
+      base: head,
+    };
+
+    const created = await workspace.ensure(spec, new AbortController().signal);
+    expect(created).toMatchObject({ path: integrationPath, head, base: head });
+    const reentered = await workspace.ensure(spec, new AbortController().signal);
+    expect(reentered).toMatchObject({ path: integrationPath, head });
+
+    const cold = new NodeIntegrationWorkspace(port);
+    await expect(cold.ensure(spec, new AbortController().signal)).rejects.toMatchObject({
+      code: 'git-conflict',
+    });
+    await writeFile(path.join(integrationPath, 'scratch.txt'), 'untracked\n');
+    await expect(workspace.ensure(spec, new AbortController().signal)).rejects.toMatchObject({
+      code: 'io',
+    });
+
+    await workspace.close(created, true);
+    await expect(stat(integrationPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 600_000);
 
   it('rejects a worktree root junction before Git runs', async (context) => {
     if (!gitAvailable) context.skip();

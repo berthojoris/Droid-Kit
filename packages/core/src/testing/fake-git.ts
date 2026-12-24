@@ -4,6 +4,7 @@ import path from 'node:path';
 import { absolutePathSchema, gitObjectIdSchema, type GitObjectId } from '../domain/index.js';
 import {
   PortError,
+  cherryPickRequestSchema,
   commitRequestSchema,
   diffRequestSchema,
   gitCommitSchema,
@@ -11,7 +12,9 @@ import {
   gitRepositorySchema,
   gitStatusSchema,
   gitWorktreeSchema,
+  resetRequestSchema,
   worktreeRequestSchema,
+  type CherryPickRequest,
   type CommitRequest,
   type DiffRequest,
   type GitCommit,
@@ -20,6 +23,7 @@ import {
   type GitRepository,
   type GitStatus,
   type GitWorktree,
+  type ResetRequest,
   type WorktreeRequest,
 } from '../ports/index.js';
 import { settle } from './settle.js';
@@ -45,6 +49,8 @@ export class FakeGit implements GitPort {
   private readonly repository: GitRepository;
   private readonly worktrees = new Map<string, { worktree: GitWorktree; dirtyFiles: string[] }>();
   private readonly commits = new Map<string, string[]>();
+  private readonly cherryPickConflicts = new Set<string>();
+  private resetFails = false;
   private rootDirtyFiles: string[] = [];
 
   constructor(options: FakeGitOptions) {
@@ -54,6 +60,8 @@ export class FakeGit implements GitPort {
       head: gitObjectIdSchema.parse(options.head),
       bare: options.bare ?? false,
     });
+    // The initial head is a known commit so a leader rollback can target it.
+    this.commits.set(this.repository.head, []);
   }
 
   discover(cwd: string): Promise<GitRepository> {
@@ -130,6 +138,54 @@ export class FakeGit implements GitPort {
     });
   }
 
+  cherryPick(request: CherryPickRequest): Promise<GitCommit> {
+    return settle(() => {
+      const parsed = this.parse(cherryPickRequestSchema, request, 'cherry-pick request');
+      const entry = this.worktrees.get(parsed.worktree);
+      if (entry === undefined) throw new PortError('git-conflict', 'worktree is not registered');
+      if (parsed.expectedHead !== undefined && parsed.expectedHead !== entry.worktree.head) {
+        throw new PortError('git-conflict', 'worktree head does not match expectedHead');
+      }
+      const files = this.commits.get(parsed.commit);
+      if (files === undefined) throw new PortError('invalid-input', 'commit is not known');
+      if (this.cherryPickConflicts.has(parsed.commit)) {
+        throw new PortError('git-conflict', 'cherry-pick would conflict');
+      }
+      const parent = entry.worktree.head;
+      const commit = objectId([parent, parsed.commit, files.join('\0')].join('\0'));
+      entry.worktree = gitWorktreeSchema.parse({ ...entry.worktree, head: commit });
+      entry.dirtyFiles = [];
+      this.commits.set(commit, [...files]);
+      return gitCommitSchema.parse({ parent, commit, filesChanged: files.length });
+    });
+  }
+
+  reset(request: ResetRequest): Promise<GitStatus> {
+    return settle(() => {
+      const parsed = this.parse(resetRequestSchema, request, 'reset request');
+      if (this.resetFails) {
+        this.resetFails = false;
+        throw new PortError('io', 'reset failed');
+      }
+      const entry = this.worktrees.get(parsed.worktree);
+      if (entry === undefined) throw new PortError('git-conflict', 'worktree is not registered');
+      if (parsed.expectedHead !== undefined && parsed.expectedHead !== entry.worktree.head) {
+        throw new PortError('git-conflict', 'worktree head does not match expectedHead');
+      }
+      if (!this.commits.has(parsed.commit)) {
+        throw new PortError('invalid-input', 'commit is not known');
+      }
+      entry.worktree = gitWorktreeSchema.parse({ ...entry.worktree, head: parsed.commit });
+      entry.dirtyFiles = [];
+      return gitStatusSchema.parse({
+        path: entry.worktree.path,
+        head: parsed.commit,
+        clean: true,
+        files: [],
+      });
+    });
+  }
+
   diff(request: DiffRequest): Promise<GitDiff> {
     return settle(() => {
       const parsed = this.parse(diffRequestSchema, request, 'diff request');
@@ -177,6 +233,17 @@ export class FakeGit implements GitPort {
         files: [...this.rootDirtyFiles],
       });
     });
+  }
+
+  /** Test hook: make the next reset fail after a cherry-pick. */
+  failNextReset(): void {
+    this.resetFails = true;
+  }
+
+  /** Test hook: make a known commit conflict when cherry-picked. */
+  markCherryPickConflict(commit: string): void {
+    if (!this.commits.has(commit)) throw new PortError('invalid-input', 'commit is not known');
+    this.cherryPickConflicts.add(commit);
   }
 
   /** Test hook: mark a worktree or the main checkout dirty, with optional changed paths. */

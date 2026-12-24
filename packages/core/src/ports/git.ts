@@ -50,6 +50,13 @@ export const commitRequestSchema = z.strictObject({
 });
 export type CommitRequest = z.infer<typeof commitRequestSchema>;
 
+export const cherryPickRequestSchema = z.strictObject({
+  worktree: absolutePathSchema,
+  commit: gitObjectIdSchema,
+  expectedHead: gitObjectIdSchema.optional(),
+});
+export type CherryPickRequest = z.infer<typeof cherryPickRequestSchema>;
+
 export const gitCommitSchema = z.strictObject({
   parent: gitObjectIdSchema,
   commit: gitObjectIdSchema,
@@ -79,6 +86,13 @@ export const gitDiffSchema = z
   );
 export type GitDiff = z.infer<typeof gitDiffSchema>;
 
+export const resetRequestSchema = z.strictObject({
+  worktree: absolutePathSchema,
+  commit: gitObjectIdSchema,
+  expectedHead: gitObjectIdSchema.optional(),
+});
+export type ResetRequest = z.infer<typeof resetRequestSchema>;
+
 export const gitStatusSchema = z
   .strictObject({
     path: absolutePathSchema,
@@ -103,6 +117,13 @@ export interface GitPort {
   createWorktree(request: WorktreeRequest): Promise<GitWorktree>;
   removeWorktree(path: string, force: boolean): Promise<void>;
   commit(request: CommitRequest): Promise<GitCommit>;
+  /** Applies one commit onto the current worktree head; a conflict is aborted and reported. */
+  cherryPick(request: CherryPickRequest): Promise<GitCommit>;
+  /**
+   * Forces an owned worktree back to `commit`. Only the integration leader may use this, and only
+   * to roll back its own cherry-pick after a failed gate; untracked leader-owned files are dropped.
+   */
+  reset(request: ResetRequest): Promise<GitStatus>;
   diff(request: DiffRequest): Promise<GitDiff>;
   status(path: string): Promise<GitStatus>;
 }
