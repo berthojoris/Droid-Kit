@@ -1,0 +1,85 @@
+import { z } from 'zod';
+
+import {
+  absolutePathSchema,
+  gitObjectIdSchema,
+  nonNegativeIntSchema,
+  repoRelativePathSchema,
+  sha256Schema,
+} from '../domain/index.js';
+
+const branchNameSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/, 'expected a safe branch name')
+  .refine((value) => !value.includes('..') && !value.includes('//'), 'unsafe branch name');
+
+export const gitRepositorySchema = z.strictObject({
+  root: absolutePathSchema,
+  commonDir: absolutePathSchema,
+  head: gitObjectIdSchema,
+  bare: z.boolean(),
+});
+export type GitRepository = z.infer<typeof gitRepositorySchema>;
+
+export const worktreeRequestSchema = z.strictObject({
+  path: absolutePathSchema,
+  branch: branchNameSchema,
+  base: gitObjectIdSchema,
+});
+export type WorktreeRequest = z.infer<typeof worktreeRequestSchema>;
+
+export const gitWorktreeSchema = z.strictObject({
+  path: absolutePathSchema,
+  branch: branchNameSchema,
+  base: gitObjectIdSchema,
+  head: gitObjectIdSchema,
+});
+export type GitWorktree = z.infer<typeof gitWorktreeSchema>;
+
+export const commitRequestSchema = z.strictObject({
+  worktree: absolutePathSchema,
+  message: z
+    .string()
+    .min(1)
+    .max(2000)
+    .refine((value) => !value.includes('\0')),
+  paths: z.array(repoRelativePathSchema).max(256),
+  expectedHead: gitObjectIdSchema.optional(),
+});
+export type CommitRequest = z.infer<typeof commitRequestSchema>;
+
+export const gitCommitSchema = z.strictObject({
+  parent: gitObjectIdSchema,
+  commit: gitObjectIdSchema,
+  filesChanged: nonNegativeIntSchema,
+});
+export type GitCommit = z.infer<typeof gitCommitSchema>;
+
+export const diffRequestSchema = z.strictObject({
+  worktree: absolutePathSchema,
+  base: gitObjectIdSchema,
+  result: gitObjectIdSchema,
+});
+export type DiffRequest = z.infer<typeof diffRequestSchema>;
+
+export const gitDiffSchema = z.strictObject({
+  base: gitObjectIdSchema,
+  result: gitObjectIdSchema,
+  sha256: sha256Schema,
+  filesChanged: nonNegativeIntSchema,
+});
+export type GitDiff = z.infer<typeof gitDiffSchema>;
+
+/**
+ * Git facade. Worktree creation, commit and diff are explicit commands; there is no generic
+ * "run git" escape hatch, and disposable cleanup is always opt-in.
+ */
+export interface GitPort {
+  discover(cwd: string): Promise<GitRepository>;
+  createWorktree(request: WorktreeRequest): Promise<GitWorktree>;
+  removeWorktree(path: string, force: boolean): Promise<void>;
+  commit(request: CommitRequest): Promise<GitCommit>;
+  diff(request: DiffRequest): Promise<GitDiff>;
+}

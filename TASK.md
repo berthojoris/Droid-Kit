@@ -18,7 +18,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | VERIFIED |
 | T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | VERIFIED |
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | VERIFIED |
-| T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | PENDING |
+| T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | VERIFIED |
 | T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
 | T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | PENDING |
 | T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | PENDING |
@@ -179,6 +179,14 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - `NodeEvidenceFs` uses exclusive create, fsyncs before success, preserves existing records on `EEXIST`, and removes only a partial file created by the same failed write.
 - Gates: format, lint, typecheck, test (28 files / 375 tests), build and evidence tests (16 tests) all exit 0.
 - Limitation: only Windows executed; artifact bytes are not copied into the record, so consumers must rehash before reuse.
+
+### T014 — VERIFIED
+- Evidence: `docs/evidence/T014/`; owner leader.
+- Added framework-free engine, state, validator, Git, notification and clock ports with Zod boundaries and one typed `PortError`. The engine port normalizes events, reports capabilities and exposes start, resume, stream and interrupt.
+- Added deterministic `ManualClock`, `FakeEngine`, `FakeState`, `FakeValidator`, `FakeGit` and `FakeNotifier` doubles, exported through `@omd/core/testing`. Fake entry points defer validation so failures surface as rejected promises.
+- Added a dependency-graph contract test that rejects core-to-SDK/adapter imports, relative escapes, self-imports and `child_process` outside the reviewed platform runner.
+- Gates: format, lint, typecheck, test (33 files / 416 tests), build and port/dependency-graph tests (11 tests) all exit 0.
+- Limitation: the fakes prove contracts only; SDK and exec adapters are T015/T016, and live SDK smoke remains blocked by T003.
 
 ### T011 — VERIFIED
 - Evidence: `docs/evidence/T011/`; owner leader, delegated to a worker subagent in an isolated worktree, then reviewed and integrated.
