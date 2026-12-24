@@ -1,0 +1,14 @@
+preview changed: true
+preview actions: append-agents-block, create-settings, write-manifest
+preview backup: planned
+preview wrote settings: false
+apply changed: true
+user prefix preserved: true
+managed block present: true
+backup matches original: true
+manifest policy: true
+manifest settings created: true
+manifest block hash length: 64
+repeat changed: false
+repeat backup: none
+dirty region result: conflict/managed-block-modified

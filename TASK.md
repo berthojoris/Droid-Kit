@@ -24,7 +24,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | VERIFIED |
 | T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | VERIFIED |
 | T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
-| T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | PENDING |
+| T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | VERIFIED |
 | T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | PENDING |
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | PENDING |
 | T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | PENDING |
@@ -238,3 +238,11 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Live smoke is BLOCKED by T003: `FACTORY_API_KEY` is absent and the SDK does not reuse the CLI login (`AuthenticationError`). No credential was searched for or extracted. Safe next action: provide a scoped key and run a bounded read-only SDK session.
 - Limitation: mock tests establish the contract only, not live compatibility; resumed sessions retain their creation-time tool list. Only Windows executed.
 
+### T020 — VERIFIED
+- Evidence: `docs/evidence/T020/`; owner leader.
+- Added `planSetup`/`applySetup` for project and user scope, with `.omd/install.json` ownership, persisted merge policy and exact-content AGENTS.md backups.
+- Managed blocks are replaced only when the recorded digest matches. Edited, duplicate, unbalanced or unverifiable markers stop before any write; existing AGENTS text, line endings and valid settings are preserved.
+- Settings are strict-parsed before use and created from documented defaults only when absent. Invalid settings/manifests, directory/symlink targets and concurrent changes fail closed. Writes use atomic temp/fsync/rename with canonical parent containment checks.
+- Idempotence verified: a second plan is `changed: false`, apply creates no backup and leaves files byte-identical. User scope writes only `~/.factory/AGENTS.md` and `~/.omd/`.
+- Gates: format, lint, typecheck, test (44 files / 497 tests), build, bundle check and manifest verification all exit 0.
+- Limitation: core API only; `/omd-setup` CLI wiring and cross-process locking remain later work. No live Droid instruction-discovery smoke was run. Only Windows executed.
