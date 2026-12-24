@@ -4,7 +4,7 @@ Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only w
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
-M3 status: T023 and T024 are verified; T025, T026, T027 and T028 remain pending, so the full M3 gate is not complete.
+M3 status: T023, T024 and T025 are verified; T026, T027 and T028 remain pending, so the full M3 gate is not complete.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
@@ -32,7 +32,7 @@ M3 status: T023 and T024 are verified; T025, T026, T027 and T028 remain pending,
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | VERIFIED |
 | T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | VERIFIED |
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | VERIFIED |
-| T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | PENDING |
+| T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | VERIFIED |
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | PENDING |
 | T027 | R12 | 017 | Analyze | Read-only ranked evidence, file/line and unknowns | Diff unchanged, inferences labelled | PENDING |
 | T028 | R06 | 023,025,026 | Planning conformance | End-to-end plan card review, branch policy and CLI tests | Independent plan receipts validated and missing approval blocks | PENDING |
@@ -300,3 +300,13 @@ M3 status: T023 and T024 are verified; T025, T026, T027 and T028 remain pending,
 - The Markdown is written before the record. A sentinel source file stayed byte-identical; only `.omd/plans/<planId>/plan.json` and `plan.md` were created. Deterministic review-plan evidence is recorded with its rendered hash.
 - Gates: format, lint, typecheck, test (50 files / 555 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: core API only; `/omd-plan` and `omd plan` wiring belong to T046. A review plan records the requirement but not a receipt; independent review, revisions and stale-receipt rejection are T025. Testability is structural, not semantic. `runId` is required until T029 supplies run creation. Only Windows executed.
+
+### T025 — VERIFIED
+- Evidence: `docs/evidence/T025/`; owner leader.
+- Added the pure Ralplan engine, strict receipt/session schemas, iteration paths and Node store. `createRalplan`, `recordRalplanReview` and `reviseRalplan` enforce interactive, advisory and deliberate modes.
+- Architect follows the planner draft, critic follows architect approval, and interactive mode adds user draft and final gates. Planner, architect and critic identities must be distinct; user gates reject any configured reviewer identity. Every receipt binds plan id, revision, exact Markdown digest, iteration, role, reviewer and author, and carries its own canonical-body hash.
+- A critic rejection leaves `revision-required`; revision advances the same plan by one and makes prior receipts stale. Reject at the iteration cap becomes `blocked` with `iteration-cap`; blocked verdicts stop at the reporting role. Advisory approval ends `planned` with no handoff; interactive approval ends `approved` with a handoff carrying the receipt ids, still only lifecycle evidence rather than permission.
+- Iterations persist immutable snapshots under `.omd/plans/<planId>/ralplan/iterations/NNN/`; the root plan advances only on revision. Loading rechecks session semantics, root-plan freshness, every snapshot record and Markdown digest, every receipt hash and real-path containment. Tampered receipts, changed snapshots, a removed interactive draft approval, a changed root plan and a `ralplan` junction all fail closed.
+- Evidence records an advisory flow (`architect-review -> critic-review -> revision-required -> architect-review -> planned`), a post-revision stale-receipt rejection, an interactive approved handoff, exact plan hashes, the final critic receipt and a byte-identical source sentinel.
+- Gates: format, lint, typecheck, test (51 files / 566 tests; 11 Ralplan tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: core API only; `/omd-ralplan`, model-driven turns and CLI wiring belong to T046, and T028 owns end-to-end plan-card review. There is no cross-process lock around `recordReview`, and a crash can leave an orphan receipt or partial revision that `load` rejects rather than repairs. Handoff is not an execution permission. Plan quality remains structural plus reviewer findings. Only Windows executed.

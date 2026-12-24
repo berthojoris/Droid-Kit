@@ -1,0 +1,21 @@
+{
+  "author": {
+    "identity": "planner-1",
+    "sessionId": "sess-planner-1"
+  },
+  "findings": [],
+  "iteration": 2,
+  "planId": "p-22222222-2222-4222-8222-222222222222",
+  "planRevision": 1,
+  "planSha256": "0f79e1fc46e76735618631b676828cd99596a99e4be0a863999f8203ac307c3f",
+  "receiptId": "rvp-evidence-3",
+  "receiptSha256": "54a0b022cb0f6aae2ae4c5446baa27d5c5843ca368aa654af9faa50d4aee332f",
+  "reviewedAt": "2026-01-01T00:08:00.000Z",
+  "reviewer": {
+    "identity": "critic-1",
+    "sessionId": "sess-critic-1"
+  },
+  "role": "critic",
+  "schemaVersion": 1,
+  "verdict": "approve"
+}

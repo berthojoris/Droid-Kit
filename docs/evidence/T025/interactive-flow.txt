@@ -1,0 +1,9 @@
+scenario=interactive
+initialStatus=draft-review
+afterUserDraft=architect-review
+afterCritic=awaiting-final
+finalStatus=approved
+finalExecutionAuthorized=true
+handoff=present
+handoffSource=ralplan
+userReceipt=rvp-evidence-3
