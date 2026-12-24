@@ -4,6 +4,7 @@ export * from './evidence/index.js';
 export * from './platform/index.js';
 export * from './policy/index.js';
 export * from './ports/index.js';
+export * from './roles/index.js';
 export * from './routing/index.js';
 export * from './state/index.js';
 

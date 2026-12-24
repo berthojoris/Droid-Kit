@@ -21,7 +21,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | VERIFIED |
 | T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
 | T016 | R03 | 001,014 | Exec adapter | Safe argv, JSON stdout and JSON-RPC negotiation; session resume/exit codes | Malformed/truncated/timeout result handled; parity with SDK where supported | VERIFIED |
-| T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | PENDING |
+| T017 | R01,R04 | 012,014 | Role generator | Canonical agent catalog, YAML droid frontmatter/policies, model validation, merged roles | Every active/internal role discovered; read-only agent cannot edit | VERIFIED |
 | T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | PENDING |
 | T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
 | T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | PENDING |
@@ -210,4 +210,12 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Tests use a real child Node process speaking newline-delimited JSON-RPC, covering negotiation, settings, permission cancellation, malformed input, early exit, interruption, resume and request timeout.
 - Gates: format, lint, typecheck, test (38 files / 447 tests), build and the targeted adapter/line-process suite (5 files / 30 tests) all exit 0.
 - Limitation: the fixture proves framing and process handling, not a live Droid run. SDK-versus-exec parity is at the shared port/event contract until T015 exists; live SDK smoke stays blocked by T003. Only Windows executed.
+
+### T017 — VERIFIED
+- Evidence: `docs/evidence/T017/`; owner leader.
+- Added the canonical role catalog: 18 generated active/internal droids, all 30 OMX role records including merged/deprecated mappings, and an eager parity check that rejects missing, duplicate or mismatched targets.
+- Added constrained droid Markdown rendering and parsing. The model defaults to `inherit`; an explicit model is accepted only after discovery-catalog validation, and an effort is emitted only when that model advertises it.
+- Read-only droids can never receive `Edit`, `Write`, `Execute`, `Bash` or `Task`; the runtime policy list now covers the added read-only roles (`analyst`, `code-reviewer`, `vision`).
+- Gates: format, lint, typecheck, test (39 files / 455 tests), build and the role suite (8 tests) all exit 0.
+- Limitation: T017 produces the catalog and renderer; writing the files into the plugin bundle and install contract belongs to T018. Only Windows executed.
 

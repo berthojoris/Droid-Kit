@@ -9,6 +9,9 @@ export const READ_ONLY_ROLES: readonly AgentRole[] = [
   'explore',
   'researcher',
   'verifier',
+  'analyst',
+  'code-reviewer',
+  'vision',
 ];
 
 /** Tool names treated as writes for the read-only role guard. */
