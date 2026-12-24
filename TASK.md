@@ -29,7 +29,7 @@ M2 status: the clean-install and native-capability gate passed; T015 remains BLO
 | T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | VERIFIED |
 | T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | VERIFIED |
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | VERIFIED |
-| T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | PENDING |
+| T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | VERIFIED |
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | PENDING |
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | PENDING |
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | PENDING |
@@ -278,3 +278,14 @@ M2 status: the clean-install and native-capability gate passed; T015 remains BLO
 - Concurrent runtime test spawns two real Node hook processes; exactly one continues and persists one attempt. Malformed state remains byte-identical.
 - Gates: format, lint, typecheck, test (48 files / 537 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
 - Limitation: live `SubagentStop`/`Notification` payloads remain uncaptured because T004 is blocked; the runtime uses the same exact-session Stop path for SubagentStop but no live SubagentStop is claimed. The workflow runtime does not yet write bindings in normal operation, so the live probe seeded the documented state. User stop relies on the observed T004 behavior that Esc emits no Stop, plus the cancelled-state refusal; an active-workflow Esc rerun belongs to T036. Only Windows executed.
+
+### T023 — VERIFIED
+- Evidence: `docs/evidence/T023/`; owner leader.
+- Added the pure Deep Interview engine and Node store. Profiles are quick 5/0.30, standard 12/0.20 and deep 20/0.15; every session records weights, threshold and `omd-ambiguity-v1`.
+- Normalized clarity covers intent, scope, constraints, acceptance and dependencies. Score is the weighted clarity gap, and all five dimensions must be covered before a below-threshold score becomes ready. Answers are one parent question at a time; every mutation rejects a foreign parent session.
+- Regular answers cannot lower clarity. The single assumption revisit may lower the earlier estimate, carries `revisitOf` and is refused a second time. The cap becomes a persisted `ambiguity-cap` blocker; narrow keeps it blocked, explicit assumptions move it to ready while preserving high ambiguity.
+- State persists at `.omd/interviews/<uuid>/session.json` and the spec at `spec.md`. Loading revalidates the score and parent, rejects tampered state, and the store rejects symlink/junction redirection. Finalization records spec digest/size and writes the spec before complete state.
+- Spec rendering includes brief, repository facts, Q/A, clarity table, acceptance criteria, non-goals, assumptions, cap decision, decision log and the optional autoresearch evaluator/artifact contract.
+- A sentinel source file stayed byte-identical; only `session.json` and `spec.md` were created. Deterministic parent-flow and cap fixtures are recorded in the evidence.
+- Gates: format, lint, typecheck, test (49 files / 548 tests), build (28 plugin files, no drift), bundle check and manifest verification all exit 0.
+- Limitation: core API only; `/omd-deep-interview` and `omd` CLI wiring belong to T046. Clarity updates are caller-supplied heuristics, not NLP or calibrated probability. Autoresearch records a contract only; T026/T043 create and verify research. Only Windows executed.

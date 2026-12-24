@@ -1,0 +1,15 @@
+Parent-session deep interview flow (deterministic fixture)
+Profile: quick (5 rounds, threshold 0.30)
+Question 1: [intent] What outcome should this work produce, and which observable user or system behavior proves it?
+Answer 1: status=asking ambiguity=0.748 pending=q-2
+Question 2: [scope] Which paths, components and platforms are in scope, and what is explicitly out of scope?
+Answer 2: status=asking ambiguity=0.550 pending=q-3
+Question 3: [constraints] Which constraints are non-negotiable, such as permissions, compatibility, deadlines or cost?
+Answer 3: status=asking ambiguity=0.388 pending=q-4
+Question 4: [acceptance] What concrete checks or evidence will prove the work is complete?
+Answer 4: status=asking ambiguity=0.208 pending=q-5
+Question 5: [dependencies] Which existing tasks, services or reviewers must land first?
+Answer 5: status=ready ambiguity=0.100 pending=none
+Final: status=complete spec=<projectRoot>\.omd\interviews\33333333-3333-4333-8333-333333333333\spec.md sha256=75b519583404ec2a56c1f0a74a41476b1fcde6799bcd15035b3f3b735e756701
+Cap flow: status=blocked blocker=ambiguity-cap rounds=5/5 ambiguity=1.000
+Cap decision: status=ready acceptedAssumptions=1
