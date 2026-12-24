@@ -25,7 +25,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T018 | R01,R06 | 002,017 | Plugin bundle | Generate manifest skills/commands/droids/hooks/styles/runtime from catalog | Packaged fixture loads, no name collision and no TS runtime needed | VERIFIED |
 | T019 | R01,R20 | 004,008,010,018 | Hook bridge | Event schemas, session correlation, bounded continuation, no unowned side effects | Malformed hooks, re-entry, concurrent hooks and user stop verified | PENDING |
 | T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | VERIFIED |
-| T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | PENDING |
+| T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | VERIFIED |
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | PENDING |
 | T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | PENDING |
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | PENDING |
@@ -246,3 +246,13 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Idempotence verified: a second plan is `changed: false`, apply creates no backup and leaves files byte-identical. User scope writes only `~/.factory/AGENTS.md` and `~/.omd/`.
 - Gates: format, lint, typecheck, test (44 files / 497 tests), build, bundle check and manifest verification all exit 0.
 - Limitation: core API only; `/omd-setup` CLI wiring and cross-process locking remain later work. No live Droid instruction-discovery smoke was run. Only Windows executed.
+
+### T021 — VERIFIED
+- Evidence: `docs/evidence/T021/`; owner leader.
+- Added `planUpdate`/`applyUpdate` with expected-version checks, semver downgrade refusal unless explicitly allowed, ownership-manifest preflight and setup-plan reuse. A missing or malformed manifest refuses update instead of guessing ownership.
+- Added `planUninstall`/`applyUninstall`: remove only the digest-owned AGENTS block, remove a settings file only when setup created it and it is pristine, then remove the manifest. Modified or user-owned settings, unmanaged AGENTS and backups are preserved.
+- The manifest records block insertion layout so uninstall restores the original AGENTS bytes exactly; an AGENTS file created by setup is removed when only its block remains.
+- Update/uninstall transactions persist exact file snapshots and phase metadata under `.omd/backups/`. In-process failures restore only files matching the planned write; concurrent unowned edits produce `rollback-conflict` and are left untouched.
+- Tests cover upgrade, reinstall, missing manifest, version mismatch, downgrade refusal/allow, simulated manifest-write failure with byte restoration, concurrent-edit rollback conflict, exact uninstall restoration, pristine and modified settings, unmanaged files and repeated uninstall.
+- Gates: format, lint, typecheck, test (45 files / 505 tests), build, bundle check and manifest verification all exit 0.
+- Limitation: core API only; command wiring and cross-process locking remain later work. A crash-orphaned `prepared` transaction requires manual snapshot review; it is not replayed automatically. Only Windows executed.

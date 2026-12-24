@@ -1,0 +1,11 @@
+update kind: upgrade
+update changed: true
+transaction phase: committed
+recorded version: 0.2.0
+block updated: true
+uninstall actions: remove-agents-block, remove-settings, remove-manifest
+agents restored exactly: true
+settings removed: true
+manifest removed: true
+uninstall removed block: true
+second uninstall changed: false

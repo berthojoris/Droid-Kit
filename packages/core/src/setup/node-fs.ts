@@ -1,4 +1,4 @@
-import { lstat, mkdir, readFile, realpath } from 'node:fs/promises';
+import { lstat, mkdir, readFile, realpath, unlink } from 'node:fs/promises';
 
 import { writeFileAtomic } from '../platform/atomic-write.js';
 
@@ -29,6 +29,15 @@ export class NodeSetupFs implements SetupFs {
 
   async writeFileAtomic(target: string, contents: string): Promise<void> {
     await writeFileAtomic(target, contents);
+  }
+
+  async removeFile(target: string): Promise<void> {
+    try {
+      await unlink(target);
+    } catch (error) {
+      if (errorCode(error) === 'ENOENT') return;
+      throw error;
+    }
   }
 
   async mkdir(directory: string): Promise<void> {

@@ -15,6 +15,8 @@ export type SetupEntryKind = 'file' | 'directory' | 'symlink' | 'other';
 export interface SetupFs {
   readFile(path: string): Promise<string | undefined>;
   writeFileAtomic(path: string, contents: string): Promise<void>;
+  /** Removes a file if present; a missing file is not an error. */
+  removeFile(path: string): Promise<void>;
   mkdir(path: string): Promise<void>;
   lstat(path: string): Promise<SetupEntryKind | undefined>;
   realpath(path: string): Promise<string>;
@@ -39,6 +41,11 @@ export const setupManifestSchema = z.strictObject({
     .strictObject({
       path: absolutePathSchema,
       blockHash: sha256Schema,
+      /** True when setup created AGENTS.md and may remove it if only the block remains. */
+      createdFile: z.boolean(),
+      /** Newline sequences setup inserted before the block: zero, one, or two. */
+      separatorBefore: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+      newline: z.enum(['\n', '\r\n']),
     })
     .nullable(),
   settings: z
@@ -67,13 +74,17 @@ export type SetupConflictReason =
   | 'managed-block-missing'
   | 'managed-block-modified'
   | 'manifest-invalid'
+  | 'manifest-missing'
   | 'manifest-path-mismatch'
   | 'manifest-scope-mismatch'
+  | 'rollback-failed'
   | 'root-missing'
   | 'settings-invalid'
   | 'settings-symlink'
   | 'concurrent-change'
-  | 'unsafe-path';
+  | 'unsafe-path'
+  | 'unsupported-downgrade'
+  | 'version-mismatch';
 
 /** Setup failures carry a stable reason but never file contents or user text. */
 export class SetupError extends Error {
@@ -98,9 +109,13 @@ export type SetupActionKind =
   | 'append-agents-block'
   | 'preserve-agents'
   | 'update-agents-block'
+  | 'remove-agents-block'
+  | 'remove-agents-file'
   | 'create-settings'
   | 'preserve-settings'
+  | 'remove-settings'
   | 'write-manifest'
+  | 'remove-manifest'
   | 'clear-merge-policy';
 
 export interface SetupAction {

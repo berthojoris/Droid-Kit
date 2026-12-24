@@ -167,6 +167,14 @@ const parseManifest = (
   return manifest;
 };
 
+export const loadSetupManifest = async (
+  fs: SetupFs,
+  paths: SetupPaths,
+): Promise<SetupManifest | undefined> => {
+  const raw = await readLimited(fs, paths.manifestPath, 'manifest-invalid');
+  return parseManifest(paths.manifestPath, raw, paths);
+};
+
 const assertValidSettings = (settingsPath: string, raw: string): void => {
   let parsed: unknown;
   try {
@@ -211,10 +219,17 @@ const chooseBackupPath = async (
   });
 };
 
+interface AgentsLayout {
+  readonly createdFile: boolean;
+  readonly separatorBefore: 0 | 1 | 2;
+  readonly newline: '\n' | '\r\n';
+}
+
 interface AgentsOutcome {
   readonly nextContents: string | undefined;
   readonly action: SetupAction;
   readonly blockHash: string | undefined;
+  readonly layout: AgentsLayout | undefined;
   readonly backupPath: string | undefined;
 }
 
@@ -231,11 +246,24 @@ const planAgents = async (
   const renderedBlock = renderManagedBlock(version, newline);
   const renderedHash = managedBlockHash(renderedBlock);
   const ownedHash = manifest?.agents?.blockHash;
+  const ownedLayout: AgentsLayout | undefined =
+    manifest?.agents === null || manifest?.agents === undefined
+      ? undefined
+      : {
+          createdFile: manifest.agents.createdFile,
+          separatorBefore: manifest.agents.separatorBefore,
+          newline: manifest.agents.newline,
+        };
 
-  const preserve = (summary: string, blockHash: string | undefined): AgentsOutcome => ({
+  const preserve = (
+    summary: string,
+    blockHash: string | undefined,
+    layout: AgentsLayout | undefined = ownedLayout,
+  ): AgentsOutcome => ({
     nextContents: undefined,
     action: { kind: 'preserve-agents', path: paths.agentsPath, summary },
     blockHash,
+    layout,
     backupPath: undefined,
   });
 
@@ -264,6 +292,7 @@ const planAgents = async (
         summary: 'create AGENTS.md with the Oh My Droid managed block',
       },
       blockHash: renderedHash,
+      layout: { createdFile: true, separatorBefore: 0, newline },
       backupPath: undefined,
     };
   }
@@ -290,6 +319,11 @@ const planAgents = async (
       );
     }
     const backupPath = await chooseBackupPath(fs, paths.backupsDir, paths.agentsPath, now);
+    const separatorBefore: 0 | 1 | 2 = existing.endsWith(`${newline}${newline}`)
+      ? 0
+      : existing.endsWith(newline)
+        ? 1
+        : 2;
     return {
       nextContents: appendManagedBlock(existing, renderedBlock),
       action: {
@@ -299,6 +333,7 @@ const planAgents = async (
         backupPath,
       },
       blockHash: renderedHash,
+      layout: { createdFile: false, separatorBefore, newline },
       backupPath,
     };
   }
@@ -320,7 +355,11 @@ const planAgents = async (
     );
   }
   if (!mergeEnabled || currentHash === renderedHash) {
-    return preserve('existing Oh My Droid managed block is current', currentHash);
+    return preserve(
+      'existing Oh My Droid managed block is current',
+      currentHash,
+      ownedLayout ?? { createdFile: false, separatorBefore: 0, newline },
+    );
   }
 
   const backupPath = await chooseBackupPath(fs, paths.backupsDir, paths.agentsPath, now);
@@ -333,6 +372,7 @@ const planAgents = async (
       backupPath,
     },
     blockHash: renderedHash,
+    layout: ownedLayout ?? { createdFile: false, separatorBefore: 0, newline },
     backupPath,
   };
 };
@@ -342,7 +382,13 @@ const nextManifest = (
   paths: SetupPaths,
   version: string,
   mergeAgents: boolean | null,
-  agents: { readonly path: string; readonly blockHash: string } | null,
+  agents: {
+    readonly path: string;
+    readonly blockHash: string;
+    readonly createdFile: boolean;
+    readonly separatorBefore: 0 | 1 | 2;
+    readonly newline: '\n' | '\r\n';
+  } | null,
   settings: {
     readonly path: string;
     readonly created: boolean;
@@ -437,7 +483,15 @@ export const planSetup = async (options: SetupOptions): Promise<SetupPlan> => {
     paths,
     version.data,
     mergeAgents,
-    agents.blockHash === undefined ? null : { path: paths.agentsPath, blockHash: agents.blockHash },
+    agents.blockHash === undefined || agents.layout === undefined
+      ? null
+      : {
+          path: paths.agentsPath,
+          blockHash: agents.blockHash,
+          createdFile: agents.layout.createdFile,
+          separatorBefore: agents.layout.separatorBefore,
+          newline: agents.layout.newline,
+        },
     {
       path: paths.settingsPath,
       created: settingsCreated,
@@ -488,7 +542,7 @@ const uniqueDirectories = (targets: readonly string[]): readonly string[] => [
   ...new Set(targets.map((target) => path.dirname(target))),
 ];
 
-const assertSafeExistingAncestor = async (
+export const assertSafeExistingAncestor = async (
   fs: SetupFs,
   root: string,
   directory: string,
@@ -528,7 +582,11 @@ const assertSafeExistingAncestor = async (
   });
 };
 
-const safeWriteTarget = async (fs: SetupFs, root: string, target: string): Promise<string> => {
+export const safeWriteTarget = async (
+  fs: SetupFs,
+  root: string,
+  target: string,
+): Promise<string> => {
   const realRoot = await realpathOrThrow(fs, root);
   const parent = await realPathInside(root, path.dirname(target), fs);
   const resolved = path.join(parent, path.basename(target));
