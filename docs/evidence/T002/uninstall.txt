@@ -1,0 +1,1 @@
+Successfully uninstalled omd-hello@omd-poc-marketplace

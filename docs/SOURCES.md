@@ -1,6 +1,8 @@
 # Sources and research limits
 Date: 24 December 2026 (Asia/Jakarta). Implementation baseline is OMX main package.json and plugin manifest version **0.28.5**. Retrieved GitHub file blob SHAs below (not commit SHAs); pin a single commit/tag in T005 before reuse because the branch can change between reads. Droid public docs describe current capabilities, SDK 0.12 series and changelog including CLI 1.37.0 on Dec 18, 2026; exact installed/latest available version and entitlements not verified. No local Droid execution, API login, live SDK call or actual integration test performed. No complete codebase audit or private Factory interface inspection; feature parity coverage is documented catalog + public surfaces, not every internal implementation. All recommendations, budgets, filenames, commands beginning omd and package names are proposals; owner can adjust. This is original engineering documentation, not a copy of upstream SKILL.md.
 
+Pinned baseline (T005, 2026-12-24): annotated tag **v0.28.5**, tag object `be0d79379fb8eef807d916304305e58dfc01bf45`, peeled commit `6861cc7278851997c0d58f3fd095b3b81e3480d2`. At that tag, `templates/catalog-manifest.json` has schemaVersion 1, catalogVersion `2026.02.28.1`, 33 skills and 30 agents; the names match `docs/PARITY_MATRIX.md` with zero differences. SHA-256 inventory and download records: `docs/evidence/T005/`. The blob SHAs below were captured from main before this pin and remain research references, not the pinned state.
+
 ## Factory official references
 | ID | Source | Relevance |
 |---|---|---|

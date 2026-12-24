@@ -1,0 +1,3 @@
+Invalid model: not-a-real-model
+
+Available built-in models:

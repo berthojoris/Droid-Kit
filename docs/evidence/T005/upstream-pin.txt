@@ -1,0 +1,15 @@
+repository=https://github.com/Yeachan-Heo/oh-my-codex
+tag=v0.28.5
+tag_object=be0d79379fb8eef807d916304305e58dfc01bf45
+peeled_commit=6861cc7278851997c0d58f3fd095b3b81e3480d2
+main_ref_at_capture=6861cc7278851997c0d58f3fd095b3b81e3480d2
+captured_at=2026-12-24T13:53:34+07:00
+package_version=0.28.5
+plugin_manifest_version=0.28.5
+catalog_schema_version=1
+catalog_version=2026.02.28.1
+skills=33
+agents=30
+license=MIT
+copyright=Copyright (c) 2026 Yeachan-Heo
+upstream_source_vendored=false

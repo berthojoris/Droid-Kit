@@ -1,0 +1,2 @@
+PLUGIN                STATUS    SOURCE   VERSION
+core@factory-plugins  disabled  project  e3ff29f752fb

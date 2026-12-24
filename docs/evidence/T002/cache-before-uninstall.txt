@@ -1,0 +1,11 @@
+@{Name=.locks}
+@{Name=.staging}
+@{Name=cache}
+@{Name=data}
+@{Name=installed_plugins}
+@{Name=known_marketplaces}
+@{Name=marketplaces}
+@{Name=installed_plugins.json.migrated}
+@{Name=known_marketplaces.json.migrated}
+@{Name=known_marketplaces.json.tmp-06240448113f225d}
+@{Name=sync_stamp.json}

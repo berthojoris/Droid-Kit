@@ -1,0 +1,312 @@
+Available tools for GPT-6.1 Sol
+Autonomy: read-only
+
+Read
+  • ArchiveAgent (Archive Agent) - status: allowed
+  • cloudflare__browser_extract_json (cloudflare / browser extract json) - status: allowed
+  • cloudflare__browser_fetch_content (cloudflare / browser fetch content) - status: allowed
+  • cloudflare__browser_fetch_markdown (cloudflare / browser fetch markdown) - status: allowed
+  • cloudflare__browser_get_crawl_status (cloudflare / browser get crawl status) - status: allowed
+  • cloudflare__browser_get_links (cloudflare / browser get links) - status: allowed
+  • cloudflare__browser_render_pdf (cloudflare / browser render pdf) - status: allowed
+  • cloudflare__browser_scrape_page (cloudflare / browser scrape page) - status: allowed
+  • cloudflare__browser_start_crawl (cloudflare / browser start crawl) - status: allowed
+  • cloudflare__browser_take_screenshot (cloudflare / browser take screenshot) - status: allowed
+  • cloudflare__browser_take_snapshot (cloudflare / browser take snapshot) - status: allowed
+  • cloudflare__create_dns_record (cloudflare / create dns record) - status: allowed
+  • cloudflare__create_zone (cloudflare / create zone) - status: allowed
+  • cloudflare__create_zone_ruleset (cloudflare / create zone ruleset) - status: allowed
+  • cloudflare__delete_dns_record (cloudflare / delete dns record) - status: allowed
+  • cloudflare__delete_zone (cloudflare / delete zone) - status: allowed
+  • cloudflare__delete_zone_ruleset (cloudflare / delete zone ruleset) - status: allowed
+  • cloudflare__deploy_worker (cloudflare / deploy worker) - status: allowed
+  • cloudflare__get_account (cloudflare / get account) - status: allowed
+  • cloudflare__get_dns_record (cloudflare / get dns record) - status: allowed
+  • cloudflare__get_user (cloudflare / get user) - status: allowed
+  • cloudflare__get_worker_deployment (cloudflare / get worker deployment) - status: allowed
+  • cloudflare__get_worker_route (cloudflare / get worker route) - status: allowed
+  • cloudflare__get_worker_settings (cloudflare / get worker settings) - status: allowed
+  • cloudflare__get_worker_source (cloudflare / get worker source) - status: allowed
+  • cloudflare__get_worker_version (cloudflare / get worker version) - status: allowed
+  • cloudflare__get_zone (cloudflare / get zone) - status: allowed
+  • cloudflare__get_zone_ruleset (cloudflare / get zone ruleset) - status: allowed
+  • cloudflare__get_zone_setting (cloudflare / get zone setting) - status: allowed
+  • cloudflare__list_accounts (cloudflare / list accounts) - status: allowed
+  • cloudflare__list_dns_records (cloudflare / list dns records) - status: allowed
+  • cloudflare__list_worker_deployments (cloudflare / list worker deployments) - status: allowed
+  • cloudflare__list_worker_routes (cloudflare / list worker routes) - status: allowed
+  • cloudflare__list_worker_scripts (cloudflare / list worker scripts) - status: allowed
+  • cloudflare__list_worker_versions (cloudflare / list worker versions) - status: allowed
+  • cloudflare__list_zone_rulesets (cloudflare / list zone rulesets) - status: allowed
+  • cloudflare__list_zone_settings (cloudflare / list zone settings) - status: allowed
+  • cloudflare__list_zones (cloudflare / list zones) - status: allowed
+  • cloudflare__purge_cache (cloudflare / purge cache) - status: allowed
+  • cloudflare__query_worker_logs (cloudflare / query worker logs) - status: allowed
+  • cloudflare__rollback_worker (cloudflare / rollback worker) - status: allowed
+  • cloudflare__update_dns_record (cloudflare / update dns record) - status: allowed
+  • cloudflare__update_zone_ruleset (cloudflare / update zone ruleset) - status: allowed
+  • cloudflare__update_zone_setting (cloudflare / update zone setting) - status: allowed
+  • cloudflare__validate_credential (cloudflare / validate credential) - status: allowed
+  • cloudflare__verify_token (cloudflare / verify token) - status: allowed
+  • computer_list (droid computer list) - status: allowed
+  • computer_service_accounts_list (droid computer service-accounts list) - status: allowed
+  • CreateTask (Create Task) - status: allowed
+  • DeleteTask (Delete Task) - status: allowed
+  • DismissHandoffItems (Dismiss Handoff Items) - status: blocked
+  • EndFeatureRun (End Feature Run) - status: blocked
+  • ExitSpecMode (Propose Specification) - status: blocked
+  • FetchUrl (Web Fetch) - status: allowed
+  • GenerateImage (Generate Image) - status: blocked
+  • Glob - status: allowed
+  • Grep - status: allowed
+  • ListAgents (List Agents) - status: allowed
+  • ListAutomations (List Automations) - status: allowed
+  • ListAutomationTemplates (List Automation Templates) - status: allowed
+  • ListOrganizationSessions (List Organization Sessions) - status: allowed
+  • ListTasks (List Tasks) - status: allowed
+  • loop_list (droid loop list) - status: allowed
+  • LS - status: allowed
+  • MessageUser (Message User) - status: allowed
+  • ProposeMission (Propose Mission) - status: blocked
+  • Read - status: allowed
+  • ReadAutomation (Read Automation) - status: allowed
+  • ReadChangedOrganizationWorkstreams (Read Changed Organization Workstreams) - status: allowed
+  • ReadTask (Read Task) - status: allowed
+  • RenameAgent (Rename Agent) - status: allowed
+  • RequestAttention (Request Attention) - status: allowed
+  • SetPrAutofix (Set PR Auto-fix) - status: allowed
+  • SetWorkstreamPrAutofix (Set Workstream PR Auto-fix) - status: allowed
+  • StartMissionRun (Start Mission Run) - status: blocked
+  • TodoWrite (Plan) - status: allowed
+  • UpdateTask (Update Task) - status: allowed
+  • ViewOrganizationSession (View Organization Session) - status: allowed
+  • WebSearch (Web Search) - status: allowed
+
+Edit
+  • ApplyPatch (Apply Patch) - status: blocked
+
+Execute
+  • analytics_effectiveness_render (droid analytics effectiveness render) - status: blocked
+  • analytics_effectiveness_usage (droid analytics effectiveness usage) - status: blocked
+  • analytics_readiness_store (droid analytics readiness store) - status: blocked
+  • CreateAutomation (Create Automation) - status: blocked
+  • DeleteAutomation (Delete Automation) - status: blocked
+  • EditAutomation (Edit Automation) - status: blocked
+  • Execute - status: allowed
+  • GenerateDroid (Generate Droid Configuration) - status: blocked
+  • InterruptAgent (Interrupt Agent) - status: blocked
+  • loop_cancel (droid loop cancel) - status: blocked
+  • loop_pause (droid loop pause) - status: blocked
+  • RunAutomation (Run Automation) - status: blocked
+  • Script - status: allowed
+  • SendMessage (Send Message) - status: blocked
+  • Skill - status: allowed
+  • SpawnAgent (Spawn Agent) - status: blocked
+  • Task - status: blocked
+  • ToolSearch - status: allowed
+  • WaitFor (Wait For) - status: allowed
+
+MCP
+  • browse__execute ([MCP] browse:execute) - status: allowed
+  • browse__status ([MCP] browse:status) - status: allowed
+  • browse__tabs ([MCP] browse:tabs) - status: allowed
+  • context7__query-docs ([MCP] context7:query-docs) - status: allowed
+  • context7__resolve-library-id ([MCP] context7:resolve-library-id) - status: allowed
+  • mysql__add_check_constraint ([MCP] mysql:add_check_constraint) - status: allowed
+  • mysql__add_foreign_key ([MCP] mysql:add_foreign_key) - status: allowed
+  • mysql__add_unique_constraint ([MCP] mysql:add_unique_constraint) - status: allowed
+  • mysql__alter_table ([MCP] mysql:alter_table) - status: allowed
+  • mysql__analyze_index ([MCP] mysql:analyze_index) - status: allowed
+  • mysql__analyze_query ([MCP] mysql:analyze_query) - status: allowed
+  • mysql__analyze_table ([MCP] mysql:analyze_table) - status: allowed
+  • mysql__bulk_insert ([MCP] mysql:bulk_insert) - status: allowed
+  • mysql__bulk_update ([MCP] mysql:bulk_update) - status: allowed
+  • mysql__check_table ([MCP] mysql:check_table) - status: allowed
+  • mysql__create_fulltext_index ([MCP] mysql:create_fulltext_index) - status: allowed
+  • mysql__create_index ([MCP] mysql:create_index) - status: allowed
+  • mysql__create_record ([MCP] mysql:create_record) - status: allowed
+  • mysql__create_table ([MCP] mysql:create_table) - status: allowed
+  • mysql__drop_constraint ([MCP] mysql:drop_constraint) - status: allowed
+  • mysql__drop_foreign_key ([MCP] mysql:drop_foreign_key) - status: allowed
+  • mysql__drop_fulltext_index ([MCP] mysql:drop_fulltext_index) - status: allowed
+  • mysql__drop_index ([MCP] mysql:drop_index) - status: allowed
+  • mysql__drop_table ([MCP] mysql:drop_table) - status: allowed
+  • mysql__execute_ddl ([MCP] mysql:execute_ddl) - status: allowed
+  • mysql__find_tables_by_keyword ([MCP] mysql:find_tables_by_keyword) - status: allowed
+  • mysql__flush_table ([MCP] mysql:flush_table) - status: allowed
+  • mysql__fulltext_search ([MCP] mysql:fulltext_search) - status: allowed
+  • mysql__get_all_tables_relationships ([MCP] mysql:get_all_tables_relationships) - status: allowed
+  • mysql__get_column_statistics ([MCP] mysql:get_column_statistics) - status: allowed
+  • mysql__get_database_summary ([MCP] mysql:get_database_summary) - status: allowed
+  • mysql__get_fulltext_info ([MCP] mysql:get_fulltext_info) - status: allowed
+  • mysql__get_fulltext_stats ([MCP] mysql:get_fulltext_stats) - status: allowed
+  • mysql__get_index_info ([MCP] mysql:get_index_info) - status: allowed
+  • mysql__get_optimization_hints ([MCP] mysql:get_optimization_hints) - status: allowed
+  • mysql__get_schema_erd ([MCP] mysql:get_schema_erd) - status: allowed
+  • mysql__get_schema_rag_context ([MCP] mysql:get_schema_rag_context) - status: allowed
+  • mysql__get_table_size ([MCP] mysql:get_table_size) - status: allowed
+  • mysql__get_table_status ([MCP] mysql:get_table_status) - status: allowed
+  • mysql__list_constraints ([MCP] mysql:list_constraints) - status: allowed
+  • mysql__list_databases ([MCP] mysql:list_databases) - status: allowed
+  • mysql__list_foreign_keys ([MCP] mysql:list_foreign_keys) - status: allowed
+  • mysql__list_indexes ([MCP] mysql:list_indexes) - status: allowed
+  • mysql__list_tables ([MCP] mysql:list_tables) - status: allowed
+  • mysql__optimize_fulltext ([MCP] mysql:optimize_fulltext) - status: allowed
+  • mysql__optimize_table ([MCP] mysql:optimize_table) - status: allowed
+  • mysql__read_records ([MCP] mysql:read_records) - status: allowed
+  • mysql__read_table_schema ([MCP] mysql:read_table_schema) - status: allowed
+  • mysql__repair_query ([MCP] mysql:repair_query) - status: allowed
+  • mysql__repair_table ([MCP] mysql:repair_table) - status: allowed
+  • mysql__run_select_query ([MCP] mysql:run_select_query) - status: allowed
+  • mysql__search_data_across_tables ([MCP] mysql:search_data_across_tables) - status: allowed
+  • mysql__search_schema ([MCP] mysql:search_schema) - status: allowed
+  • mysql__truncate_table ([MCP] mysql:truncate_table) - status: allowed
+  • mysql__update_record ([MCP] mysql:update_record) - status: allowed
+  • Neon__add_auth_oauth_provider ([MCP] Neon:add_auth_oauth_provider) - status: allowed
+  • Neon__add_auth_trusted_domain ([MCP] Neon:add_auth_trusted_domain) - status: allowed
+  • Neon__call_api ([MCP] Neon:call_api) - status: allowed
+  • Neon__compare_database_schema ([MCP] Neon:compare_database_schema) - status: allowed
+  • Neon__complete_database_migration ([MCP] Neon:complete_database_migration) - status: allowed
+  • Neon__complete_query_tuning ([MCP] Neon:complete_query_tuning) - status: allowed
+  • Neon__count_projects ([MCP] Neon:count_projects) - status: allowed
+  • Neon__create_auth_oauth_client ([MCP] Neon:create_auth_oauth_client) - status: allowed
+  • Neon__create_auth_user ([MCP] Neon:create_auth_user) - status: allowed
+  • Neon__create_branch ([MCP] Neon:create_branch) - status: allowed
+  • Neon__create_credential ([MCP] Neon:create_credential) - status: allowed
+  • Neon__create_postgres_database ([MCP] Neon:create_postgres_database) - status: allowed
+  • Neon__create_postgres_endpoint ([MCP] Neon:create_postgres_endpoint) - status: allowed
+  • Neon__create_postgres_role ([MCP] Neon:create_postgres_role) - status: allowed
+  • Neon__create_project ([MCP] Neon:create_project) - status: allowed
+  • Neon__create_snapshot ([MCP] Neon:create_snapshot) - status: allowed
+  • Neon__create_storage_bucket ([MCP] Neon:create_storage_bucket) - status: allowed
+  • Neon__create_trigger ([MCP] Neon:create_trigger) - status: allowed
+  • Neon__delete_auth_oauth_client ([MCP] Neon:delete_auth_oauth_client) - status: allowed
+  • Neon__delete_auth_oauth_provider ([MCP] Neon:delete_auth_oauth_provider) - status: allowed
+  • Neon__delete_auth_trusted_domain ([MCP] Neon:delete_auth_trusted_domain) - status: allowed
+  • Neon__delete_auth_user ([MCP] Neon:delete_auth_user) - status: allowed
+  • Neon__delete_branch ([MCP] Neon:delete_branch) - status: allowed
+  • Neon__delete_data_api ([MCP] Neon:delete_data_api) - status: allowed
+  • Neon__delete_function ([MCP] Neon:delete_function) - status: allowed
+  • Neon__delete_functions_custom_domain ([MCP] Neon:delete_functions_custom_domain) - status: allowed
+  • Neon__delete_organization_spending_limit ([MCP] Neon:delete_organization_spending_limit) - status: allowed
+  • Neon__delete_postgres_database ([MCP] Neon:delete_postgres_database) - status: allowed
+  • Neon__delete_postgres_endpoint ([MCP] Neon:delete_postgres_endpoint) - status: allowed
+  • Neon__delete_postgres_role ([MCP] Neon:delete_postgres_role) - status: allowed
+  • Neon__delete_project ([MCP] Neon:delete_project) - status: allowed
+  • Neon__delete_snapshot ([MCP] Neon:delete_snapshot) - status: allowed
+  • Neon__delete_storage_bucket ([MCP] Neon:delete_storage_bucket) - status: allowed
+  • Neon__delete_storage_object ([MCP] Neon:delete_storage_object) - status: allowed
+  • Neon__delete_storage_objects_by_prefix ([MCP] Neon:delete_storage_objects_by_prefix) - status: allowed
+  • Neon__delete_trigger ([MCP] Neon:delete_trigger) - status: allowed
+  • Neon__deploy_function ([MCP] Neon:deploy_function) - status: allowed
+  • Neon__describe_branch ([MCP] Neon:describe_branch) - status: allowed
+  • Neon__describe_project ([MCP] Neon:describe_project) - status: allowed
+  • Neon__describe_table_schema ([MCP] Neon:describe_table_schema) - status: allowed
+  • Neon__disable_auth ([MCP] Neon:disable_auth) - status: allowed
+  • Neon__disable_organization_spending_limit ([MCP] Neon:disable_organization_spending_limit) - status: allowed
+  • Neon__disable_realtime ([MCP] Neon:disable_realtime) - status: allowed
+  • Neon__enable_realtime ([MCP] Neon:enable_realtime) - status: allowed
+  • Neon__explain_sql_statement ([MCP] Neon:explain_sql_statement) - status: allowed
+  • Neon__fetch ([MCP] Neon:fetch) - status: allowed
+  • Neon__finalize_branch_restore ([MCP] Neon:finalize_branch_restore) - status: allowed
+  • Neon__get_ai_gateway ([MCP] Neon:get_ai_gateway) - status: allowed
+  • Neon__get_auth ([MCP] Neon:get_auth) - status: allowed
+  • Neon__get_auth_oauth_client ([MCP] Neon:get_auth_oauth_client) - status: allowed
+  • Neon__get_auth_oauth_server ([MCP] Neon:get_auth_oauth_server) - status: allowed
+  • Neon__get_branch ([MCP] Neon:get_branch) - status: allowed
+  • Neon__get_branch_consumption ([MCP] Neon:get_branch_consumption) - status: allowed
+  • Neon__get_connection_string ([MCP] Neon:get_connection_string) - status: allowed
+  • Neon__get_data_api ([MCP] Neon:get_data_api) - status: allowed
+  • Neon__get_database_tables ([MCP] Neon:get_database_tables) - status: allowed
+  • Neon__get_default_branch ([MCP] Neon:get_default_branch) - status: allowed
+  • Neon__get_doc ([MCP] Neon:get_doc) - status: allowed
+  • Neon__get_function ([MCP] Neon:get_function) - status: allowed
+  • Neon__get_neon_auth_config ([MCP] Neon:get_neon_auth_config) - status: allowed
+  • Neon__get_operation ([MCP] Neon:get_operation) - status: allowed
+  • Neon__get_organization_spending_limit ([MCP] Neon:get_organization_spending_limit) - status: allowed
+  • Neon__get_postgres_database ([MCP] Neon:get_postgres_database) - status: allowed
+  • Neon__get_postgres_endpoint ([MCP] Neon:get_postgres_endpoint) - status: allowed
+  • Neon__get_postgres_role ([MCP] Neon:get_postgres_role) - status: allowed
+  • Neon__get_project_consumption ([MCP] Neon:get_project_consumption) - status: allowed
+  • Neon__get_realtime ([MCP] Neon:get_realtime) - status: allowed
+  • Neon__get_realtime_secret ([MCP] Neon:get_realtime_secret) - status: allowed
+  • Neon__get_snapshot_schedule ([MCP] Neon:get_snapshot_schedule) - status: allowed
+  • Neon__get_storage ([MCP] Neon:get_storage) - status: allowed
+  • Neon__get_trigger ([MCP] Neon:get_trigger) - status: allowed
+  • Neon__inspect_database ([MCP] Neon:inspect_database) - status: allowed
+  • Neon__list_auth_oauth_clients ([MCP] Neon:list_auth_oauth_clients) - status: allowed
+  • Neon__list_auth_oauth_providers ([MCP] Neon:list_auth_oauth_providers) - status: allowed
+  • Neon__list_auth_trusted_domains ([MCP] Neon:list_auth_trusted_domains) - status: allowed
+  • Neon__list_branch_computes ([MCP] Neon:list_branch_computes) - status: allowed
+  • Neon__list_branches ([MCP] Neon:list_branches) - status: allowed
+  • Neon__list_credentials ([MCP] Neon:list_credentials) - status: allowed
+  • Neon__list_functions ([MCP] Neon:list_functions) - status: allowed
+  • Neon__list_functions_custom_domains ([MCP] Neon:list_functions_custom_domains) - status: allowed
+  • Neon__list_incidents ([MCP] Neon:list_incidents) - status: allowed
+  • Neon__list_log_field_values ([MCP] Neon:list_log_field_values) - status: allowed
+  • Neon__list_log_fields ([MCP] Neon:list_log_fields) - status: allowed
+  • Neon__list_operations ([MCP] Neon:list_operations) - status: allowed
+  • Neon__list_organizations ([MCP] Neon:list_organizations) - status: allowed
+  • Neon__list_postgres_databases ([MCP] Neon:list_postgres_databases) - status: allowed
+  • Neon__list_postgres_endpoints ([MCP] Neon:list_postgres_endpoints) - status: allowed
+  • Neon__list_postgres_roles ([MCP] Neon:list_postgres_roles) - status: allowed
+  • Neon__list_project_members ([MCP] Neon:list_project_members) - status: allowed
+  • Neon__list_project_permissions ([MCP] Neon:list_project_permissions) - status: allowed
+  • Neon__list_projects ([MCP] Neon:list_projects) - status: allowed
+  • Neon__list_regions ([MCP] Neon:list_regions) - status: allowed
+  • Neon__list_slow_queries ([MCP] Neon:list_slow_queries) - status: allowed
+  • Neon__list_snapshots ([MCP] Neon:list_snapshots) - status: allowed
+  • Neon__list_storage_buckets ([MCP] Neon:list_storage_buckets) - status: allowed
+  • Neon__list_storage_objects ([MCP] Neon:list_storage_objects) - status: allowed
+  • Neon__list_triggers ([MCP] Neon:list_triggers) - status: allowed
+  • Neon__prepare_database_migration ([MCP] Neon:prepare_database_migration) - status: allowed
+  • Neon__prepare_query_tuning ([MCP] Neon:prepare_query_tuning) - status: allowed
+  • Neon__presign_storage_object ([MCP] Neon:presign_storage_object) - status: allowed
+  • Neon__provision_neon_auth ([MCP] Neon:provision_neon_auth) - status: allowed
+  • Neon__provision_neon_data_api ([MCP] Neon:provision_neon_data_api) - status: allowed
+  • Neon__query_logs ([MCP] Neon:query_logs) - status: allowed
+  • Neon__query_loki_logs ([MCP] Neon:query_loki_logs) - status: allowed
+  • Neon__recover_project ([MCP] Neon:recover_project) - status: allowed
+  • Neon__register_functions_custom_domain ([MCP] Neon:register_functions_custom_domain) - status: allowed
+  • Neon__reset_from_parent ([MCP] Neon:reset_from_parent) - status: allowed
+  • Neon__reset_postgres_role_password ([MCP] Neon:reset_postgres_role_password) - status: allowed
+  • Neon__restart_postgres_endpoint ([MCP] Neon:restart_postgres_endpoint) - status: allowed
+  • Neon__restore_snapshot ([MCP] Neon:restore_snapshot) - status: allowed
+  • Neon__revoke_credential ([MCP] Neon:revoke_credential) - status: allowed
+  • Neon__rotate_auth_oauth_client_secret ([MCP] Neon:rotate_auth_oauth_client_secret) - status: allowed
+  • Neon__rotate_credential ([MCP] Neon:rotate_credential) - status: allowed
+  • Neon__rotate_realtime_secret ([MCP] Neon:rotate_realtime_secret) - status: allowed
+  • Neon__run_sql ([MCP] Neon:run_sql) - status: allowed
+  • Neon__run_sql_transaction ([MCP] Neon:run_sql_transaction) - status: allowed
+  • Neon__search ([MCP] Neon:search) - status: allowed
+  • Neon__search_api ([MCP] Neon:search_api) - status: allowed
+  • Neon__search_docs ([MCP] Neon:search_docs) - status: allowed
+  • Neon__send_auth_test_email ([MCP] Neon:send_auth_test_email) - status: allowed
+  • Neon__send_feedback ([MCP] Neon:send_feedback) - status: allowed
+  • Neon__set_default_branch ([MCP] Neon:set_default_branch) - status: allowed
+  • Neon__set_organization_spending_limit ([MCP] Neon:set_organization_spending_limit) - status: allowed
+  • Neon__set_snapshot_schedule ([MCP] Neon:set_snapshot_schedule) - status: allowed
+  • Neon__start_postgres_endpoint ([MCP] Neon:start_postgres_endpoint) - status: allowed
+  • Neon__suspend_postgres_endpoint ([MCP] Neon:suspend_postgres_endpoint) - status: allowed
+  • Neon__update_auth_allow_localhost ([MCP] Neon:update_auth_allow_localhost) - status: allowed
+  • Neon__update_auth_config ([MCP] Neon:update_auth_config) - status: allowed
+  • Neon__update_auth_email_and_password ([MCP] Neon:update_auth_email_and_password) - status: allowed
+  • Neon__update_auth_email_provider ([MCP] Neon:update_auth_email_provider) - status: allowed
+  • Neon__update_auth_logs_export ([MCP] Neon:update_auth_logs_export) - status: allowed
+  • Neon__update_auth_oauth_client ([MCP] Neon:update_auth_oauth_client) - status: allowed
+  • Neon__update_auth_oauth_provider ([MCP] Neon:update_auth_oauth_provider) - status: allowed
+  • Neon__update_auth_oauth_server ([MCP] Neon:update_auth_oauth_server) - status: allowed
+  • Neon__update_auth_plugins_magic_link ([MCP] Neon:update_auth_plugins_magic_link) - status: allowed
+  • Neon__update_auth_plugins_organization ([MCP] Neon:update_auth_plugins_organization) - status: allowed
+  • Neon__update_auth_plugins_phone_number ([MCP] Neon:update_auth_plugins_phone_number) - status: allowed
+  • Neon__update_auth_user_role ([MCP] Neon:update_auth_user_role) - status: allowed
+  • Neon__update_auth_webhooks ([MCP] Neon:update_auth_webhooks) - status: allowed
+  • Neon__update_branch ([MCP] Neon:update_branch) - status: allowed
+  • Neon__update_data_api ([MCP] Neon:update_data_api) - status: allowed
+  • Neon__update_function ([MCP] Neon:update_function) - status: allowed
+  • Neon__update_postgres_database ([MCP] Neon:update_postgres_database) - status: allowed
+  • Neon__update_postgres_endpoint ([MCP] Neon:update_postgres_endpoint) - status: allowed
+  • Neon__update_project ([MCP] Neon:update_project) - status: allowed
+  • Neon__update_snapshot ([MCP] Neon:update_snapshot) - status: allowed
+  • Neon__update_trigger ([MCP] Neon:update_trigger) - status: allowed
+

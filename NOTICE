@@ -1,0 +1,25 @@
+Oh My Droid
+Copyright 2026 Oh My Droid contributors
+
+This project is independent and is not affiliated with, endorsed by, or
+sponsored by Factory or the oh-my-codex authors.
+
+Compatibility baseline
+----------------------
+Catalog inventory and behavioral targets were verified against:
+
+  oh-my-codex v0.28.5
+  Annotated tag object: be0d79379fb8eef807d916304305e58dfc01bf45
+  Peeled commit: 6861cc7278851997c0d58f3fd095b3b81e3480d2
+  Copyright (c) 2026 Yeachan-Heo
+  Licensed under the MIT License
+
+No oh-my-codex source code is vendored in this repository. The upstream
+license text is retained in docs/evidence/T005/license-inventory.md for
+attribution, and the compatibility baseline is recorded in
+docs/evidence/T005/baseline-manifest.json.
+
+Third-party dependencies
+------------------------
+Runtime and development dependencies retain their own licenses. See
+docs/evidence/T005/license-inventory.md for the dependency and notice inventory.

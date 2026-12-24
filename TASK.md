@@ -1,13 +1,13 @@
 # TASK — Implementation backlog
-All items **PENDING**. This is a specification, not work already executed. ID Tnnn; update status (PENDING / IN_PROGRESS / BLOCKED / VERIFIED / COMPLETE), owner, evidence link, changed files, commit, notes on each item. Dependency numbers refer to task IDs. 'All core' means completion of relevant M1–M6 runtime items. Each row has concrete acceptance; separate additional subtasks without renumbering.
+Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only when its acceptance row was exercised. ID Tnnn; update status (PENDING / IN_PROGRESS / BLOCKED / VERIFIED / COMPLETE), owner, evidence link, changed files, commit, notes on each item. Dependency numbers refer to task IDs. 'All core' means completion of relevant M1–M6 runtime items. Each row has concrete acceptance; separate additional subtasks without renumbering.
 
 | ID | Req | Depends | Task | Implementation | Acceptance/evidence | Status |
 |---|---|---|---|---|---|---|
-| T001 | R03,R19 | — | Discovery & version pin | Capture sanitized help, SDK types, supported Node/OS, exact repo baseline; build compatibility manifest | CLI/version/help fixture + actual SDK compile; model availability explicitly recorded | PENDING |
-| T002 | R01 | 001 | Native plugin POC | Build minimal factory manifest, skill, read-only droid and hook in scratch marketplace | Install/discover/execute/uninstall in isolated authorized profile; no existing config loss | PENDING |
-| T003 | R03,R04 | 001 | SDK POC | Verify own auth session, types, streaming, interrupt, tool scoping and reasonings | Actual bounded read-only smoke or explicit live blocker; cancel and unknown model tests | PENDING |
-| T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | PENDING |
-| T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | PENDING |
+| T001 | R03,R19 | — | Discovery & version pin | Capture sanitized help, SDK types, supported Node/OS, exact repo baseline; build compatibility manifest | CLI/version/help fixture + actual SDK compile; model availability explicitly recorded | VERIFIED |
+| T002 | R01 | 001 | Native plugin POC | Build minimal factory manifest, skill, read-only droid and hook in scratch marketplace | Install/discover/execute/uninstall in isolated authorized profile; no existing config loss | VERIFIED |
+| T003 | R03,R04 | 001 | SDK POC | Verify own auth session, types, streaming, interrupt, tool scoping and reasonings | Actual bounded read-only smoke or explicit live blocker; cancel and unknown model tests | BLOCKED |
+| T004 | R05,R20 | 001 | Hook and OS POC | Probe actual payload events, scope, Stop block, cancellation, plugin root on Windows/Linux | Fixtures from documented forms plus real test when authorized; user cancel not relaunched | IN_PROGRESS |
+| T005 | R19 | 001 | Source & license | Pin OMX commit/tag, verify notices/third-party assets, Droid docs links and task coverage | Baseline manifest with hashes and license inventory; no unreviewed upstream code | VERIFIED |
 | T006 | R19 | 001,005 | Scaffold | Monorepo, tsconfig, pnpm lock, lint, test, build scripts and CI mocks | Fresh frozen install, typecheck, lint, build all pass | PENDING |
 | T007 | R05 | 006 | Domain schemas | Zod run/task/event/agent/evidence/plan/config types, schema versions | Invalid payload rejected; migration fixtures validated | PENDING |
 | T008 | R05 | 007 | Journal | Append event + fsync, atomic snapshot, replay, corrupt tail quarantine | Crash before/after append, partial tail, duplicate ID tests | PENDING |
@@ -76,3 +76,40 @@ All items **PENDING**. This is a specification, not work already executed. ID Tn
 - Commands with exit status, source/diff hash, reviewer, artifacts
 - Tests passed/failed/skipped and reason, blockers, known limitations
 - Next action; never mark complete on model prose alone.
+
+## M0 progress receipts
+
+### T001 — VERIFIED
+- Owner: leader. Session model: DeepSeek V4.1 Flash 1017. Live POC calls used `gpt-6.2-sol`.
+- Baseline commit: `ab6cec072a79b898fcdfdb52cf1c04511b690bb3`.
+- Evidence: `docs/evidence/T001/`, `compatibility.json`.
+- Commands: `droid --version`, `droid --help`, `droid exec --help`, `droid plugin --help`, `droid plugin marketplace --help`, `droid plugin list`, `droid doctor --help`, `droid exec --list-tools`, `droid exec --list-tools --output-format json`, model probes for `gpt-6.2-sol`, `gpt-6.1-sol`, and an invalid id. All expected exits recorded in `docs/evidence/T001/commands.log`.
+- SDK compile: `pnpm exec tsc --noEmit` in `spikes/sdk-probe` exit 0 with `@factory/droid-sdk` 0.12.0 and TypeScript 7.1.2.
+- Model availability: `gpt-6.2-sol` is accepted by CLI validation and was used successfully in a live run; it is not printed in `droid exec --help`. Recorded, not silently substituted.
+- Limitations: tool inventory is account-specific; only Windows exercised.
+
+### T002 — VERIFIED
+- Owner: leader.
+- Evidence: `docs/evidence/T002/`.
+- Local marketplace `omd-poc-marketplace` with plugin `omd-hello`; install/uninstall at project scope in a throwaway Git repository.
+- Live execution: `droid exec --auto low --model gpt-6.2-sol --output-format json "/omd-hello"` exit 0, result `OMD_PLUGIN_POC_OK`, session `bd8a20c5-0875-49de-b1b2-a6e011bd816b`.
+- Cleanup: plugin uninstalled, marketplace removed, plugin list and marketplace list match baseline. Temporary sandbox deleted.
+
+### T003 — BLOCKED
+- Compile probe passes; see `spikes/sdk-probe` and `docs/evidence/T001/sdk-probe.txt`.
+- Live SDK session blocked: `AuthenticationError` because the SDK requires `FACTORY_API_KEY` and does not reuse the CLI login. `FACTORY_API_KEY` is not present in this environment; no credential was extracted.
+- Consequence: exec backend is the proven path; SDK backend remains experimental until a key is supplied.
+- Safe next action: provide `FACTORY_API_KEY` through the environment or an approved secret store, then run `node spikes/sdk-probe/run-probe.mjs`.
+- Remaining after unblock: live session, streaming, interrupt, tool scoping, reasoning, unknown-model behavior.
+
+### T004 — IN_PROGRESS
+- Evidence: `docs/evidence/T004/`.
+- Captured: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse` (Read), `Stop`.
+- Remaining: `SubagentStop`, `PreCompact`, `SessionEnd`, user cancellation, and Linux/macOS plugin-root behavior.
+
+### T005 — VERIFIED
+- Pinned `oh-my-codex` v0.28.5 at tag object `be0d79379fb8eef807d916304305e58dfc01bf45`, peeled commit `6861cc7278851997c0d58f3fd095b3b81e3480d2`.
+- Catalog manifest at the tag: 33 skills, 30 agents; names match `docs/PARITY_MATRIX.md` with zero differences (`docs/evidence/T005/catalog-diff.txt`).
+- Added `LICENSE`, `NOTICE`, `docs/evidence/T005/baseline-manifest.json`, and `license-inventory.md`; no upstream source vendored.
+- Limitation: name-level parity only; behavioral parity remains open.
+

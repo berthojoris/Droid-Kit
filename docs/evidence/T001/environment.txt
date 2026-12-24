@@ -1,0 +1,9 @@
+timestamp=2026-12-24T13:46:58.7411604+07:00
+pwd=C:\DEKSTOP\TYPESCRIPT\oh-my-droid
+os=Microsoft Windows 10.0.26200
+pwsh=7.7.0
+droid_path=C:\Users\ajoris\bin\droid.exe
+node=v24.19.0
+pnpm=11.24.0
+npm=12.2.3
+git=git version 2.56.1.windows.2

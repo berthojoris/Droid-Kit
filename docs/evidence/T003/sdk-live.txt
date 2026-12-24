@@ -1,0 +1,1 @@
+{"step":"fatal","errorName":"AuthenticationError","errorMessage":"No Factory API key found. The SDK needs FACTORY_API_KEY set, or `apiKey` passed to `configure()`; it does not use a `droid login` on this machine. Create a key at https://app.factory.ai/settings/api-keys."}

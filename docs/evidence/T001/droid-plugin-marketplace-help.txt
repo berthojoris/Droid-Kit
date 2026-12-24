@@ -1,0 +1,13 @@
+Usage: droid plugin marketplace [options] [command]
+
+Manage plugin marketplaces
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  add <url>       Add a marketplace repository
+  remove <name>   Remove a marketplace
+  list            List registered marketplaces
+  update [name]   Update marketplace(s)
+  help [command]  display help for command

@@ -1,0 +1,5 @@
+captured_at=2026-12-24T13:53:51.3584320+07:00
+parity_skills=33 manifest_skills=33
+parity_roles=30 manifest_roles=30
+skill_diff_count=0
+role_diff_count=0

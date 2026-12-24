@@ -1,0 +1,76 @@
+{
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "Read",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Read",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "SubagentStop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": ["${DROID_PLUGIN_ROOT}/hooks/capture.mjs"],
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

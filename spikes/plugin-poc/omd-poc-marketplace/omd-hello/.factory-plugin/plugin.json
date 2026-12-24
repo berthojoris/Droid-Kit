@@ -1,0 +1,10 @@
+{
+  "name": "omd-hello",
+  "description": "Minimal OMD plugin proof of concept",
+  "version": "0.0.1",
+  "author": {
+    "name": "OMD Maintainers"
+  },
+  "license": "MIT",
+  "keywords": ["omd", "poc"]
+}

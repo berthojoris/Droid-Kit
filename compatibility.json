@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-24T13:49:00+07:00",
+  "baseline": {
+    "gitBranch": "master",
+    "gitCommit": "ab6cec072a79b898fcdfdb52cf1c04511b690bb3",
+    "workspace": "C:\\DEKSTOP\\TYPESCRIPT\\oh-my-droid"
+  },
+  "runtime": {
+    "os": "Microsoft Windows 10.0.26200",
+    "powershell": "7.7.0",
+    "droid": "1.41.0",
+    "droidPath": "C:\\Users\\ajoris\\bin\\droid.exe",
+    "node": "v24.19.0",
+    "pnpm": "11.24.0",
+    "npm": "12.2.3",
+    "git": "2.56.1.windows.2"
+  },
+  "sdk": {
+    "package": "@factory/droid-sdk",
+    "version": "0.12.0",
+    "minimumDroidVersion": "1.0.0",
+    "engines": {
+      "node": ">=20.0.0"
+    },
+    "exports": [".", "./node", "./api", "./exec"],
+    "compileProbe": {
+      "path": "spikes/sdk-probe",
+      "typescript": "7.1.2",
+      "typesPackage": "26.6.12",
+      "command": "pnpm exec tsc --noEmit",
+      "exitCode": 0,
+      "imports": [
+        "configure",
+        "createSession",
+        "listModels",
+        "AutonomyLevel",
+        "ToolConfirmationOutcome"
+      ]
+    },
+    "liveSessionProven": false
+  },
+  "cli": {
+    "execOutputFormats": ["text", "json", "stream-json", "stream-jsonrpc", "acp"],
+    "execInputFormats": ["stream-json", "stream-jsonrpc"],
+    "autonomyLevels": ["low", "medium", "high"],
+    "defaultExecAutonomy": "read-only",
+    "toolInventory": {
+      "command": "droid exec --list-tools --output-format json",
+      "total": 302,
+      "byCategory": {
+        "read": 281,
+        "edit": 2,
+        "execute": 19
+      },
+      "defaultAllowed": 280,
+      "defaultBlocked": 22
+    },
+    "pluginCommands": [
+      "droid plugin marketplace add|remove|list|update",
+      "droid plugin install <plugin@marketplace> --scope user|project",
+      "droid plugin uninstall <plugin@marketplace> --scope project",
+      "droid plugin update [plugin@marketplace] --scope project",
+      "droid plugin list --scope user|project"
+    ],
+    "doctorCommand": true,
+    "daemonCommand": true,
+    "acpCommand": true
+  },
+  "models": {
+    "policyPreferred": "gpt-6.2-sol",
+    "policyPreferredListedInExecHelp": false,
+    "policyPreferredAcceptedByListTools": true,
+    "invalidModelProbe": "rejected: Invalid model: not-a-real-model",
+    "liveInferenceVerified": true,
+    "liveInferenceEvidence": "docs/evidence/T002/exec-skill.json (gpt-6.2-sol, result OMD_PLUGIN_POC_OK, exit 0)",
+    "solModelsListedInExecHelp": [
+      "gpt-5.6-sol",
+      "gpt-5.6-sol-fast",
+      "gpt-6-sol",
+      "gpt-6-sol-fast",
+      "gpt-6.1-sol",
+      "gpt-6.1-sol-ultrafast"
+    ],
+    "evidence": [
+      "docs/evidence/T001/tools-gpt-6.2-sol.txt",
+      "docs/evidence/T001/tools-gpt-6.1-sol.txt",
+      "docs/evidence/T001/tools-invalid-model.txt",
+      "docs/evidence/T001/droid-exec-help.txt"
+    ]
+  },
+  "plugin": {
+    "nativeLayout": ".factory-plugin/plugin.json",
+    "componentsAtPluginRoot": [
+      "skills/<name>/SKILL.md",
+      "commands/<name>.md",
+      "droids/<name>.md",
+      "output-styles/<name>.md",
+      "hooks/hooks.json",
+      "mcp.json"
+    ],
+    "pluginManifestReadFields": ["hooks"],
+    "pluginRootVariables": [
+      "DROID_PLUGIN_ROOT",
+      "DROID_PLUGIN_DATA",
+      "CLAUDE_PLUGIN_ROOT",
+      "CLAUDE_PLUGIN_DATA"
+    ],
+    "marketplaceRequiredForLocalInstall": true,
+    "installScopes": ["user", "project"],
+    "cacheIsGenerated": true,
+    "pocVerified": true,
+    "pocEvidence": "docs/evidence/T002/README.md"
+  },
+  "hooks": {
+    "events": [
+      "PreToolUse",
+      "PostToolUse",
+      "UserPromptSubmit",
+      "Notification",
+      "Stop",
+      "SubagentStop",
+      "PreCompact",
+      "SessionStart",
+      "SessionEnd"
+    ],
+    "absentAssumedEvents": ["PostCompact", "SubagentStart"],
+    "pluginHookSources": [
+      "hooks/hooks.json",
+      "hooks.json",
+      "plugin.json#hooks"
+    ],
+    "pluginShells": ["bash", "powershell"],
+    "execForm": true,
+    "windowsPluginShell": "Git Bash when installed; cmd.exe otherwise",
+    "stopContinuation": "decision:block with reason; guard with stop_hook_active",
+    "capturedEvents": ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"],
+    "uncapturedEvents": ["SubagentStop", "PreCompact", "SessionEnd"],
+    "evidence": ["docs/evidence/T004/README.md", "docs/evidence/T004/hook-events.jsonl", "https://docs.factory.ai/harness/hooks"]
+  },
+  "skills": {
+    "entryPoint": "skills/<name>/SKILL.md",
+    "frontmatter": [
+      "name",
+      "description",
+      "allowed-tools",
+      "enabled",
+      "user-invocable",
+      "disable-model-invocation",
+      "license",
+      "compatibility",
+      "version",
+      "metadata"
+    ],
+    "allowedToolsIsMetadataNotSandbox": true,
+    "slashInvocation": "/<skill-name>"
+  },
+  "sources": {
+    "pluginDocs": "https://docs.factory.ai/harness/plugins",
+    "hookDocs": "https://docs.factory.ai/harness/hooks",
+    "skillDocs": "https://docs.factory.ai/harness/skills",
+    "sdkDocs": "https://docs.factory.ai/sdk",
+    "retrievedAt": "2026-12-24"
+  },
+  "limitations": [
+    "gpt-6.2-sol inference is proven through droid exec; the SDK live-session path remains unverified until T003",
+    "Tool inventory reflects the invoking account and configured MCP servers, not a universal default",
+    "SubagentStop, PreCompact, SessionEnd, and user cancellation are not yet captured; T004 remains in progress",
+    "Only Windows 11 was exercised in this capture; Linux and macOS remain unverified"
+  ]
+}

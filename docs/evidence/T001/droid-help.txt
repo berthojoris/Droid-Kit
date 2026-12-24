@@ -1,0 +1,47 @@
+Usage: droid [options] [command] [prompt...]
+
+Droid - Factory's AI coding agent in your terminal
+
+Options:
+  -v, --version                             output the version number
+  --settings <path>                         Path to runtime settings file merged for this process only
+  --no-telemetry                            Set telemetry.enabled to false for this run, so it sends no Factory telemetry. The run refuses to start when the organization requires telemetry. A droid the agent starts from its own shell is its own run and is not covered
+  --no-cloud-sync                           Set cloudSessionSync to false for this run, so its session contents are not synced to Factory. The run refuses to start when the organization requires session contents sync. A droid the agent starts from its own shell is its own run and is not covered
+  --append-system-prompt <text>             Append custom text to the end of the system prompt
+  --append-system-prompt-file <path>        Append file contents to the end of the system prompt
+  -r, --resume [sessionId]                  Resume by ID or link, or open the picker without one. Naming a shared session accepts a pending invite or joins if allowed.
+  --last                                    With --resume: skip the picker and resume the most recent session in the current folder
+  --fork <sessionId>                        Fork and resume a session
+  --cwd <path>                              Working directory path
+  -w, --worktree [name]                     Run in a git worktree
+  --worktree-dir <path>                     Deprecated: set the worktree directory in the Factory desktop app instead
+  --auto <level>                            Autonomy level: low|medium|high
+  --use-spec                                Start in spec mode
+  --disable-builtin-skills                  Disable Factory-provided builtin skills
+  --fork-at <message-id>                    With --fork: copy through the turn that holds this message
+  -h, --help                                display help for command
+
+Commands:
+  resume [options] [sessionId] [prompt...]  Resume by ID or link, or open the picker without one. Naming a shared session accepts a pending invite or joins if allowed.
+  exec [options] [prompt]                   Run non-interactively (for scripts/automation)
+  acp [options]                             Run the Agent Client Protocol (ACP) server over stdio
+  daemon [options]                          Run the Factory daemon server
+  search|find [options] <query>             Search across local sessions (messages, documents, tool results)
+  update [options]                          Check for and install Droid updates
+  mcp                                       Manage MCP servers
+  plugin                                    Manage plugins
+  computer                                  Manage Remote Control registrations
+  doctor [options]                          Diagnose configuration, connectivity, certificate, proxy, auth, and daemon issues
+  analytics                                 Agent Effectiveness and Agent Readiness reports
+  help [command]                            display help for command
+
+Examples:
+  droid "review app.tsx"              Start with an initial prompt
+  droid                               Start interactive mode (default)
+  droid resume                        Pick a previous session to resume
+  droid exec "analyze this file"      Run non-interactively (for scripts/automation)
+  droid exec -f prompt.txt            Execute from file (non-interactive)
+  droid acp                           Run the Agent Client Protocol (ACP) server over stdio
+  droid update                        Check for and install updates manually
+
+For more details, see: https://docs.factory.ai/cli/getting-started/overview

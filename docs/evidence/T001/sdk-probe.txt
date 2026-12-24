@@ -1,0 +1,10 @@
+timestamp=2026-12-24T13:48:43.4806196+07:00
+git_commit=ab6cec072a79b898fcdfdb52cf1c04511b690bb3
+sdk_version=0.12.0
+sdk_minimum_droid_version=1.0.0
+compile_command=pnpm exec tsc --noEmit
+compile_exit=0
+typescript=7.1.2
+types_package=26.6.12
+probe_options=modelId gpt-6.2-sol; reasoningEffort ReasoningEffort.High; restrictToolIds Read
+typecheck_with_model_options_exit=0

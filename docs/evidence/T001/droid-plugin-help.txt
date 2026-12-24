@@ -1,0 +1,14 @@
+Usage: droid plugin [options] [command]
+
+Manage plugins
+
+Options:
+  -h, --help                           display help for command
+
+Commands:
+  marketplace                          Manage plugin marketplaces
+  install|i [options] <plugin>         Install a plugin
+  uninstall|remove [options] <plugin>  Uninstall a plugin
+  update [options] [plugin]            Update plugins
+  list [options]                       List installed plugins
+  help [command]                       display help for command

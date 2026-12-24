@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-24T13:53:34+07:00",
+  "repository": "https://github.com/Yeachan-Heo/oh-my-codex",
+  "tag": "v0.28.5",
+  "tagObject": "be0d79379fb8eef807d916304305e58dfc01bf45",
+  "commit": "6861cc7278851997c0d58f3fd095b3b81e3480d2",
+  "mainRefAtCapture": "6861cc7278851997c0d58f3fd095b3b81e3480d2",
+  "packageVersion": "0.28.5",
+  "pluginManifestVersion": "0.28.5",
+  "catalog": {
+    "schemaVersion": 1,
+    "catalogVersion": "2026.02.28.1",
+    "skills": 33,
+    "agents": 30
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "4fd42de3188b327edb30d8997f8669b590ccfde847bb85af2e73a5c7161d4ec0"
+    },
+    {
+      "path": "package.json",
+      "sha256": "e6a618057955df12be733d58b3d9dcf313a634bd5404cb139c03280f0e6972c9"
+    },
+    {
+      "path": "templates/catalog-manifest.json",
+      "sha256": "02110895bd6db15e46ee3ccfbeeddd35e61dd942f70604c680ef95e48d658a7e"
+    },
+    {
+      "path": "plugins/oh-my-codex/.codex-plugin/plugin.json",
+      "sha256": "1143d983c290a8f9bd0f2688d0bd804ef39a7d4cbc4f3fab2b93f0b145e43a35"
+    }
+  ],
+  "license": {
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2026 Yeachan-Heo"
+  },
+  "upstreamSourceVendored": false
+}

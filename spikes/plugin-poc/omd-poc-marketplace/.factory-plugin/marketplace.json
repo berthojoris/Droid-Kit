@@ -1,0 +1,14 @@
+{
+  "name": "omd-poc-marketplace",
+  "description": "Local marketplace for the Oh My Droid plugin proof of concept",
+  "owner": {
+    "name": "OMD Maintainers"
+  },
+  "plugins": [
+    {
+      "name": "omd-hello",
+      "source": "./omd-hello",
+      "description": "Minimal OMD plugin used to verify native discovery, hooks, and uninstall"
+    }
+  ]
+}

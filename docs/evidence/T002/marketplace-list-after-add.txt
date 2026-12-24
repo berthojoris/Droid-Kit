@@ -1,0 +1,3 @@
+MARKETPLACE          SOURCE                                                    PLUGINS  DISPLAY NAME
+omd-poc-marketplace  local:C:\DEKSTOP\TYPESCRIPT\oh-my-droid\spikes\plugin-po        1  —
+                     c\omd-poc-marketplace
