@@ -16,7 +16,7 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 | T009 | R05,R17 | 008 | Lock/lease | Single writer, compare revision, fencing and heartbeat, safe orphan recovery | Concurrent writer race, stale claim, PID reuse tested | PENDING |
 | T010 | R20 | 007 | Policy and budgets | Run/task deadline, max turns/attempts/concurrency, model cost unknown, tool allowlists | Budget cap blocks work, cancellation wins, org denied not retried unsafe | VERIFIED |
 | T011 | R17,R20 | 006 | Process and path ports | Spawn argv shell:false, canonical path/realpath, symlink/junction checks, tracked tree cancellation | Windows paths/spaces/unicode, injection, only own PID termination | IN_PROGRESS |
-| T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | IN_PROGRESS |
+| T012 | R04 | 007,010 | Config and routing | Explicit role/tier config, native capabilities and inherit, approved fallback | Unsupported ID/effort yields blocker; resolved config redacted | VERIFIED |
 | T013 | R05,R09 | 008 | Evidence registry | Artifact digest, immutable validation record and revision-bound reviewer receipts | Stale source or missing artifact rejected; no self-approval | PENDING |
 | T014 | R05 | 007,008 | Facade ports | Engine, State, Validator, Git, Clock and notification ports; fake implementations | Dependency graph enforced, tests use fake clock/engine | PENDING |
 | T015 | R03 | 003,014 | SDK adapter | Map actual tested SDK methods/events; own session lifecycle, cwd, scoped tools, cancellation | Live smoke and mock contract; result prior to worker end not complete | PENDING |
@@ -153,4 +153,11 @@ M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 
 - Added a pure policy layer: cancellation precedence, run/task deadlines, per-run budget overrides with settings caps, worker/turn/attempt limits, agent tool allowlists, read-only-role write denial, typed denials, budget snapshots with cost explicitly unknown, and failure classification that never retries permission or organization denials and reconciles unknown outcomes.
 - Gates: format, lint, typecheck, test (24 files / 316 tests), build and policy tests (23 tests) all exit 0.
 - Limitation: cost/token totals remain unknown; no billing total is inferred.
+
+### T012 — VERIFIED
+- Evidence: `docs/evidence/T012/`; owner leader.
+- Added layer merge with `explicit > project > user > defaults` precedence, strict final validation, unsafe-key rejection and caller-layer immutability.
+- Added model catalog validation and routing through explicit, role and tier references; exact ids must exist and requested efforts must be advertised. Unsupported ids/efforts are typed blockers unless `allowFallback` is explicitly enabled; `inherit` remains host-owned. Resolved routing config excludes state paths and unrelated sections.
+- Gates: format, lint, typecheck, test (24 files / 316 tests), build and config+routing tests (32 tests) all exit 0.
+- Limitation: the catalog is injected; no live SDK `listModels` adapter is wired yet (T015).
 

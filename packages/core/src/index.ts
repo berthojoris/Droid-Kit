@@ -1,5 +1,7 @@
+export * from './config/index.js';
 export * from './domain/index.js';
 export * from './policy/index.js';
+export * from './routing/index.js';
 export * from './state/index.js';
 
 export const CORE_VERSION = '0.0.0' as const;
