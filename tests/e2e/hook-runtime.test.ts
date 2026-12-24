@@ -142,6 +142,7 @@ describe('generated hook runtime', () => {
     expect(updated.continuation.lastContinuationAt).toBeDefined();
   });
 
+  // Ten sequential Node starts exceed the default timeout on Windows; the hook itself is bounded.
   it('honors re-entry, terminal state, empty work, the cap and cooldown', async () => {
     await seed();
     expect((await run(payload({ stop_hook_active: true }))).stdout).toBe('');
@@ -186,7 +187,7 @@ describe('generated hook runtime', () => {
     );
     expect(parseOutput((await run(payload())).stdout).decision).toBe('block');
     expect((await readState()).continuation.attempts).toBe(2);
-  });
+  }, 30_000);
 
   it('treats a cancelled run as user-stop-safe', async () => {
     await seed(state({ cancelled: true }));
