@@ -39,7 +39,8 @@ const FAILED_DEPENDENCY_STATUSES = new Set(['blocked', 'cancelled', 'failed', 's
 const RUNTIME_STARTED_STATUSES = new Set(['running', 'reported', 'validating']);
 
 const tasksSchema = z.array(taskSchema).min(1).max(MAX_TASKS);
-const evidenceIdsSchema = z.array(evidenceIdSchema).max(256);
+const MAX_EVIDENCE_IDS = 256;
+const evidenceIdsSchema = z.array(evidenceIdSchema).max(MAX_EVIDENCE_IDS);
 
 const describeIssues = (issues: readonly { path: PropertyKey[]; message: string }[]): string => {
   const issue = issues[0];
@@ -50,6 +51,14 @@ const describeIssues = (issues: readonly { path: PropertyKey[]; message: string 
 
 const invalidInput = (message: string): SchedulerError =>
   new SchedulerError('invalid-input', message);
+
+const mergeEvidence = (current: readonly string[], added: readonly string[]): string[] => {
+  const merged = [...new Set([...current, ...added])];
+  if (merged.length > MAX_EVIDENCE_IDS) {
+    throw invalidInput(`merged evidence ids exceed the ${String(MAX_EVIDENCE_IDS)} id limit`);
+  }
+  return merged;
+};
 
 const parseOptions = (raw: unknown): SchedulerOptions => {
   const parsed = schedulerOptionsSchema.safeParse(raw);
@@ -344,6 +353,41 @@ export class Scheduler {
     return this.replace(task, { lease, updatedAt: this.timeAt(task, now) }, task.id);
   }
 
+  /**
+   * Records a worker result without completing the task. The lease stays live so the leader can
+   * verify the claims and then call `complete` with the same owner and token. A repeated report
+   * for the same live lease is idempotent and merges any new evidence ids.
+   */
+  report(
+    rawTaskId: string,
+    rawOwner: string,
+    fencingToken: number,
+    rawEvidenceIds: unknown = [],
+  ): Task {
+    const { now } = this.reconcileAt();
+    const task = this.requireTask(rawTaskId);
+    const owner = this.parseOwner(rawOwner);
+    if (task.status !== 'running' && task.status !== 'reported') {
+      throw new SchedulerError('not-ready', 'only a running task can report', {
+        taskId: task.id,
+      });
+    }
+    this.verifyLease(task, owner, fencingToken, now);
+    const evidence = evidenceIdsSchema.safeParse(rawEvidenceIds);
+    if (!evidence.success) {
+      throw invalidInput(`evidence ids are invalid: ${describeIssues(evidence.error.issues)}`);
+    }
+    return this.replace(
+      task,
+      {
+        status: 'reported',
+        evidenceIds: mergeEvidence(task.evidenceIds, evidence.data),
+        updatedAt: this.timeAt(task, now),
+      },
+      task.id,
+    );
+  }
+
   complete(
     rawTaskId: string,
     rawOwner: string,
@@ -353,8 +397,8 @@ export class Scheduler {
     const { now } = this.reconcileAt();
     const task = this.requireTask(rawTaskId);
     const owner = this.parseOwner(rawOwner);
-    if (task.status !== 'running') {
-      throw new SchedulerError('not-ready', 'only a running task can complete', {
+    if (task.status !== 'running' && task.status !== 'reported') {
+      throw new SchedulerError('not-ready', 'only a running or reported task can complete', {
         taskId: task.id,
       });
     }
@@ -369,7 +413,7 @@ export class Scheduler {
       {
         status: 'completed',
         lease: undefined,
-        evidenceIds: [...new Set([...task.evidenceIds, ...evidence.data])],
+        evidenceIds: mergeEvidence(task.evidenceIds, evidence.data),
         updatedAt: at,
       },
       task.id,

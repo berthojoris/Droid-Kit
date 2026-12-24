@@ -262,6 +262,46 @@ describe('Scheduler leases', () => {
     scheduler.complete('t-a', OWNER, secondRun.lease?.fencingToken ?? 0);
     expect(scheduler.stats()).toMatchObject({ completed: 1, attemptsUsed: 2 });
   });
+
+  it('records a report without completing and lets the leader finish on the same lease', () => {
+    const { scheduler } = setup([task('t-a')], { maxConcurrency: 1 });
+    const claim = scheduler.claimNext(OWNER);
+    if (claim === null) throw new Error('expected a claim');
+    const running = scheduler.start('t-a', OWNER, claim.lease.fencingToken);
+    const token = running.lease?.fencingToken ?? 0;
+    const reported = scheduler.report('t-a', OWNER, token, ['ev-a']);
+    expect(reported.status).toBe('reported');
+    expect(reported.lease?.fencingToken).toBe(token);
+    const repeated = scheduler.report('t-a', OWNER, token, ['ev-b']);
+    expect(repeated.evidenceIds).toEqual(['ev-a', 'ev-b']);
+    expect(caught(() => scheduler.report('t-a', OWNER, token + 1))).toMatchObject({
+      code: 'lease-invalid',
+    });
+    const completed = scheduler.complete('t-a', OWNER, token, ['ev-c']);
+    expect(completed.status).toBe('completed');
+    expect(completed.lease).toBeUndefined();
+    expect(completed.evidenceIds).toEqual(['ev-a', 'ev-b', 'ev-c']);
+    expect(caught(() => scheduler.report('t-a', OWNER, token))).toMatchObject({
+      code: 'not-ready',
+    });
+  });
+
+  it('rejects a merged report that would exceed the evidence cap', () => {
+    const { scheduler } = setup([task('t-a')], { maxConcurrency: 1 });
+    const claim = scheduler.claimNext(OWNER);
+    if (claim === null) throw new Error('expected a claim');
+    const running = scheduler.start('t-a', OWNER, claim.lease.fencingToken);
+    const token = running.lease?.fencingToken ?? 0;
+    const first = Array.from({ length: 200 }, (_, index) => `ev-first-${String(index)}`);
+    const second = Array.from({ length: 200 }, (_, index) => `ev-second-${String(index)}`);
+    scheduler.report('t-a', OWNER, token, first);
+    expect(caught(() => scheduler.report('t-a', OWNER, token, second))).toMatchObject({
+      code: 'invalid-input',
+    });
+    const record = scheduler.tasksInOrder().find((entry) => entry.id === 't-a');
+    expect(record?.status).toBe('reported');
+    expect(record?.evidenceIds).toHaveLength(200);
+  });
 });
 
 describe('Scheduler retries and budgets', () => {

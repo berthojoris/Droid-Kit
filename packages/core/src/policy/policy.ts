@@ -17,6 +17,28 @@ export const READ_ONLY_ROLES: readonly AgentRole[] = [
 /** Tool names treated as writes for the read-only role guard. */
 export const WRITE_TOOLS: readonly string[] = ['Edit', 'Write', 'Execute', 'Bash', 'Task'];
 
+/**
+ * Non-mutating built-in tools admitted to the native Task lane. The host's read category also
+ * contains tracker, agent and connector tools that can change external state, so the native lane
+ * admits only this fixed baseline instead of treating every non-write name as safe.
+ */
+export const NATIVE_READ_ONLY_TOOLS: readonly string[] = [
+  'Read',
+  'Grep',
+  'Glob',
+  'LS',
+  'WebSearch',
+  'FetchUrl',
+];
+
+/** First write-capable tool in a requested allow-list, if any. */
+export const findWriteTool = (tools: readonly string[]): string | undefined =>
+  tools.find((tool) => WRITE_TOOLS.includes(tool));
+
+/** First tool outside the native read-only baseline, if any. */
+export const findNativeUnsafeTool = (tools: readonly string[]): string | undefined =>
+  tools.find((tool) => !NATIVE_READ_ONLY_TOOLS.includes(tool));
+
 export type PolicyDenialCode =
   | 'cancelled'
   | 'run-deadline-exceeded'
