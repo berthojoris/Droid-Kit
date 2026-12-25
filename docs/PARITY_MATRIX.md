@@ -16,7 +16,7 @@ Scope is catalog and public documented surfaces, not every internal source imple
 | ultragoal | active | /dk-ultragoal | W04: Core goal ledger/loop + generated skill/command | T029,T034 | LIVE |
 | plan | active | /dk-plan | W02: Core plan engine + generated skill/command | T024 | LIVE |
 | ralplan | active | /dk-ralplan | W03: Core sequential Planner/Architect/Critic + generated skill/command | T025 | LIVE |
-| deep-interview | active | /dk-deep-interview | W01: Core interview engine + generated skill/command | T023 | LIVE |
+| deep-interview | active | /dk-grill-me | W01: Grill Me adapts the interview engine to code-informed choices, write-ins and skips | T023 | WIRED |
 | best-practice-research | active | /dk-best-practice-research | W11: Core dated primary-source research + generated skill/command | T026 | CORE |
 | analyze | active | /dk-analyze | W13: Core ranked read-only analysis + generated skill/command | T027 | CORE |
 | ai-slop-cleaner | active | /dk-ai-slop-cleaner | W09: Core regression-gated cleaner + generated skill/command | T039 | CORE |

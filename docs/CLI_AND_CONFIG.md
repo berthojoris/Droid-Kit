@@ -2,7 +2,12 @@
 Native Droid public flags are separately in DROID_CAPABILITIES.md. Prefix slash skills /dk-* to avoid built-in command conflicts; optionally add unprefixed aliases only after checking native conflicts (e.g. /review, /skills, /plan). Never shadow /cancel or native policy controls. Skills that cause edits are explicit user-invocable, not auto-routing by default.
 
 ## User surface
-/dk-autopilot, /dk-deep-interview, /dk-ralplan, /dk-plan, /dk-ultragoal, /dk-team, /dk-ultraqa, /dk-autoresearch, /dk-best-practice-research, /dk-performance-goal, /dk-visual-ralph, /dk-design, /dk-analyze, /dk-code-review, /dk-ai-slop-cleaner, /dk-git-master, /dk-ask, /dk-wiki, /dk-skill, /dk-hud, /dk-doctor, /dk-setup, /dk-cancel, /dk-configure-notifications. Internal worker not directly invocable. Deprecated aliases return migration guidance. The generated bundle ships all of them plus `/dk-roles` and `/dk-migrate`.
+/dk-autopilot, /dk-grill-me, /dk-ralplan, /dk-plan, /dk-ultragoal, /dk-team, /dk-ultraqa, /dk-autoresearch, /dk-best-practice-research, /dk-performance-goal, /dk-visual-ralph, /dk-design, /dk-analyze, /dk-code-review, /dk-ai-slop-cleaner, /dk-git-master, /dk-ask, /dk-wiki, /dk-skill, /dk-hud, /dk-doctor, /dk-setup, /dk-cancel, /dk-configure-notifications. Internal worker not directly invocable. Deprecated aliases return migration guidance. The generated bundle ships all of them plus `/dk-roles` and `/dk-migrate`.
+
+### Grill Me inputs
+
+Use `/dk-grill-me [task]`. Existing runs still use `dk interview` and their original session IDs.
+At start, `knownDimensions` optionally lists aspects fully established by the brief or repository facts. The runtime gives those dimensions full clarity. The parent chooses the questions and options. In `interview answer`, pass `--question <pending-id>` to guard against stale replies. Optional `presentation` records the actual prompt, 2–5 distinct ordered options (recommended first) and rationale. Record the selected text or write-in as `answer` with `clarityUpdates`. Alternatively, send `{"skipped":true}` with the optional presentation. A skip consumes a round and leaves clarity unchanged. Earlier answer payloads remain valid.
 
 ## Companion CLI
 The read-only `dk plan card --project <absolute-path> --plan <plan-id> [--base <branch>] [--branch <name>] [--research <id>] [--json] [--require-approved]` command is implemented. It composes the plan, optional Ralplan session and optional research artifact, prints the card and exits `3` if `--require-approved` is set while independent review is missing. It does not create a branch, worktree or source edit.
@@ -22,7 +27,7 @@ The status covers the main path of a group; [STATUS.md](STATUS.md) lists the sub
 | Command | Contract | Status |
 |---|---|---|
 | dk run start / resume | create a run, bind a Droid session, take over an interrupted run | LIVE |
-| dk interview start / answer / revisit / cap / finalize / show | one question at a time, then an immutable spec | LIVE |
+| dk interview start / answer / revisit / cap / finalize / show | Grill Me decisions, skips and immutable spec | WIRED |
 | dk plan create / show / card | plan with exact revision and digest | LIVE |
 | dk ralplan start / review / run / revise / show | user verdict through `review`; architect and critic only through `run` | LIVE |
 | dk goal create / start / finish / block / fail / steer / close / show | one worktree and branch per run; declared checks; strict final gates | LIVE |

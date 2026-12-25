@@ -16,7 +16,7 @@ No private Droid API reverse engineering, no credential copying, no reproduction
 
 ## User journeys
 1. Install marketplace plugin and run /dk-doctor. Check engine/auth, actual skills, permissions, state access and basic real request with permission; no destructive changes.
-2. Clear task: use Droid directly or /dk-plan. Vague task: /dk-deep-interview, reply to user questions, /dk-ralplan for reviewed plan; /dk-ultragoal executes accepted objective and checkpoints. /dk-autopilot orchestrates stages without routine pauses where safe.
+2. Clear task: use Droid directly or /dk-plan. Vague task: /dk-grill-me, reply to user questions, /dk-ralplan for reviewed plan; /dk-ultragoal executes accepted objective and checkpoints. /dk-autopilot orchestrates stages without routine pauses where safe.
 3. Parallel independent work: /dk-team; leader plans DAG, workers have disjoint files/worktrees, report results, leader integrates. Failed worker retried within limits. Cancel/resume preserves artifacts and stops own processes.
 4. Quality: /dk-ultraqa tests adversarial paths; /dk-code-review independent review; /dk-visual-ralph uses approved reference and visual evidence; /dk-performance-goal validates explicit benchmark contract.
 5. Operator checks status, timeline, cost data, logs, wiki, notifications; no externally visible effects by default.
@@ -29,7 +29,7 @@ No private Droid API reverse engineering, no credential copying, no reproduction
 | R03 | Engine feature discovery and adapter (SDK preferred, exec fallback) | contract tests, invalid/missing API diagnostic, real smoke with authorized account |
 | R04 | Model/reasoning routing, BYOK and per-role caps | verified ID and tool policy; unavailable model produces typed blocker; native org policy respected |
 | R05 | Durable workspace state, claims, leases, journaling, evidence | replay after crash; monotonic revision, stale claim rejected, no duplicate side effects |
-| R06 | Deep Interview, Plan, Ralplan, best-practice research | concrete requirements and verified independent plan reviews; no implementation in plan-only |
+| R06 | Grill Me, Plan, Ralplan, best-practice research | concrete requirements and verified independent plan reviews; no implementation in plan-only |
 | R07 | Autopilot and Ultragoal | phase progression with genuine prerequisites; final completion requires gates, not a model message |
 | R08 | Team and internal worker protocol | bounded parallel DAG, isolation, task/worker status, retry/resume/shutdown; integration conflict blocks |
 | R09 | UltraQA, code-review, anti-slop, performance goals | runnable verification, negative tests, independent review, explicit evaluator, clean rollback |

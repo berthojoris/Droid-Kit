@@ -72,7 +72,30 @@ describe('packaged DroidKit plugin', () => {
       names.set(name.toLowerCase(), file);
     }
     expect(names.size).toBeGreaterThanOrEqual(25);
-    expect(files).toContain('skills/dk-deep-interview-workflow/SKILL.md');
+    expect(files).toContain('commands/dk-grill-me.md');
+    expect(files).not.toContain('commands/dk-deep-interview.md');
+    expect(files).not.toContain('skills/dk-deep-interview-workflow/SKILL.md');
+    const skill = await readFile(
+      path.join(pluginRoot, 'skills/dk-grill-me-workflow/SKILL.md'),
+      'utf8',
+    );
+    for (const step of [
+      'knownDimensions',
+      'one question at a time',
+      '(Recommended)',
+      'write-in',
+      '"skipped":true',
+      'interview finalize',
+      'dk-plan-workflow',
+    ])
+      expect(skill).toContain(step);
+    for (const file of [
+      'commands/dk-grill-me.md',
+      'skills/dk-autopilot-workflow/SKILL.md',
+      'skills/dk-plan-workflow/SKILL.md',
+    ]) {
+      expect(await readFile(path.join(pluginRoot, file), 'utf8')).toContain('dk-grill-me-workflow');
+    }
     expect(files).toContain('skills/dk-plan-workflow/SKILL.md');
     expect(files).toContain('skills/dk-ralplan-workflow/SKILL.md');
     expect(files).toContain('skills/dk-ultragoal-workflow/SKILL.md');

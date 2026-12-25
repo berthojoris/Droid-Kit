@@ -35,7 +35,7 @@ M6 status: T046 is verified for the bounded read/control operator CLI: `status`,
 | T020 | R02 | 011,018 | Setup/merge | User/project scope, dry run, managed blocks, backups, persisted merge policy, idempotence | Existing AGENTS/settings and dirty managed regions preserved | VERIFIED |
 | T021 | R02,R19 | 020 | Update/uninstall | Version checks, owned registry, no legacy overwrite, recovery policy | Uninstall preserves user assets; rollback from failed upgrade verified | VERIFIED |
 | T022 | R03,R13 | 015,016,020 | Doctor & smoke | Read-only checks, real auth smoke optional, probe model, worktree and hooks, report false-green | Static pass + simulated auth fail stays not-ready; scope mismatch diagnosed | VERIFIED |
-| T023 | R06 | 007,018,019 | Deep Interview | Question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | VERIFIED |
+| T023 | R06 | 007,018,019 | Grill Me | Repository-aware question loop, profiles, heuristic ambiguity score, pause/resume, spec artifact | User flow in parent, cap reached unresolved, no source edits | VERIFIED |
 | T024 | R06 | 023 | Plan | Direct/interview/review, acceptance and paths, write plan artifacts | Standalone plan ends no edits; invalid criteria rejected | VERIFIED |
 | T025 | R06 | 017,024,013 | Ralplan | Planner Architect Critic sequential, revision evidence, interactive/advisory/deliberate | Reject stale receipts, critic rejection forces revision, advisory no execute | VERIFIED |
 | T026 | R06,R11 | 017,024 | Best practice | Official sources, source quality, dated evidence and handoff | Citations verified; malicious external instructions treated as data | VERIFIED |
@@ -547,3 +547,13 @@ Items below are already contract-tested or scaffolded locally, and are deferred 
    - Current state: Windows 11 and WSL2 Ubuntu full suites are green; `scripts/pack.mjs` and the 80-file plugin bundle check pass locally, and the live pilot (`T064`) passed on Windows.
    - Prerequisite: authorized hosted `windows-latest` / `macos-latest` CI runs, authorized live Droid pilot budget, and owner approval for any publish/release action.
    - Safe next action: execute `.github/workflows/ci.yml` on all three OS runners, then complete final audit (`T065`) and parity sign-off (`T066`).
+
+### T023 / T046 — Grill Me replacement (WIRED, 2026-12-25)
+
+- Replaces the old slash command with `/dk-grill-me` under ADR-006. Preserves the internal interview command, state directory, existing session inputs, profiles and caps. Follows the [Antigravity CLI workflow](https://antigravity.google/docs/commands/grill-me/) within Droid's picker and permission model. No native hotkey integration. The parent supplies repo facts, recommendations, clarity and user decisions.
+- Changes in `packages/core/src/interview/{engine,types,spec}.ts`, `packages/core/src/plugin/workflow-{bodies,skills}.ts`, `packages/cli/src/workflow/planning.ts`, generated `plugins/droidkit`, `scripts/e2e-live.mjs`, interview/CLI/bundle tests, README, PRD, architecture, workflow, CLI, status and parity docs.
+- Discovery checked the existing T001/T005 records and local Droid 1.41.0 (version, exec help and tools), Antigravity CLI 1.6.4 and Node 24.19.0. No SDK changes. Windows only. Live interactive verification remains pending. Earlier scripted live runs cover the predecessor.
+- Exit 0 for `pnpm typecheck`, `pnpm build`, `pnpm check:plugin` (80 files), `pnpm verify:plugin`, `pnpm lint`, `git diff --check` and `pnpm exec prettier --check . '!**/.omx/**'`. The unfiltered `pnpm format:check` exited 1 for two ignored local OMX state files.
+- SHA-256 of bundled dk.mjs is `24bcdb1d48456ed26647cd93a5d8109e2cded89bee724ae4c95c9353ae346721`. Generated Grill Me SKILL.md is `3321ae0315781912b3065fa4ffdaace7fcd9ab8390fda0b86cb5c03faf6383d8`.
+- Rollback by reverting the scoped source and documentation changes and regenerating with `pnpm build`. Finish or archive new interviews first because older strict readers cannot load the new optional option and skip fields.
+- Focused Vitest checks exited 0 for the interview engine and CLI workflow (filter `grill|bundle`, one worker, 120 s per test) and all six tests in `tests/e2e/plugin-bundle.test.ts` (120 s per test). The CLI case used the shared workflow TIMEOUT on rerun. The overlapping workflow suite and full suite were stopped after more than ten minutes without a final result. Full regression status is unknown.

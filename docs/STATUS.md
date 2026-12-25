@@ -19,7 +19,7 @@ No new skill, command, role or engine is accepted until every `CORE` row below i
 | Feature | Status | Proof | Limits |
 |---|---|---|---|
 | Plugin install, session hook, skill calling the bundled runtime | LIVE | `plugin` scenario | Project scope, Windows 11 only |
-| deep-interview | LIVE | `plugin`, `autopilot` | The live answers were scripted; the question loop with a person was not measured |
+| grill-me | WIRED | CLI workflow and plugin bundle tests | Earlier live runs used scripted answers with the previous skill. Interactive choices and the new handoff still need a live run. |
 | plan, ralplan | LIVE | `autopilot` (`deliberate` mode) | The user gates of `interactive` mode are covered by scripted tests only |
 | ultragoal | LIVE | `plugin` (executed by the host session), `autopilot`, `team` | The "cleanup" gate checks whitespace, conflict markers and a clean tree; it does not clean code |
 | team | LIVE | `team` (two parallel workers) | `droid exec` lane only. The core `Scheduler`, `WorkerRuntime` and `IntegrationLeader` are not used by `dk` and stay `CORE` |
