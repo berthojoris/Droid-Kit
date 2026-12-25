@@ -119,7 +119,7 @@ Semua command memakai prefix `/dk-*` (ADR-006) agar tidak bentrok dengan perinta
 
 ### A. Perencanaan & Riset
 
-| Command | Kegunaan |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Kegunaan |
 | --- | --- |
 | `/dk-deep-interview` | Mengklarifikasi brief yang ambigu **satu pertanyaan per giliran** di parent session, menghitung skor kejelasan across 5 dimensi (`intent`, `scope`, `constraints`, `acceptance`, `dependencies`), berhenti pada batas profil (`quick` 5 / `standard` 12 / `deep` 20), dan menghasilkan `.dk/interviews/<id>/spec.md` tanpa mengedit source code. |
 | `/dk-plan` | Membuat rencana implementasi terstruktur (affected paths, urutan dependency, acceptance criteria, rollback, risiko) dalam mode direct, interview-backed, atau review di `.dk/plans/`. |
@@ -324,20 +324,22 @@ node packages/mcp/dist/server.js --enabled --project /path/ke/repo
 
 ## Katalog Migrasi Legacy
 
-Perintah lama dipetakan tanpa pernah mengeksekusi runtime lama secara otomatis:
+Semua perintah lama sudah digantikan oleh perintah berikut:
 
-| Surface Lama | Status | Pengganti DroidKit |
-| --- | --- | --- |
-| `ralph`, `ralph-init` | deprecated | `/dk-ultragoal` |
-| `ultrawork` | deprecated | `/dk-team` |
-| `pipeline` | deprecated | `/dk-autopilot` |
-| `autoresearch-goal` | deprecated | `/dk-autoresearch` |
-| `prometheus-strict` | deprecated | `/dk-ralplan` |
-| `configure-discord/telegram/slack/openclaw` | merged | `/dk-configure-notifications` |
-| `tdd`, `build-fix` | merged | `/dk-ultraqa` |
-| `security-review` | merged | `/dk-code-review` |
-| `visual-verdict`, `web-clone` | retired | `/dk-visual-ralph` |
-| `missions` | deprecated | `dk mission` |
+| Pengganti DroidKit | Kegunaan |
+| --- | --- |
+| `/dk-ultragoal` | Eksekusi goal dengan checkpoint |
+| `/dk-team` | Worker paralel terbatas |
+| `/dk-autopilot` | Orkestrasi dari interview sampai QA |
+| `/dk-autoresearch` | Riset iteratif berbasis validator |
+| `/dk-ralplan` | Review rencana berurutan |
+| `/dk-configure-notifications` | Konfigurasi semua channel notifikasi |
+| `/dk-ultraqa` | Loop tes dan perbaikan build |
+| `/dk-code-review` | Review kode dan arsitektur |
+| `/dk-visual-ralph` | Evaluasi UI terhadap referensi visual |
+| `dk mission` | Batch prompt berurutan |
+
+Untuk mencari pengganti dari nama perintah lama, jalankan `dk legacy [nama-lama]` atau `/dk-migrate`. Runtime lama tidak pernah dieksekusi otomatis.
 
 ---
 
