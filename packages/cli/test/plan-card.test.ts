@@ -190,7 +190,7 @@ describe('dk plan card', () => {
     expect(card.review.receipts).toHaveLength(2);
     expect(card.gate).toMatchObject({ approved: true, executionAuthorized: true });
     expect(card.branch).toMatchObject({
-      executionBranch: `omd/${PLAN_ID}`,
+      executionBranch: `dk/${PLAN_ID}`,
       worktreeRequired: true,
       pushAllowed: false,
     });

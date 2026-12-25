@@ -71,7 +71,7 @@ describe('WorktreeManager', () => {
       head: BASE,
       path: path.join(record.repositoryRoot, '.dk', 'worktrees', 'w-abcdef12', 'repo'),
     });
-    expect(record.branch).toMatch(/^omd\/t030-worktrees-[a-z0-9]+$/);
+    expect(record.branch).toMatch(/^dk\/t030-worktrees-[a-z0-9]+$/);
     expect(record.writePaths).toEqual(['src']);
 
     git.markDirty(record.path, ['src/core.ts']);
@@ -142,7 +142,7 @@ describe('WorktreeManager', () => {
       runId: RUN_ID,
       taskId: TASK_ID,
       writePaths: ['src'],
-      branch: 'omd/taken',
+      branch: 'dk/taken',
     });
 
     nextId = 'w-abcdef13';
@@ -151,7 +151,7 @@ describe('WorktreeManager', () => {
         runId: RUN_ID,
         taskId: TASK_ID,
         writePaths: ['src'],
-        branch: 'omd/taken',
+        branch: 'dk/taken',
       })
       .catch((cause: unknown) => cause);
     expect(error).toMatchObject({ code: 'git-conflict' });
@@ -210,7 +210,7 @@ describe('WorktreeManager', () => {
         runId: RUN_ID,
         taskId: TASK_ID,
         writePaths: ['src'],
-        branch: 'omd/../escape',
+        branch: 'dk/../escape',
       }),
     ).rejects.toMatchObject({ code: 'invalid-input' });
 

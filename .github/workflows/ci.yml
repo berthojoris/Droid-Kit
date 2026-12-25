@@ -28,7 +28,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      # typecheck emits dist/, so the committed bundle is compared before build rewrites it.
+      - run: pnpm check:plugin
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm check:plugin
       - run: pnpm verify:plugin

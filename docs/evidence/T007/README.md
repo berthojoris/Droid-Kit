@@ -24,7 +24,7 @@ All persisted types are inferred from strict Zod schemas and exported through
 - Agent: spec (role, cwd, tools, model, autonomy, effort, timeout, task, prompt ref) and sanitized
   record (backend, session ref, status, timestamps). No keys or arbitrary environment.
 - Config: `schemaVersion`, optional `stateRoot`, `execution`, `models`, `features`, `logging`,
-  `git`; `DEFAULT_CONFIG` matches `examples/omd.settings.example.json` and a drift test parses
+  `git`; `DEFAULT_CONFIG` matches `examples/dk.settings.example.json` and a drift test parses
   that example directly.
 
 ## Migration

@@ -9,7 +9,11 @@ import {
   parseDroidMarkdown,
 } from '../../src/index.js';
 
-const files = generatePluginBundle({ version: '1.2.3' });
+const files = generatePluginBundle({
+  version: '1.2.3',
+  runtimeSource: '#!/usr/bin/env node\n// runtime\n',
+  thirdPartyNotices: '# notices\n',
+});
 const byPath = new Map(files.map((file) => [file.path, file.content]));
 
 const jsonObject = (path: string): Record<string, unknown> => {
@@ -22,8 +26,7 @@ const jsonObject = (path: string): Record<string, unknown> => {
 
 describe('generated plugin bundle', () => {
   it('contains every required native surface with deterministic paths', () => {
-    const expectedCount =
-      11 + WORKFLOW_PLUGIN_SURFACES.length * 2 + ROLE_CATALOG.length;
+    const expectedCount = 12 + WORKFLOW_PLUGIN_SURFACES.length * 2 + ROLE_CATALOG.length;
     expect(files).toHaveLength(expectedCount);
     expect(byPath.size).toBe(files.length);
     expect([...byPath.keys()]).toEqual([
@@ -41,6 +44,7 @@ describe('generated plugin bundle', () => {
       'output-styles/dk-evidence.md',
       'output-styles/dk-concise.md',
       'runtime/dk.mjs',
+      'runtime/THIRD_PARTY_NOTICES.md',
       'runtime/catalog.json',
       ...ROLE_CATALOG.map((role) => `droids/${role.droidName}.md`),
     ]);
@@ -76,12 +80,8 @@ describe('generated plugin bundle', () => {
     expect(byPath.get('hooks/dk-hook.mjs')).toContain('process.stdin');
   });
 
-  it('ships a dependency-free runtime and generated metadata', () => {
-    const runtime = byPath.get('runtime/dk.mjs') ?? '';
-    expect(runtime.startsWith('#!/usr/bin/env node')).toBe(true);
-    expect(runtime).toContain('1.2.3');
-    expect(runtime).not.toContain('@droidkit/');
-    expect(runtime).not.toContain('typescript');
+  it('ships the supplied runtime and generated metadata', () => {
+    expect(byPath.get('runtime/dk.mjs')).toBe('#!/usr/bin/env node\n// runtime\n');
 
     const catalog = jsonObject('runtime/catalog.json');
     const roles = catalog['roles'];
@@ -146,7 +146,13 @@ describe('generated plugin bundle', () => {
   });
 
   it('rejects invalid versions and case-insensitive path collisions', () => {
-    expect(() => generatePluginBundle({ version: 'not-semver' })).toThrow();
+    expect(() =>
+      generatePluginBundle({
+        version: 'not-semver',
+        runtimeSource: '#!/usr/bin/env node\n',
+        thirdPartyNotices: 'x',
+      }),
+    ).toThrow();
     expect(
       generatedPluginBundleSchema.safeParse([
         { path: 'droids/dk-executor.md', content: 'a' },

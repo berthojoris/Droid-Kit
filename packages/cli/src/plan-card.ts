@@ -16,7 +16,7 @@ const HELP = [
   '',
   'Options:',
   '  --base <branch>       Base branch for the execution policy (default: main)',
-  '  --branch <branch>     Execution branch (default: omd/<plan-id>)',
+  '  --branch <branch>     Execution branch (default: dk/<plan-id>)',
   '  --research <id>       Attach a completed research artifact',
   '  --json                Print the card as JSON',
   '  --require-approved    Exit 3 when the review gate is not approved',

@@ -21,7 +21,7 @@ The supported baseline is Node.js 24 LTS or newer and pnpm 11.24.0, matching `pa
 - The line-process adapter frames LF and CRLF, split chunks and a final unterminated line.
 - Symlinks, junctions and non-file state paths are rejected with `lstat`; real-path containment is checked separately.
 - Real Git worktrees use argv only. Linked-worktree create, status, commit, cherry-pick, conflict abort and removal pass on Windows and Linux.
-- The `omd` executable is emitted with a POSIX shebang and is verified after build. This proves the artifact shape, not native installation on macOS.
+- The `dk` executable is emitted with a POSIX shebang and is verified after build. This proves the artifact shape, not native installation on macOS.
 
 ## Commands
 
@@ -67,3 +67,5 @@ The WSL run used a fresh clone at `~/dk-t059` with Linux `node_modules`; Windows
 - The real-Git suite is opt-in through `DK_TEST_GIT=1`; the regular CI command skips those seven cases. A release gate should run that suite on at least one host per OS.
 - The Windows real-Git run took about 4.5 minutes and had highly variable individual durations; timing is not a performance claim.
 - Path checks are lexical plus a separate real-path check. The `lstat`/read sequence is not atomic against a concurrent local attacker.
+- `skipLibCheck` is on because the declaration files of `@factory/droid-sdk` 0.12.0 are about 11 MB: a clean `tsc -b` ran out of memory on Linux with Node's 2 GB default heap. Our own sources are still fully checked.
+- Uncommitted tree of 2026-12-25: the CI commands exit 0 on Windows 11 and, from a clean copy, on Ubuntu 24.04 under WSL2 (985 passed, 7 skipped on both).

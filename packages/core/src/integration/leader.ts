@@ -14,7 +14,7 @@ import {
 import { isSchedulerError } from '../scheduler/errors.js';
 import { systemClock } from '../state/index.js';
 import { isWorktreeError } from '../worktrees/errors.js';
-import { omdBranchSchema, type WorktreeRecord, type WorktreeScope } from '../worktrees/types.js';
+import { dkBranchSchema, type WorktreeRecord, type WorktreeScope } from '../worktrees/types.js';
 
 import { IntegrationError } from './errors.js';
 import {
@@ -500,7 +500,7 @@ export class IntegrationLeader {
     worktree: WorktreeRecord,
     signal: AbortSignal,
   ): Promise<IntegrationWorkspace> {
-    const branch = omdBranchSchema.safeParse(`omd/integration-${this.options.scheduler.runId}`);
+    const branch = dkBranchSchema.safeParse(`dk/integration-${this.options.scheduler.runId}`);
     if (!branch.success) {
       throw new IntegrationError('invalid-input', 'the integration branch is invalid');
     }

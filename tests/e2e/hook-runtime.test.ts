@@ -189,6 +189,31 @@ describe('generated hook runtime', () => {
     expect((await readState()).continuation.attempts).toBe(2);
   }, 30_000);
 
+  it('stops continuing as soon as a cancel intent exists', async () => {
+    await seed();
+    const directory = path.join(workspace, '.dk', 'runs', RUN_ID);
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, 'cancel.intent'), '');
+    expect((await run(payload())).stdout).toBe('');
+    expect((await readState()).continuation.attempts).toBe(0);
+  });
+
+  it('tells the model its session id only when a workflow can need it', async () => {
+    const announce = async (overrides: Record<string, unknown>): Promise<string> =>
+      (await run(payload(overrides))).stdout;
+    const start = JSON.parse(await announce({ hook_event_name: 'SessionStart' })) as unknown;
+    expect(start).toEqual({
+      hookSpecificOutput: {
+        hookEventName: 'SessionStart',
+        additionalContext: `DroidKit session id: ${SESSION_ID}`,
+      },
+    });
+    const prompt = { hook_event_name: 'UserPromptSubmit' };
+    expect(await announce({ ...prompt, prompt: '/dk-plan add a flag' })).toContain(SESSION_ID);
+    expect(await announce({ ...prompt, prompt: 'fix the typo' })).toBe('');
+    expect(await announce({ hook_event_name: 'PreToolUse' })).toBe('');
+  });
+
   it('treats a cancelled run as user-stop-safe', async () => {
     await seed(state({ cancelled: true }));
     const result = await run(payload());

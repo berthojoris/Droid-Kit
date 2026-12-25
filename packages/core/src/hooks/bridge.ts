@@ -87,7 +87,9 @@ export const runHook = async (
 
   const candidate = context.bindings.find((binding) => binding.sessionId === input.session_id);
   if (candidate === undefined) {
-    return empty([diagnostic('unowned-session', 'hook session does not belong to an DroidKit run')]);
+    return empty([
+      diagnostic('unowned-session', 'hook session does not belong to an DroidKit run'),
+    ]);
   }
   const parsedBinding = parseBinding(candidate);
   if ('result' in parsedBinding) return parsedBinding.result;

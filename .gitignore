@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+.dk/
 .omd/
 .omc/
 .factory/settings.local.json

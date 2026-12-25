@@ -70,7 +70,7 @@ const collect = async (): Promise<ImportRecord[]> => {
 };
 
 const packageOfSpecifier = (specifier: string): string | undefined => {
-  const match = /^@omd\/([^/]+)/.exec(specifier);
+  const match = /^@droidkit\/([^/]+)/.exec(specifier);
   return match?.[1];
 };
 

@@ -1,10 +1,10 @@
 # Packaging, installation and release
-All commands named omd are proposed until implemented. Build and test exact native plugin package, not just development directory. User requested documentation, no repo or npm has been published.
+The state of each command is in [STATUS.md](STATUS.md). Build and test exact native plugin package, not just development directory. User requested documentation, no repo or npm has been published.
 
 ## Packaging
 - Root plugins/droidkit contains .factory-plugin/plugin.json and sibling skills/, droids/, hooks/, output-styles/, mcp.json, runtime dist/. One catalog generates and verifies mirrors, version same in package/manifest; no hidden generated-only artifacts.
 - Compile TS to JS; native hooks call node with documented plugin root and exec args (validate Windows). No requiring pnpm/ts-node on end-user machine. Package lock dependencies and license notices. Marketplace metadata verified against official Droid docs; name/version/paths match install artifact. NPM companion CLI optional, not claim scoped package available.
-- Validate artifact allowlist: no .omd state, credentials, private config, .git logs, test secrets or uncompiled broken entrypoint. Test using clean fixture and installed package. Check npm pack dry-run listing, SHA-256, provenance where supported.
+- Validate artifact allowlist: no .dk state, credentials, private config, .git logs, test secrets or uncompiled broken entrypoint. Test using clean fixture and installed package. Check npm pack dry-run listing, SHA-256, provenance where supported.
 - Official Droid commands examples after repository/marketplace exists:
 ```sh
 droid plugin marketplace add <authorized-source>

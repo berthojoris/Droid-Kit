@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, omdConfigSchema, type OmdConfig } from '../domain/index.js';
+import { DEFAULT_CONFIG, dkConfigSchema, type DkConfig } from '../domain/index.js';
 
 /** Layers in ascending precedence; later layers win over earlier ones. */
 export interface ConfigLayers {
@@ -62,14 +62,14 @@ const mergeObjects = (
  * must be a JSON object; unknown or unsafe keys and unsupported schema versions fail the final
  * strict parse rather than being silently dropped.
  */
-export const mergeConfigLayers = (layers: ConfigLayers): OmdConfig => {
+export const mergeConfigLayers = (layers: ConfigLayers): DkConfig => {
   let merged = structuredClone(DEFAULT_CONFIG) as Record<string, unknown>;
   for (const name of CONFIG_LAYER_NAMES) {
     const layer = layers[name];
     if (layer === undefined) continue;
     merged = mergeObjects(merged, assertObject(layer, name), '$');
   }
-  return omdConfigSchema.parse(merged);
+  return dkConfigSchema.parse(merged);
 };
 
-export const parseConfig = (input: unknown): OmdConfig => omdConfigSchema.parse(input);
+export const parseConfig = (input: unknown): DkConfig => dkConfigSchema.parse(input);

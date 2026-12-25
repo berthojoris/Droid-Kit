@@ -1,4 +1,4 @@
-import type { AgentRole, AgentSpec, OmdConfig, Run, Task } from '../domain/index.js';
+import type { AgentRole, AgentSpec, DkConfig, Run, Task } from '../domain/index.js';
 
 /** Native Droid roles that must never receive a write or execute tool through OMD. */
 export const READ_ONLY_ROLES: readonly AgentRole[] = [
@@ -74,7 +74,7 @@ export interface RunBudgetState {
 
 export interface PolicyInput {
   readonly run: Run;
-  readonly config: OmdConfig;
+  readonly config: DkConfig;
   readonly budget: RunBudgetState;
   readonly now: Date;
   readonly task?: Task;
@@ -113,7 +113,7 @@ interface EffectiveLimits {
 }
 
 /** Per-run budget overrides win over settings defaults; neither may widen a native policy. */
-const effectiveLimits = (run: Run, config: OmdConfig): EffectiveLimits => ({
+const effectiveLimits = (run: Run, config: DkConfig): EffectiveLimits => ({
   maxWorkers: run.budget?.maxWorkers ?? config.execution.maxWorkers,
   maxAttempts: run.budget?.maxAttempts ?? config.execution.maxRetries + 1,
   taskTimeoutMs: run.budget?.taskTimeoutMs ?? config.execution.taskTimeoutMs,
@@ -126,7 +126,7 @@ const effectiveLimits = (run: Run, config: OmdConfig): EffectiveLimits => ({
  */
 export const createBudgetSnapshot = (
   run: Run,
-  config: OmdConfig,
+  config: DkConfig,
   budget: RunBudgetState,
   task?: Task,
 ): BudgetSnapshot => {

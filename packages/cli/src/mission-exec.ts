@@ -81,7 +81,8 @@ export const createDroidExecMissionExecutor = (
         return {
           status: 'failed',
           ...(result.code !== null ? { exitCode: result.code } : {}),
-          summary: safeErr.length > 0 ? safeErr : `droid exec exited with code ${String(result.code)}`,
+          summary:
+            safeErr.length > 0 ? safeErr : `droid exec exited with code ${String(result.code)}`,
         };
       } catch (error) {
         const message = redactSensitiveText(

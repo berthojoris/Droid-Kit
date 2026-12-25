@@ -84,13 +84,13 @@ const resolveBranch = (rawPolicy: unknown, planId: string): PlanCardBranch => {
     return branchInvalid(details);
   }
   const policy: PlanningBranchPolicy = parsed.data;
-  const executionBranch = policy.executionBranch ?? `omd/${planId}`;
+  const executionBranch = policy.executionBranch ?? `dk/${planId}`;
   const protectedBranches = new Set(policy.protectedBranches.map((branch) => branch.toLowerCase()));
   if (executionBranch.toLowerCase() === policy.baseBranch.toLowerCase()) {
     return branchInvalid('execution branch must differ from the base branch');
   }
-  if (!executionBranch.startsWith('omd/')) {
-    return branchInvalid('execution branch must use the omd/ prefix');
+  if (!executionBranch.startsWith('dk/')) {
+    return branchInvalid('execution branch must use the dk/ prefix');
   }
   if (protectedBranches.has(executionBranch.toLowerCase())) {
     return branchInvalid('execution branch must not be a protected branch');

@@ -27,7 +27,7 @@ droidkit/
   AGENTS.md   TECHSTACK.md   PRD.md   PLAN.md   TASK.md
   packages/core/          # domain state, scheduler, policies
   packages/droid-adapter/ # SDK and exec adapters
-  packages/cli/           # omd operator CLI
+  packages/cli/           # dk operator CLI
   packages/mcp/           # optional narrow interface
   plugins/droidkit/    # distributable plugin root
     .factory-plugin/plugin.json
@@ -44,7 +44,7 @@ Three native complexity buckets (light/medium/heavy); role override allowed only
 - Medium: executor, team-executor, debugger, writer, test-engineer, designer, dependency-expert, code-simplifier, git-master.
 - Heavy: planner, architect, critic, analyst, verifier, code-reviewer, researcher; vision uses image-capable discovered model, independent of tier.
 - Default all inherit; explicit role policy (including GPT-6.2 Sol for coding/review if offered) > explicit DroidKit tier > inherited Droid model. Org constraints win. Missing pinned model blocks with clear report unless explicit permitted fallback. Never silently downgrade reasoning; native droid frontmatter reasoningEffort supported range checked separately from global settings.
-- Verify BYOK custom IDs via native Droid; never assemble guessing custom:<name>. No direct provider calls in core. Advisor integration opt-in for user-installed external CLI; not prerequisite for OMD.
+- Verify BYOK custom IDs via native Droid; never assemble guessing custom:<name>. No direct provider calls in core. Advisor integration opt-in for user-installed external CLI; not prerequisite for DroidKit.
 
 ## Proposed scripts
 `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm verify:plugin`, `pnpm test:contract`, `pnpm test:e2e:mock`, `pnpm test:e2e:live` (credential+cost opt-in), `pnpm pack`. These scripts must be implemented and documented; none are claimed to exist today.

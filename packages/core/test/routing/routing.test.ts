@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEFAULT_CONFIG,
-  omdConfigSchema,
+  dkConfigSchema,
   type ModelSettings,
-  type OmdConfig,
+  type DkConfig,
 } from '../../src/domain/index.js';
 import {
   modelCatalogEntrySchema,
@@ -61,7 +61,7 @@ interface ConfigOverrides {
   readonly stateRoot?: string;
 }
 
-const config = (overrides: ConfigOverrides = {}): OmdConfig => {
+const config = (overrides: ConfigOverrides = {}): DkConfig => {
   const models: ModelSettings = {
     tiers: {
       light: overrides.tiers?.light ?? 'inherit',
@@ -71,7 +71,7 @@ const config = (overrides: ConfigOverrides = {}): OmdConfig => {
     roles: { ...DEFAULT_CONFIG.models.roles, ...overrides.roles },
     allowFallback: overrides.allowFallback ?? false,
   };
-  return omdConfigSchema.parse({
+  return dkConfigSchema.parse({
     ...DEFAULT_CONFIG,
     ...(overrides.stateRoot === undefined ? {} : { stateRoot: overrides.stateRoot }),
     models,

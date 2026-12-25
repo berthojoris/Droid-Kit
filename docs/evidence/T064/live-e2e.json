@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-25T05:07:20.959Z",
+  "platform": "win32 x64",
+  "node": "v24.19.0",
+  "droid": "1.41.0",
+  "scenarios": {
+    "plugin": {
+      "status": "fail",
+      "error": "the checkout is dirty",
+      "seconds": 384
+    },
+    "cancel": {
+      "status": "pass",
+      "details": {
+        "teamExitCode": 4,
+        "stopMs": 5762,
+        "finalStatus": "cancelled",
+        "resumeRefused": true
+      },
+      "seconds": 35
+    },
+    "team": {
+      "status": "pass",
+      "details": {
+        "fixRounds": 0,
+        "workersStarted": 2,
+        "peakWorkers": 2,
+        "finalStatus": "completed"
+      },
+      "seconds": 220
+    },
+    "quality": {
+      "status": "pass",
+      "details": {
+        "qaStatus": "passed",
+        "repaired": true,
+        "reviewBlockedSeededBug": true
+      },
+      "seconds": 144
+    },
+    "autopilot": {
+      "status": "pass",
+      "details": {
+        "phases": [
+          "interview",
+          "plan",
+          "execute",
+          "qa"
+        ],
+        "interruptedAfter": "worker.started",
+        "workersStarted": 2,
+        "evidenceRecords": 5,
+        "changedFiles": [
+          "src/text.js",
+          "test/text.test.js"
+        ],
+        "independentBehaviorProbe": "pass",
+        "finalStatus": "completed"
+      },
+      "seconds": 385
+    }
+  }
+}

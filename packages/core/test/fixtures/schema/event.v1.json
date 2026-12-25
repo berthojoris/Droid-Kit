@@ -10,7 +10,7 @@
     "projectRoot": "/work/dk-project",
     "gitCommonDir": "/work/dk-project/.git",
     "worktreePath": "/work/dk-project",
-    "stateRoot": "/work/dk-project/.omd"
+    "stateRoot": "/work/dk-project/.dk"
   },
   "prevHash": "40cb64f13a2a287084953ee12ae3826294b3335ad2e0b541e5c85531c59c275e"
 }

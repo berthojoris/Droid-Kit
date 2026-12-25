@@ -2,8 +2,9 @@
 
 Independent workflow orchestration for Factory Droid CLI.
 
-This bundle is generated from the canonical role and workflow catalog. It ships compiled JavaScript
-for its metadata runtime and does not need TypeScript or a build step on the user machine.
+This bundle is generated from the canonical role and workflow catalog. It ships the
+compiled `dk` CLI at `runtime/dk.mjs`, so it needs Node.js 24 or newer but no separate install,
+TypeScript or build step.
 
 - `droids/`: 18 native role droids
 - `skills/dk-role-guide/SKILL.md`: generated role guide
@@ -37,7 +38,7 @@ for its metadata runtime and does not need TypeScript or a build step on the use
 - `hooks/dk-hook.mjs`: dependency-free bounded Stop/SubagentStop continuation bridge
 - `output-styles/dk-evidence.md`: evidence-oriented output style
 - `output-styles/dk-concise.md`: concise operator output style
-- `runtime/dk.mjs`: dependency-free metadata runtime
+- `runtime/dk.mjs`: the complete dk CLI in one file, used by the skills
 
 Install through a marketplace; do not point a project at this directory as if it were a
 marketplace itself.

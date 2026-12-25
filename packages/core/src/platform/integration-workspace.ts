@@ -54,7 +54,7 @@ const assertControlledParent = async (root: string, parent: string): Promise<voi
   }
 };
 
-/** Git-backed workspace under the repository's `.omd` tree; no user checkout is mutated. */
+/** Git-backed workspace under the repository's `.dk` tree; no user checkout is mutated. */
 export class NodeIntegrationWorkspace implements IntegrationWorkspacePort {
   private readonly git: GitPort;
   private readonly owned = new Map<string, { readonly runId: string; readonly base: string }>();

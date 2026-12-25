@@ -162,22 +162,71 @@ describe('M5–M7 extension modules', () => {
   });
 
   it('T044 git-master preserves unowned dirty files and gates rewrites/pushes', () => {
-    expect(evaluateGitAction({ action: 'status', files: [], unownedDirtyFiles: [], protectedBranches: ['main'], explicitApproval: false }).allowed).toBe(true);
-    expect(evaluateGitAction({ action: 'push', branch: 'main', files: [], unownedDirtyFiles: [], protectedBranches: ['main'], explicitApproval: false }).allowed).toBe(false);
-    expect(evaluateGitAction({ action: 'commit', files: ['a.ts'], unownedDirtyFiles: ['a.ts'], commitMessage: 'fix', protectedBranches: ['main'], explicitApproval: false }).allowed).toBe(false);
-    expect(evaluateGitAction({ action: 'commit', files: ['b.ts'], unownedDirtyFiles: ['a.ts'], commitMessage: 'fix', protectedBranches: ['main'], explicitApproval: false }).allowed).toBe(true);
+    expect(
+      evaluateGitAction({
+        action: 'status',
+        files: [],
+        unownedDirtyFiles: [],
+        protectedBranches: ['main'],
+        explicitApproval: false,
+      }).allowed,
+    ).toBe(true);
+    expect(
+      evaluateGitAction({
+        action: 'push',
+        branch: 'main',
+        files: [],
+        unownedDirtyFiles: [],
+        protectedBranches: ['main'],
+        explicitApproval: false,
+      }).allowed,
+    ).toBe(false);
+    expect(
+      evaluateGitAction({
+        action: 'commit',
+        files: ['a.ts'],
+        unownedDirtyFiles: ['a.ts'],
+        commitMessage: 'fix',
+        protectedBranches: ['main'],
+        explicitApproval: false,
+      }).allowed,
+    ).toBe(false);
+    expect(
+      evaluateGitAction({
+        action: 'commit',
+        files: ['b.ts'],
+        unownedDirtyFiles: ['a.ts'],
+        commitMessage: 'fix',
+        protectedBranches: ['main'],
+        explicitApproval: false,
+      }).allowed,
+    ).toBe(true);
   });
 
   it('T045 ask advisor enforces opt-in, consent, CLI presence and secret detection', () => {
     expect(
       evaluateAdvisorRequest(
-        { provider: 'claude', prompt: 'hello', scopePaths: [], optIn: false, dataSharingConsent: true, timeoutMs: 5000 },
+        {
+          provider: 'claude',
+          prompt: 'hello',
+          scopePaths: [],
+          optIn: false,
+          dataSharingConsent: true,
+          timeoutMs: 5000,
+        },
         { provider: 'claude', available: true },
       ).code,
     ).toBe('opt-in-required');
     expect(
       evaluateAdvisorRequest(
-        { provider: 'claude', prompt: 'api_key=sk-1234567890abcdef12345', scopePaths: [], optIn: true, dataSharingConsent: true, timeoutMs: 5000 },
+        {
+          provider: 'claude',
+          prompt: 'api_key=sk-1234567890abcdef12345',
+          scopePaths: [],
+          optIn: true,
+          dataSharingConsent: true,
+          timeoutMs: 5000,
+        },
         { provider: 'claude', available: true },
       ).code,
     ).toBe('secret-detected');
@@ -187,10 +236,44 @@ describe('M5–M7 extension modules', () => {
 
   it('T048 & T049 session observability and timeline analytics report unknown/partial coverage', () => {
     const events = [
-      { eventId: '1', sessionId: 's1', kind: 'tool-call' as const, callId: 'c1', toolId: 'Read', summary: 'read api_key=SECRETVALUE123', status: 'ok' as const, at: '2026-12-25T08:00:00.000Z' },
-      { eventId: '2', sessionId: 's1', kind: 'tool-result' as const, callId: 'c1', toolId: 'Read', summary: 'done', status: 'ok' as const, at: '2026-12-25T08:00:02.000Z' },
-      { eventId: '3', sessionId: 's1', kind: 'usage' as const, summary: 'usage', status: 'ok' as const, tokensInput: 100, tokensOutput: 50, at: '2026-12-25T08:00:03.000Z' },
-      { eventId: '4', sessionId: 's2', kind: 'permission-denied' as const, summary: 'denied', status: 'denied' as const, at: '2026-12-25T08:00:04.000Z' },
+      {
+        eventId: '1',
+        sessionId: 's1',
+        kind: 'tool-call' as const,
+        callId: 'c1',
+        toolId: 'Read',
+        summary: 'read api_key=SECRETVALUE123',
+        status: 'ok' as const,
+        at: '2026-12-25T08:00:00.000Z',
+      },
+      {
+        eventId: '2',
+        sessionId: 's1',
+        kind: 'tool-result' as const,
+        callId: 'c1',
+        toolId: 'Read',
+        summary: 'done',
+        status: 'ok' as const,
+        at: '2026-12-25T08:00:02.000Z',
+      },
+      {
+        eventId: '3',
+        sessionId: 's1',
+        kind: 'usage' as const,
+        summary: 'usage',
+        status: 'ok' as const,
+        tokensInput: 100,
+        tokensOutput: 50,
+        at: '2026-12-25T08:00:03.000Z',
+      },
+      {
+        eventId: '4',
+        sessionId: 's2',
+        kind: 'permission-denied' as const,
+        summary: 'denied',
+        status: 'denied' as const,
+        at: '2026-12-25T08:00:04.000Z',
+      },
     ];
     expect(searchSessionEvents(events, 'read')[0]?.summary).toContain('[REDACTED]');
     expect(exportSanitizedSessions(events)).not.toContain('SECRETVALUE123');
@@ -209,15 +292,39 @@ describe('M5–M7 extension modules', () => {
     const report = scanSupervisionRuns(
       '/repo/a',
       [
-        { runId: 'r1', projectRoot: '/repo/a', status: 'blocked', lockHeld: false, pendingTasks: 1, summary: 'needs key' },
-        { runId: 'r2', projectRoot: '/repo/b', status: 'failed', lockHeld: false, pendingTasks: 0, summary: 'secret leak' },
+        {
+          runId: 'r1',
+          projectRoot: '/repo/a',
+          status: 'blocked',
+          lockHeld: false,
+          pendingTasks: 1,
+          summary: 'needs key',
+        },
+        {
+          runId: 'r2',
+          projectRoot: '/repo/b',
+          status: 'failed',
+          lockHeld: false,
+          pendingTasks: 0,
+          summary: 'secret leak',
+        },
       ],
       { now: NOW },
     );
     expect(report.runCount).toBe(1);
     expect(report.findings[0]?.runId).toBe('r1');
     const hud = renderHud(
-      { runId: 'r1', status: 'blocked', activeWorkers: 0, pendingTasks: 1, completedTasks: 2, elapsedSeconds: 30, freshness: 'fresh', observedAt: NOW, costCoverage: 'unknown' },
+      {
+        runId: 'r1',
+        status: 'blocked',
+        activeWorkers: 0,
+        pendingTasks: 1,
+        completedTasks: 2,
+        elapsedSeconds: 30,
+        freshness: 'fresh',
+        observedAt: NOW,
+        costCoverage: 'unknown',
+      },
       'full',
     );
     expect(hud).toContain('DroidKit HUD (full)');
@@ -238,24 +345,52 @@ describe('M5–M7 extension modules', () => {
     expect(validateOwnedSkillName('cancel').valid).toBe(false);
     expect(validateOwnedSkillName('dk-custom').valid).toBe(true);
 
-    const notifEvent = { eventId: 'e1', runId: 'r1', kind: 'run-completed' as const, summary: 'ok', at: NOW };
+    const notifEvent = {
+      eventId: 'e1',
+      runId: 'r1',
+      kind: 'run-completed' as const,
+      summary: 'ok',
+      at: NOW,
+    };
     expect(
       evaluateNotificationDelivery(
-        { enabled: false, channel: 'webhook', maxRetries: 2, timeoutMs: 5000, rateLimitPerMinute: 10 },
+        {
+          enabled: false,
+          channel: 'webhook',
+          maxRetries: 2,
+          timeoutMs: 5000,
+          rateLimitPerMinute: 10,
+        },
         notifEvent,
         { seenEventIds: new Set(), recentDeliveryTimestampsMs: [], nowMs: Date.now() },
       ).status,
     ).toBe('disabled');
     expect(
       evaluateNotificationDelivery(
-        { enabled: true, channel: 'discord', secretEnvRef: 'DISCORD_WEBHOOK', maxRetries: 2, timeoutMs: 5000, rateLimitPerMinute: 10 },
+        {
+          enabled: true,
+          channel: 'discord',
+          secretEnvRef: 'DISCORD_WEBHOOK',
+          maxRetries: 2,
+          timeoutMs: 5000,
+          rateLimitPerMinute: 10,
+        },
         notifEvent,
         { seenEventIds: new Set(['e1']), recentDeliveryTimestampsMs: [], nowMs: Date.now() },
       ).status,
     ).toBe('duplicate');
 
-    expect(validateSparkshellRequest({ argv: ['sh', '-c', 'echo hi'], maxOutputBytes: 4096, timeoutMs: 5000 }).valid).toBe(false);
-    expect(validateSparkshellRequest({ argv: ['git', 'status'], maxOutputBytes: 4096, timeoutMs: 5000 }).valid).toBe(true);
+    expect(
+      validateSparkshellRequest({
+        argv: ['sh', '-c', 'echo hi'],
+        maxOutputBytes: 4096,
+        timeoutMs: 5000,
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateSparkshellRequest({ argv: ['git', 'status'], maxOutputBytes: 4096, timeoutMs: 5000 })
+        .valid,
+    ).toBe(true);
     const diag = parseTypeScriptDiagnostics('src/a.ts(10,2): error TS2322: bad type', 2);
     expect(diag.kind).toBe('diagnostics');
     expect(diag.errorCount).toBe(1);
@@ -265,8 +400,12 @@ describe('M5–M7 extension modules', () => {
   it('T056 & T057 cover legacy migration catalog and Workstreams gating', () => {
     expect(lookupLegacySurface('ralph')?.replacement).toBe('/dk-ultragoal');
     expect(lookupLegacySurface('visual-verdict')?.status).toBe('retired');
-    expect(evaluateWorkstreamsGate({ enabled: false, orgAllowed: true, remoteConsent: true }).status).toBe('disabled');
-    expect(evaluateWorkstreamsGate({ enabled: true, orgAllowed: true, remoteConsent: true }).status).toBe('experimental');
+    expect(
+      evaluateWorkstreamsGate({ enabled: false, orgAllowed: true, remoteConsent: true }).status,
+    ).toBe('disabled');
+    expect(
+      evaluateWorkstreamsGate({ enabled: true, orgAllowed: true, remoteConsent: true }).status,
+    ).toBe('experimental');
     expect(classifyWorkstreamResponse({ status: 403 }).status).toBe('forbidden');
     expect(classifyWorkstreamResponse({ status: 503 }).status).toBe('reconcile-before-retry');
   });

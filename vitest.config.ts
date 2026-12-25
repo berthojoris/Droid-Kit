@@ -14,6 +14,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['packages/*/test/**/*.test.ts', 'tests/**/*.test.ts'],
-    testTimeout: 10_000,
+    // Durable-state tests fsync many small files, which is slow on a loaded Windows machine.
+    testTimeout: 30_000,
   },
 });

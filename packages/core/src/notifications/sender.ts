@@ -10,6 +10,7 @@ export interface NotificationDeliveryResult {
   readonly delivered: boolean;
   readonly status:
     | 'delivered'
+    | 'ready'
     | 'disabled'
     | 'duplicate'
     | 'rate-limited'
@@ -33,7 +34,7 @@ const buildWebhookPayload = (
   event: NotificationDeliveryEvent,
   safeSummary: string,
 ): Record<string, unknown> => {
-  const text = `[OMD] ${event.kind} (${event.runId}): ${safeSummary}`;
+  const text = `[DroidKit] ${event.kind} (${event.runId}): ${safeSummary}`;
   if (channel === 'discord') return { content: text };
   if (channel === 'slack') return { text };
   return {
@@ -58,7 +59,10 @@ export const sendNotification = async (
     readonly seenEventIds: ReadonlySet<string>;
     readonly recentDeliveryTimestampsMs: readonly number[];
   },
-  deps: NotificationSenderDeps = {},
+  deps: NotificationSenderDeps & {
+    /** Validates configuration and the environment value without any network request. */
+    readonly dryRun?: boolean;
+  } = {},
 ): Promise<NotificationDeliveryResult> => {
   const nowMs = (deps.nowMs ?? Date.now)();
   const decision = evaluateNotificationDelivery(config, event, {
@@ -70,8 +74,7 @@ export const sendNotification = async (
   if (!decision.deliver) {
     return {
       delivered: false,
-      status:
-        decision.status === 'ready' ? 'failed' : decision.status,
+      status: decision.status === 'ready' ? 'failed' : decision.status,
       attempts: 0,
       message: decision.reason,
     };
@@ -98,8 +101,19 @@ export const sendNotification = async (
     };
   }
 
+  if (deps.dryRun === true) {
+    return {
+      delivered: false,
+      status: 'ready',
+      attempts: 0,
+      message: `configuration is valid and ${secretRef ?? ''} is set; nothing was sent`,
+    };
+  }
+
   const fetchImpl = deps.fetchFn ?? fetch;
-  const body = JSON.stringify(buildWebhookPayload(config.channel, event, decision.sanitizedSummary));
+  const body = JSON.stringify(
+    buildWebhookPayload(config.channel, event, decision.sanitizedSummary),
+  );
   const maxAttempts = Math.min(Math.max(config.maxRetries + 1, 1), 6);
   let lastStatus: number | undefined;
   let lastError = 'delivery failed';

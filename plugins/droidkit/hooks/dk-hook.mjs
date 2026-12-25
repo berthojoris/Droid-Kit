@@ -155,6 +155,34 @@ const canContinue = (state, now) => {
   return true;
 };
 
+const isCancelRequested = async (projectRoot, runId) => {
+  try {
+    await lstat(join(projectRoot, '.dk', 'runs', runId, 'cancel.intent'));
+    return true;
+  } catch (error) {
+    return error?.code !== 'ENOENT';
+  }
+};
+
+const announceSession = (input) => {
+  if (!isRecord(input) || !isSession(input.session_id)) return;
+  const event = input.hook_event_name;
+  const wanted =
+    event === 'SessionStart' ||
+    (event === 'UserPromptSubmit' &&
+      typeof input.prompt === 'string' &&
+      /(^|[^a-z0-9])dk-[a-z]/i.test(input.prompt));
+  if (!wanted) return;
+  process.stdout.write(
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: event,
+        additionalContext: 'DroidKit session id: ' + input.session_id,
+      },
+    }) + '\n',
+  );
+};
+
 const claimEvent = async (directory, eventId) => {
   try {
     await mkdir(directory, { recursive: true });
@@ -188,6 +216,7 @@ const main = async () => {
   } catch {
     return;
   }
+  announceSession(input);
   if (!validStopInput(input) || input.stop_hook_active !== false) return;
 
   const projectRoot = process.env.DROID_PROJECT_DIR;
@@ -201,6 +230,7 @@ const main = async () => {
 
   const now = Date.now();
   if (!canContinue(initial, now)) return;
+  if (await isCancelRequested(projectRoot, initial.runId)) return;
 
   const eventId = hash(inputResult.text);
   const claimDirectory = join(sessionsDirectory, sessionHash + '.seen');

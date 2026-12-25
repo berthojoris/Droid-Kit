@@ -146,7 +146,7 @@ export class WorktreeManager {
     if (dirty.length > 0) {
       throw new WorktreeError(
         'dirty-base',
-        `the base checkout has ${String(dirty.length)} changed path(s); DroidKit will not stash or reset them`,
+        `the base checkout has ${String(dirty.length)} changed path(s) (${dirty.slice(0, 5).join(', ')}); ask the user to commit or remove them`,
       );
     }
 
@@ -334,7 +334,7 @@ export class WorktreeManager {
 
   private generatedBranch(input: WorktreeCreateInput, worktreeId: string): string {
     const suffix = worktreeId.slice(2, 10);
-    return `omd/${slug(input.taskId, 24)}-${suffix}`;
+    return `dk/${slug(input.taskId, 24)}-${suffix}`;
   }
 
   private generateId(): string {

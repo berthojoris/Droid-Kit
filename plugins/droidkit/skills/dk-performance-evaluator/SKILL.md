@@ -8,7 +8,7 @@ allowed-tools:
   - Glob
   - LS
   - Execute
-  - Write
+  - Create
   - Edit
 ---
 

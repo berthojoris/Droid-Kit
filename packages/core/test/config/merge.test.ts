@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CONFIG, omdConfigSchema } from '../../src/domain/index.js';
+import { DEFAULT_CONFIG, dkConfigSchema } from '../../src/domain/index.js';
 import {
   CONFIG_LAYER_NAMES,
   ConfigMergeError,
@@ -127,6 +127,6 @@ describe('mergeConfigLayers', () => {
 
   it('pins the precedence order', () => {
     expect(CONFIG_LAYER_NAMES).toEqual(['user', 'project', 'explicit']);
-    expect(omdConfigSchema.safeParse(DEFAULT_CONFIG).success).toBe(true);
+    expect(dkConfigSchema.safeParse(DEFAULT_CONFIG).success).toBe(true);
   });
 });

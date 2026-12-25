@@ -22,14 +22,14 @@ export type WorktreeId = z.infer<typeof worktreeIdSchema>;
 
 /**
  * Generated or caller-supplied branch. Generated names are additionally slugged; a supplied name
- * may not escape the `omd/` namespace or use ref syntax Git cannot check out on every host.
+ * may not escape the `dk/` namespace or use ref syntax Git cannot check out on every host.
  */
-export const omdBranchSchema = branchNameSchema
-  .refine((value) => value.startsWith('omd/') && value.length > 4, 'expected an omd/ branch')
+export const dkBranchSchema = branchNameSchema
+  .refine((value) => value.startsWith('dk/') && value.length > 3, 'expected a dk/ branch')
   .refine(
     (value) =>
       value
-        .slice(4)
+        .slice(3)
         .split('/')
         .every(
           (segment) =>
@@ -41,7 +41,7 @@ export const omdBranchSchema = branchNameSchema
             !segment.endsWith('.lock') &&
             /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(segment),
         ),
-    'unsafe omd/ branch name',
+    'unsafe dk/ branch name',
   );
 
 export const worktreeCreateInputSchema = z
@@ -50,7 +50,7 @@ export const worktreeCreateInputSchema = z
     taskId: taskIdSchema,
     writePaths: z.array(repoRelativePathSchema).min(1).max(128),
     base: gitObjectIdSchema.optional(),
-    branch: omdBranchSchema.optional(),
+    branch: dkBranchSchema.optional(),
   })
   .refine(
     (input) => new Set(input.writePaths).size === input.writePaths.length,
@@ -67,7 +67,7 @@ export const worktreeRecordSchema = z
     repositoryRoot: absolutePathSchema,
     commonDir: absolutePathSchema,
     path: absolutePathSchema,
-    branch: omdBranchSchema,
+    branch: dkBranchSchema,
     base: gitObjectIdSchema,
     head: gitObjectIdSchema,
     writePaths: z.array(repoRelativePathSchema).min(1).max(128),

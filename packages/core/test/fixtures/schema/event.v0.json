@@ -10,6 +10,6 @@
     "projectRoot": "/work/dk-project",
     "gitCommonDir": "/work/dk-project/.git",
     "worktreePath": "/work/dk-project",
-    "stateRoot": "/work/dk-project/.omd"
+    "stateRoot": "/work/dk-project/.dk"
   }
 }

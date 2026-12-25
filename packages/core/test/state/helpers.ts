@@ -66,7 +66,7 @@ export const runCreatedDraft = (eventId?: string): WorkflowEventDraft => ({
     projectRoot: '/work/project',
     gitCommonDir: '/work/project/.git',
     worktreePath: '/work/project',
-    stateRoot: '/work/project/.omd',
+    stateRoot: '/work/project/.dk',
   },
   ...(eventId === undefined ? {} : { eventId }),
 });

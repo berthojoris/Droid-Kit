@@ -36,7 +36,7 @@ describe('runProcess', () => {
     for (const sentinel of sentinels.splice(0)) {
       if (sentinel.exitCode === null && sentinel.signalCode === null) sentinel.kill();
     }
-    await rm(workspace, { recursive: true, force: true });
+    await rm(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   it('passes argv entries literally without a shell', async () => {

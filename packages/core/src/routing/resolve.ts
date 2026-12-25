@@ -6,7 +6,7 @@ import {
   modelReferenceSchema,
   type Effort,
   type ModelReference,
-  type OmdConfig,
+  type DkConfig,
 } from '../domain/index.js';
 
 import {
@@ -126,11 +126,7 @@ const duplicateModelIds = (catalog: ModelCatalog): readonly string[] => {
   return [...duplicates];
 };
 
-const candidatesFor = (
-  config: OmdConfig,
-  request: RoutingRequest,
-  tier: ModelTier,
-): Candidate[] => {
+const candidatesFor = (config: DkConfig, request: RoutingRequest, tier: ModelTier): Candidate[] => {
   const candidates: Candidate[] = [];
   if (request.requestedModel !== undefined) {
     candidates.push({ source: 'explicit', reference: request.requestedModel });
@@ -156,7 +152,7 @@ const candidatesFor = (
  * reference; reaching `inherit` is a valid fallback because the host owns selection.
  */
 export const resolveRoute = (
-  config: OmdConfig,
+  config: DkConfig,
   catalog: ModelCatalog,
   requestInput: RoutingRequest,
 ): RoutingResult => {

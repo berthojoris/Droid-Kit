@@ -32,7 +32,6 @@ const walk = async (directory, prefix = '') => {
 const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
 
 const main = async () => {
-  const dryRun = process.argv.includes('--dry-run') || true;
   const manifestRaw = await readFile(
     path.join(pluginRoot, '.factory-plugin', 'plugin.json'),
     'utf8',
@@ -73,12 +72,10 @@ const main = async () => {
     schemaVersion: 1,
     name: manifest.name,
     version: manifest.version,
-    dryRun,
+    dryRun: true,
     fileCount: entries.length,
     totalBytes: entries.reduce((sum, entry) => sum + entry.size, 0),
-    bundleDigest: sha256(
-      entries.map((entry) => `${entry.sha256}  ${entry.path}`).join('\n'),
-    ),
+    bundleDigest: sha256(entries.map((entry) => `${entry.sha256}  ${entry.path}`).join('\n')),
     files: entries,
   };
 
@@ -88,8 +85,6 @@ const main = async () => {
 try {
   await main();
 } catch (error) {
-  process.stderr.write(
-    `pack failed: ${error instanceof Error ? error.message : String(error)}\n`,
-  );
+  process.stderr.write(`pack failed: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 }

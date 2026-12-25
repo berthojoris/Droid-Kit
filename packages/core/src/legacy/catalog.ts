@@ -117,7 +117,8 @@ export const LEGACY_SURFACE_CATALOG: readonly LegacySurfaceEntry[] = [
     status: 'deprecated',
     replacement: 'dk mission',
     autoExecute: false,
-    guidance: 'Factory Missions are deprecated; DroidKit ships its local locked dk mission batch runner.',
+    guidance:
+      'Factory Missions are deprecated; DroidKit ships its local locked dk mission batch runner.',
   },
   {
     legacyName: 'tdd',

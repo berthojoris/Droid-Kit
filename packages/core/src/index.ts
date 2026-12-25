@@ -49,9 +49,9 @@ export const CORE_VERSION = '0.0.0' as const;
 
 export type BackendKind = 'sdk' | 'exec';
 
-export type OmdErrorCode = 'invalid-input' | 'blocked' | 'cancelled' | 'timeout';
+export type DkErrorCode = 'invalid-input' | 'blocked' | 'cancelled' | 'timeout';
 
-export interface OmdError {
-  readonly code: OmdErrorCode;
+export interface DkError {
+  readonly code: DkErrorCode;
   readonly message: string;
 }

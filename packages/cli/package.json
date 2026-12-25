@@ -19,7 +19,8 @@
   ],
   "dependencies": {
     "@droidkit/core": "workspace:*",
-    "@droidkit/droid-adapter": "workspace:*"
+    "@droidkit/droid-adapter": "workspace:*",
+    "zod": "4.6.7"
   },
   "scripts": {
     "build": "tsc -b"

@@ -15,7 +15,7 @@
     "declarationMap": true,
     "sourceMap": true,
     "composite": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true
   }

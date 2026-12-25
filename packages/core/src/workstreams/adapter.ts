@@ -39,13 +39,15 @@ export const evaluateWorkstreamsGate = (rawConfig: WorkstreamsConfig): Workstrea
     return workstreamGateDecisionSchema.parse({
       allowed: false,
       status: 'consent-required',
-      message: 'explicit cloud/remote data-sharing and cost consent is required before enabling Workstreams.',
+      message:
+        'explicit cloud/remote data-sharing and cost consent is required before enabling Workstreams.',
     });
   }
   return workstreamGateDecisionSchema.parse({
     allowed: true,
     status: 'experimental',
-    message: 'Workstreams gate passed (experimental; reconcile after ambiguous starts before retrying).',
+    message:
+      'Workstreams gate passed (experimental; reconcile after ambiguous starts before retrying).',
   });
 };
 
@@ -59,7 +61,10 @@ export interface WorkstreamRemoteResponse {
  */
 export const classifyWorkstreamResponse = (
   response: WorkstreamRemoteResponse,
-): { readonly status: 'ok' | 'forbidden' | 'reconcile-before-retry' | 'error'; readonly message: string } => {
+): {
+  readonly status: 'ok' | 'forbidden' | 'reconcile-before-retry' | 'error';
+  readonly message: string;
+} => {
   if (response.status >= 200 && response.status < 300) {
     return { status: 'ok', message: 'workstream request accepted' };
   }

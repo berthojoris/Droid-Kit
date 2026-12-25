@@ -1,6 +1,11 @@
 import { createInterface } from 'node:readline';
 
-import { DK_MCP_TOOLS, handleMcpToolRequest, type McpConfig } from './index.js';
+import {
+  DK_MCP_TOOL_DEFINITIONS,
+  MCP_PACKAGE_VERSION,
+  handleMcpToolRequest,
+  type McpConfig,
+} from './index.js';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -32,11 +37,17 @@ const main = async (): Promise<void> => {
       continue;
     }
     if (!isRecord(parsed) || typeof parsed['method'] !== 'string') {
-      writeMessage({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
+      writeMessage({
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32600, message: 'Invalid Request' },
+      });
       continue;
     }
-    const id = parsed['id'] ?? null;
     const method = parsed['method'];
+    // JSON-RPC notifications carry no id and must never be answered.
+    if (!('id' in parsed)) continue;
+    const id = parsed['id'] ?? null;
 
     if (method === 'initialize') {
       writeMessage({
@@ -45,7 +56,7 @@ const main = async (): Promise<void> => {
         result: {
           protocolVersion: '2024-11-05',
           capabilities: { tools: {} },
-          serverInfo: { name: 'dk-mcp', version: '0.0.0' },
+          serverInfo: { name: 'dk-mcp', version: MCP_PACKAGE_VERSION },
         },
       });
       continue;
@@ -56,11 +67,7 @@ const main = async (): Promise<void> => {
         jsonrpc: '2.0',
         id,
         result: {
-          tools: DK_MCP_TOOLS.map((name) => ({
-            name,
-            description: `Read-only DroidKit MCP tool: ${name}`,
-            inputSchema: { type: 'object', additionalProperties: true },
-          })),
+          tools: DK_MCP_TOOL_DEFINITIONS,
         },
       });
       continue;
@@ -70,7 +77,7 @@ const main = async (): Promise<void> => {
       const params = isRecord(parsed['params']) ? parsed['params'] : {};
       const toolName = params['name'];
       const toolArgs = isRecord(params['arguments']) ? params['arguments'] : {};
-      const response = handleMcpToolRequest(config, {
+      const response = await handleMcpToolRequest(config, {
         ...toolArgs,
         tool: toolName,
         projectRoot: toolArgs['projectRoot'] ?? config.projectRoot,

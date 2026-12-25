@@ -12,10 +12,34 @@ import {
 
 describe('T060 threat and security contract tests', () => {
   it('blocks shell wrapper injection in sparkshell', () => {
-    expect(validateSparkshellRequest({ argv: ['bash', '-c', 'rm -rf /'], maxOutputBytes: 4096, timeoutMs: 5000 }).valid).toBe(false);
-    expect(validateSparkshellRequest({ argv: ['cmd', '/c', 'dir'], maxOutputBytes: 4096, timeoutMs: 5000 }).valid).toBe(false);
-    expect(validateSparkshellRequest({ argv: ['powershell', '-Command', 'Get-Process'], maxOutputBytes: 4096, timeoutMs: 5000 }).valid).toBe(false);
-    expect(validateSparkshellRequest({ argv: ['git', 'status\0bad'], maxOutputBytes: 4096, timeoutMs: 5000 }).valid).toBe(false);
+    expect(
+      validateSparkshellRequest({
+        argv: ['bash', '-c', 'rm -rf /'],
+        maxOutputBytes: 4096,
+        timeoutMs: 5000,
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateSparkshellRequest({
+        argv: ['cmd', '/c', 'dir'],
+        maxOutputBytes: 4096,
+        timeoutMs: 5000,
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateSparkshellRequest({
+        argv: ['powershell', '-Command', 'Get-Process'],
+        maxOutputBytes: 4096,
+        timeoutMs: 5000,
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateSparkshellRequest({
+        argv: ['git', 'status\0bad'],
+        maxOutputBytes: 4096,
+        timeoutMs: 5000,
+      }).valid,
+    ).toBe(false);
   });
 
   it('rejects path escape on Windows and POSIX forms', () => {
@@ -46,7 +70,14 @@ describe('T060 threat and security contract tests', () => {
     ).toThrow();
     expect(
       evaluateAdvisorRequest(
-        { provider: 'gemini', prompt: leaky, scopePaths: [], optIn: true, dataSharingConsent: true, timeoutMs: 5000 },
+        {
+          provider: 'gemini',
+          prompt: leaky,
+          scopePaths: [],
+          optIn: true,
+          dataSharingConsent: true,
+          timeoutMs: 5000,
+        },
         { provider: 'gemini', available: true },
       ).code,
     ).toBe('secret-detected');

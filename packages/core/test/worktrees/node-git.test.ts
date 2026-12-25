@@ -288,7 +288,7 @@ describeRealGit('NodeGitPort with a real repository', () => {
       runId: RUN_ID,
       repositoryRoot: repo,
       path: integrationPath,
-      branch: 'omd/integration-test',
+      branch: 'dk/integration-test',
       base: head,
     };
 
@@ -328,14 +328,14 @@ describeRealGit('NodeGitPort with a real repository', () => {
   it('reports a Git branch conflict and leaves one main worktree', async (context) => {
     if (!gitAvailable) context.skip();
     const { repo, manager } = await createRepo();
-    await git(repo, ['branch', 'omd/taken', 'HEAD']);
+    await git(repo, ['branch', 'dk/taken', 'HEAD']);
 
     await expect(
       manager.create({
         runId: RUN_ID,
         taskId: TASK_ID,
         writePaths: ['src'],
-        branch: 'omd/taken',
+        branch: 'dk/taken',
       }),
     ).rejects.toMatchObject({ code: 'git-conflict' });
     const list = await git(repo, ['worktree', 'list', '--porcelain']);

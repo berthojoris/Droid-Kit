@@ -1,42 +1,42 @@
 # Parity matrix — OMX 0.28.5 baseline
-Scope is catalog and public documented surfaces, not every internal source implementation/test. Status is NOT BUILT unless the native surface is generated and tested; BUILT names any remaining implementation scope in the row. Categories/status are from OMX templates/catalog-manifest.json blob SHA 328d6adb1046ea321b73609d80e97acdd0b039ff. Native replacements are functional, not exact internal parity. Workflows Wxx in WORKFLOWS.md; tasks Tnnn in TASK.md. All required rows must be verified or documented as accepted equivalent before v1.
+Scope is catalog and public documented surfaces, not every internal source implementation/test. Status is `CORE`, `WIRED` or `LIVE` as defined in [STATUS.md](STATUS.md), which also names the proof and the limits. Categories/status are from OMX templates/catalog-manifest.json blob SHA 328d6adb1046ea321b73609d80e97acdd0b039ff. Native replacements are functional, not exact internal parity. Workflows Wxx in WORKFLOWS.md; tasks Tnnn in TASK.md. All required rows must be verified or documented as accepted equivalent before v1.
 
 ## Skill inventory (33 catalog records)
 | OMX | Upstream status | DroidKit surface (proposed) | Implementation | Task | Status |
 |---|---|---|---|---|---|
-| autopilot | active | /dk-autopilot | W05: Core orchestrator + generated skill/command (`dk-autopilot-workflow`) | T035 | BUILT |
-| ralph | deprecated | migration to /dk-ultragoal | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| ultrawork | deprecated | migration to /dk-team | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| team | active | /dk-team | W06: Contract core + generated skill/command; live SDK/Task lane blocked by T032 | T031–T033 | BUILT (live blocked) |
-| ultraqa | active | /dk-ultraqa | W07: Core validator loop + generated skill/command | T037 | BUILT |
-| autoresearch | active | /dk-autoresearch | W11: Core round validator + generated skill/command | T043 | BUILT |
-| autoresearch-goal | deprecated | migration to /dk-autoresearch | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| performance-goal | active | /dk-performance-goal | W12: local repeated-trial evaluator with a noise limit, regression gate and digest-verified artifact; production benchmark probe remains future wiring | T042 | BUILT |
-| pipeline | deprecated | migration to /dk-autopilot | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| ultragoal | active | /dk-ultragoal | W04: Core goal ledger/loop + generated skill/command | T029,T034 | BUILT |
-| plan | active | /dk-plan | W02: Core plan engine + generated skill/command | T024 | BUILT |
-| ralplan | active | /dk-ralplan | W03: Core sequential Planner/Architect/Critic + generated skill/command | T025 | BUILT |
-| deep-interview | active | /dk-deep-interview | W01: Core interview engine + generated skill/command | T023 | BUILT |
-| best-practice-research | active | /dk-best-practice-research | W11: Core dated primary-source research + generated skill/command | T026 | BUILT |
-| analyze | active | /dk-analyze | W13: Core ranked read-only analysis + generated skill/command | T027 | BUILT |
-| ai-slop-cleaner | active | /dk-ai-slop-cleaner | W09: Core regression-gated cleaner + generated skill/command | T039 | BUILT |
-| code-review | active | /dk-code-review | W08: Core dual-lane review + generated skill/command | T038 | BUILT |
-| visual-ralph | active | /dk-visual-ralph | W10: Core consent/semantic/a11y evaluator + generated skill/command; live Playwright adapter future work | T041 | BUILT |
-| design | active | /dk-design | W10: repo-owned DESIGN.md with structural validation and interaction/accessibility guidance; visual implementation remains T041 | T040 | BUILT |
-| git-master | alias | /dk-git-master | W13: Core git safety gate + generated skill/command + CLI check | T044 | BUILT |
-| ask | active | /dk-ask | W13: Core opt-in advisor gate + generated skill/command + CLI check | T045 | BUILT |
-| cancel | active | /dk-cancel | W14: Durable cancel store/CLI + generated skill/command | T036 | BUILT |
-| doctor | active | /dk-doctor | W14: Core evaluator + CLI static check + generated skill/command | T022 | BUILT |
-| wiki | active | /dk-wiki | W14: Core wiki search/lint/secret guard + generated skill/command | T052 | BUILT |
-| skill | active | /dk-skill | W14: Core reserved-name guard + generated skill/command | T052 | BUILT |
-| hud | active | /dk-hud | W14: Core read-only renderer + CLI + generated skill/command | T051 | BUILT |
-| omx-setup | active | /dk-setup | W14: Core setup/update/uninstall + dry-run CLI + generated skill/command | T020–T021 | BUILT |
-| configure-notifications | active | /dk-configure-notifications | W14: Core opt-in gateway + CLI check + generated skill/command | T053 | BUILT |
-| configure-discord | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| configure-telegram | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| configure-slack | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| configure-openclaw | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | BUILT |
-| worker | internal | internal | W06: Internal protocol contract; live SDK/Task lanes blocked by T032 | T032 | BLOCKED (live) |
+| autopilot | active | /dk-autopilot | W05: Core orchestrator + generated skill/command (`dk-autopilot-workflow`) | T035 | LIVE |
+| ralph | deprecated | migration to /dk-ultragoal | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| ultrawork | deprecated | migration to /dk-team | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| team | active | /dk-team | W06: parallel Droid workers through `DroidExecEngine` + generated skill/command; the SDK and native Task lanes stay blocked | T031–T033 | LIVE |
+| ultraqa | active | /dk-ultraqa | W07: Core validator loop + generated skill/command | T037 | LIVE |
+| autoresearch | active | /dk-autoresearch | W11: Core round validator + generated skill/command | T043 | CORE |
+| autoresearch-goal | deprecated | migration to /dk-autoresearch | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| performance-goal | active | /dk-performance-goal | W12: local repeated-trial evaluator with a noise limit, regression gate and digest-verified artifact; production benchmark probe remains future wiring | T042 | CORE |
+| pipeline | deprecated | migration to /dk-autopilot | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| ultragoal | active | /dk-ultragoal | W04: Core goal ledger/loop + generated skill/command | T029,T034 | LIVE |
+| plan | active | /dk-plan | W02: Core plan engine + generated skill/command | T024 | LIVE |
+| ralplan | active | /dk-ralplan | W03: Core sequential Planner/Architect/Critic + generated skill/command | T025 | LIVE |
+| deep-interview | active | /dk-deep-interview | W01: Core interview engine + generated skill/command | T023 | LIVE |
+| best-practice-research | active | /dk-best-practice-research | W11: Core dated primary-source research + generated skill/command | T026 | CORE |
+| analyze | active | /dk-analyze | W13: Core ranked read-only analysis + generated skill/command | T027 | CORE |
+| ai-slop-cleaner | active | /dk-ai-slop-cleaner | W09: Core regression-gated cleaner + generated skill/command | T039 | CORE |
+| code-review | active | /dk-code-review | W08: Core dual-lane review + generated skill/command | T038 | LIVE |
+| visual-ralph | active | /dk-visual-ralph | W10: Core consent/semantic/a11y evaluator + generated skill/command; live Playwright adapter future work | T041 | CORE |
+| design | active | /dk-design | W10: repo-owned DESIGN.md with structural validation and interaction/accessibility guidance; visual implementation remains T041 | T040 | CORE |
+| git-master | alias | /dk-git-master | W13: Core git safety gate + generated skill/command + CLI check | T044 | WIRED |
+| ask | active | /dk-ask | W13: Core opt-in advisor gate + generated skill/command + CLI check | T045 | WIRED |
+| cancel | active | /dk-cancel | W14: Durable cancel store/CLI + generated skill/command | T036 | LIVE |
+| doctor | active | /dk-doctor | W14: Core evaluator + CLI static check + generated skill/command | T022 | WIRED |
+| wiki | active | /dk-wiki | W14: Core wiki search/lint/secret guard + generated skill/command | T052 | WIRED |
+| skill | active | /dk-skill | W14: Core reserved-name guard + generated skill/command | T052 | CORE |
+| hud | active | /dk-hud | W14: Core read-only renderer + CLI + generated skill/command | T051 | WIRED |
+| omx-setup | active | /dk-setup | W14: Core setup/update/uninstall + dry-run CLI + generated skill/command | T020–T021 | WIRED |
+| configure-notifications | active | /dk-configure-notifications | W14: Core opt-in gateway + CLI check + generated skill/command | T053 | WIRED |
+| configure-discord | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| configure-telegram | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| configure-slack | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| configure-openclaw | merged | migration to /dk-configure-notifications | W15: legacy catalog + `dk-migration-guide`, no resurrected runtime | T056 | WIRED |
+| worker | internal | internal | W06: `exec` lane; the SDK and native Task lanes stay blocked by T003/T004 | T032 | LIVE |
 
 ## Role inventory (30 catalog records)
 | OMX role | Status | Target Droid role or migration | Policy / tier | Task |
@@ -79,7 +79,7 @@ Vision is subject to model image capability. Test and verifier roles use scoped 
 | npm install / setup / scope / merge policy | plugin bundle + optional CLI, backups and managed ownership | T020,T061 |
 | plugin marketplace discovery, native TOMLs | Factory manifest, Markdown droids; remove OMX-specific TOML/paths | T017,T018 |
 | update cadence/deferred auto update | explicit update default; optional opt-in deferred update, pin and rollback | T021,T062 |
-| hooks disable/removal | only OMD-owned registrations; disable without destroying user hooks | T019,T021 |
+| hooks disable/removal | only DroidKit-owned registrations; disable without destroying user hooks | T019,T021 |
 | native Codex lifecycle hooks | Droid lifecycle adapter, no fabricated PostCompact/SubagentStart | T019 |
 | oom/false-green doctor | actual auth smoke, CLI/profile/settings/model checks | T022 |
 | direct/auto/tmux/detached-tmux launcher, HUD | native Droid launch/exec, standalone HUD; tmux not required, old launch flags explanatory legacy | T046,T051,T056 |
@@ -111,4 +111,4 @@ Vision is subject to model image capability. Test and verifier roles use scoped 
 | factory Workstreams (not OMX) | optional platform-native feature; no dependency for core | T057 |
 
 ## Release accounting
-For every row append actual version/OS, test ID, evidence source SHA, status (VERIFIED / EQUIVALENT / LEGACY GUIDANCE / BLOCKED / OPTIONAL DISABLED) and reason. Full parity label requires owner approval of equivalents, all required tests and explicit unsupported limits. Never mark all based solely on this matrix or mocked tests.
+For every row append actual version/OS, test ID, evidence source SHA, status (CORE / WIRED / LIVE) and reason. Full parity label requires owner approval of equivalents, all required tests and explicit unsupported limits. Never mark all based solely on this matrix or mocked tests.

@@ -227,7 +227,9 @@ describe('deep interview', () => {
     const finalized = finalize(accepted);
     expect(finalized.session.status).toBe('complete');
     expect(finalized.markdown).toContain('## Cap decision');
-    expect(finalized.markdown).toContain('Keep the implementation inside the DroidKit state directory.');
+    expect(finalized.markdown).toContain(
+      'Keep the implementation inside the DroidKit state directory.',
+    );
   });
 
   it('pauses and resumes without losing questions, and round-trips through the store', async () => {

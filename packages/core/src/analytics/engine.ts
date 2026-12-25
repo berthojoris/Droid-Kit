@@ -94,7 +94,8 @@ export const buildSessionTimeline = (rawEvents: readonly SessionEventRecord[]): 
         pendingCalls.delete(key);
         const startMs = Date.parse(call.at);
         const endMs = Date.parse(event.at);
-        const validDuration = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs;
+        const validDuration =
+          Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs;
         if (validDuration) {
           intervals.push([startMs, endMs]);
         } else {

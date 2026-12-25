@@ -85,7 +85,7 @@ describe('absolutePathSchema', () => {
     expect(absolutePathSchema.parse(value)).toBe(value);
   });
 
-  it.each(['repo/src', '', './relative', '~/.omd', '/work/omd\u0000'])('rejects %s', (value) => {
+  it.each(['repo/src', '', './relative', '~/.dk', '/work/omd\u0000'])('rejects %s', (value) => {
     expect(absolutePathSchema.safeParse(value).success).toBe(false);
   });
 });

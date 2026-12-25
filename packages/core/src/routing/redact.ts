@@ -1,4 +1,4 @@
-import type { Autonomy, ExecutionBackend, ModelReference, OmdConfig } from '../domain/index.js';
+import type { Autonomy, ExecutionBackend, ModelReference, DkConfig } from '../domain/index.js';
 
 import type { ModelCatalog, ModelTier } from './catalog.js';
 
@@ -18,7 +18,7 @@ export interface RedactedRoutingConfig {
 }
 
 export const redactRoutingConfig = (
-  config: OmdConfig,
+  config: DkConfig,
   catalog: ModelCatalog,
 ): RedactedRoutingConfig => {
   const roles: Record<string, ModelReference> = {};

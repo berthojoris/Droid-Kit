@@ -1,6 +1,8 @@
 # TASK — Implementation backlog
 Status reflects evidence recorded in `docs/evidence/`; a task is VERIFIED only when its acceptance row was exercised. ID Tnnn; update status (PENDING / IN_PROGRESS / BLOCKED / VERIFIED / COMPLETE), owner, evidence link, changed files, commit, notes on each item. Dependency numbers refer to task IDs. 'All core' means completion of relevant M1–M6 runtime items. Each row has concrete acceptance; separate additional subtasks without renumbering.
 
+**Feature freeze (2026-12-25):** no new features. What a user can run is tracked as `CORE`, `WIRED` or `LIVE` in [docs/STATUS.md](docs/STATUS.md); the statuses below only say whether the acceptance row of a task was met.
+
 M0 status: T001, T002, T005, T006 VERIFIED; T003 BLOCKED (SDK credential); T004 BLOCKED (hook host/policy limits). Full M0 gate is not passed. See `docs/evidence/M0/STATUS.md`.
 
 M2 status: the clean-install and native-capability gate passed; T015 remains BLOCKED on live SDK auth, so the full M2 task set is not complete. See `docs/evidence/M2/README.md`.
@@ -42,7 +44,7 @@ M6 status: T046 is verified for the bounded read/control operator CLI: `status`,
 | T029 | R07 | 008,013,028 | Goal manager | DAG import, steer, checkpoint, immutable revisions, strict final gates | Invalid DAG/stale evidence rejected; resume from partial goal | VERIFIED |
 | T030 | R08,R17 | 011,014 | Git worktrees | Pinned base, generated safe names, dirty repo preservation, scope diff checks | Conflict/dirty base/junction fixture, no unauthorized stash | VERIFIED |
 | T031 | R08 | 009,010,029 | Scheduler | Topological ready queue, priorities, leases, retries/backoff and budget | Random DAG, dependency failure, concurrency cap property tested | VERIFIED |
-| T032 | R08 | 015,016,030,031 | Worker runtime | SDK isolated lane/native Task read-only bridge; ACK, mailbox, heartbeat/report | Contract flow: both lanes report and the leader completes; stale reaped; own handles only. Live SDK/Task blocked (T003/T015, T004) | BLOCKED |
+| T032 | R08 | 015,016,030,031 | Worker runtime | SDK isolated lane/native Task read-only bridge; ACK, mailbox, heartbeat/report | Contract flow: both lanes report and the leader completes; stale reaped; own handles only. Live SDK/Task blocked (T003/T015, T004). The `droid exec` lane is live (T064); the SDK and native Task lanes stay blocked | BLOCKED |
 | T033 | R08,R09 | 013,030,032 | Integration leader | Verify scope/base, integrate serialized patches, independent aggregate tests | Contract plus real Git: a committed result is not mistaken for a dirty tree, dirty workers and conflicts block, rollback prevents completion without a passing aggregate gate, and a cold adapter cannot adopt the owned checkout. Live worker lane remains blocked by T032. | VERIFIED |
 | T034 | R07 | 029,031,033 | Ultragoal | Goal loop, strict mode, team bridge, final cleanup/review gates | Multiple stories resume, incomplete reviewer/evidence cannot close | VERIFIED |
 | T035 | R07 | 023,025,034,019 | Autopilot | Parent phase ownership, handoffs, replan when evidence invalidates plan | Core contract: mandatory interview->plan->execute->QA, real spec/plan/goal fixtures, bound QA, bounded replans with no-progress guards; production phase drivers remain injected. E2E spec->review->execution->QA; no skipped phase or infinite loop | VERIFIED |
@@ -74,8 +76,8 @@ M6 status: T046 is verified for the bounded read/control operator CLI: `status`,
 | T061 | R19 | 018,021 | Packaging | Added `scripts/pack.mjs` (bundle allowlist, forbidden artifact scan, LICENSE/NOTICE check, SHA-256 manifest digest); 79-file plugin bundle verified | `node scripts/pack.mjs --dry-run`, `check:plugin`, `verify:plugin` exit 0 | VERIFIED |
 | T062 | R19 | 061,058,059 | Release pipeline | CI gates, checksums/provenance, version, changelog and rollback | Dry pack ready; hosted macOS/Windows CI & owner publish approval pending | BLOCKED |
 | T063 | R19 | 046,061 | Documentation | Refreshed `README.md` with honest status, commands, blocked items and doc map; plugin README regenerated | Matches actual 79-file bundle & verified scripts | VERIFIED |
-| T064 | R19,R20 | 060,063 | E2E pilot | Requires authorized live Droid SDK credential (`FACTORY_API_KEY`) & run budget | Blocked on T003/T015/T032 live credentials | BLOCKED |
-| T065 | R19 | 064 | Final audit | Final release audit waits on T064 live pilot & T059 macOS CI | Blocked on T059/T064 | BLOCKED |
+| T064 | R19,R20 | 060,063 | E2E pilot | `scripts/e2e-live.mjs`: installed plugin, ultragoal by the host session, cancel, team, UltraQA repair, code review, autopilot with kill and resume | `droid exec` with `droid login` needs no API key. Five live scenarios pass on Windows 11, see `docs/evidence/T064/` | VERIFIED |
+| T065 | R19 | 064 | Final audit | Final release audit waits on T064 live pilot & T059 macOS CI | T064 is done; blocked on T059 (macOS) | BLOCKED |
 | T066 | R01–R20 | 065 | Parity baseline refresh | Full bundle skills/commands/migration guide generated; final owner sign-off awaits live gates | Blocked on T065 | BLOCKED |
 
 ## Task receipt template
@@ -142,7 +144,7 @@ M6 status: T046 is verified for the bounded read/control operator CLI: `status`,
 ### T007 — VERIFIED
 - Evidence: `docs/evidence/T007/`; owner leader, delegated to a worker subagent on the inherited model.
 - Added strict Zod schemas for primitives, run, task, event (14-member discriminated union), evidence, plan, agent, config, and a v0-to-v1 event migration.
-- Config schema now parses `examples/omd.settings.example.json` directly; `DEFAULT_CONFIG` is locked to it by a drift test.
+- Config schema now parses `examples/dk.settings.example.json` directly; `DEFAULT_CONFIG` is locked to it by a drift test.
 - Timestamps reject impossible calendar dates; task graphs reject self-dependency, unknown dependencies and cycles; plan receipts reject revision or digest mismatch.
 - Gates: format, lint, typecheck, test (16 files / 209 tests), build and test-source typecheck all exit 0.
 - Limitation: no transition-legality or cross-document invariant enforcement yet; those belong to T008 onward.
@@ -519,6 +521,11 @@ M6 status: T046 is verified for the bounded read/control operator CLI: `status`,
 - Safe next action: run the workflow or the documented commands on an authorized macOS host with Node 24 and pnpm 11.24.0, record the full-suite and opt-in Git results, then change this status only with that evidence.
 
 
+### T064 — VERIFIED (live pilot on Windows 11 through `droid exec`)
+- Evidence: `docs/evidence/T064/`.
+- Added the workflow commands in `packages/cli/src/workflow/` (run, interview, plan, ralplan, goal, team, ultraqa, code-review, autopilot), the session binding for the Stop hook, the CLI bundled into the plugin, `.factory-plugin/marketplace.json`, and skills with concrete steps.
+- Limitation: not run on Linux or macOS; the code is not committed yet.
+
 ## Deferred external / live follow-ups (2026-12-25)
 
 Items below are already contract-tested or scaffolded locally, and are deferred until the required external environment, tool policy, or authorization is available:
@@ -526,7 +533,8 @@ Items below are already contract-tested or scaffolded locally, and are deferred 
 1. **Live `dk team` multi-worker orchestration & live `SubagentStop` hook (`T004`, `T032`):**
    - Current state: contract/mock runtime and mailbox verified; `exec` backend defaults to native `droid login` auth without `FACTORY_API_KEY`.
    - Prerequisite: policy-allowed native `Task` tool (for live `SubagentStop` payload capture) and Linux/macOS host hook verification.
-   - Safe next action: wire `DroidExecEngine` as the live worker lane in `dk team start/resume/shutdown` and capture real `SubagentStop` fixtures when `Task` is permitted.
+   - Done: `dk team run` uses `DroidExecEngine` as its worker lane.
+   - Safe next action: capture real `SubagentStop` fixtures when `Task` is permitted.
 2. **Live Playwright screenshot-diff run (`T041`):**
    - Current state: Visual Ralph evaluator (`packages/core/src/visual/engine.ts`) and optional loader probe (`packages/core/src/visual/runner.ts`) are verified without adding mandatory dependencies.
    - Prerequisite: explicit user decision to install Playwright (`playwright` + browser binaries) in the target environment.
@@ -536,6 +544,6 @@ Items below are already contract-tested or scaffolded locally, and are deferred 
    - Prerequisite: `FACTORY_API_KEY` set in shell environment or OS keychain (never stored in `.dk/settings.json` or plugin files).
    - Safe next action: run `cd spikes/sdk-probe && node run-probe.mjs` and bounded read-only SDK smoke once a scoped key is supplied.
 4. **Hosted GitHub Actions CI & live E2E pilot (`T058`, `T059`, `T062`, `T064`, `T065`, `T066`):**
-   - Current state: Windows 11 and WSL2 Ubuntu full suites are green; `scripts/pack.mjs --dry-run` and 79-file plugin bundle checks pass locally.
+   - Current state: Windows 11 and WSL2 Ubuntu full suites are green; `scripts/pack.mjs` and the 80-file plugin bundle check pass locally, and the live pilot (`T064`) passed on Windows.
    - Prerequisite: authorized hosted `windows-latest` / `macos-latest` CI runs, authorized live Droid pilot budget, and owner approval for any publish/release action.
-   - Safe next action: execute `.github/workflows/ci.yml` on all three OS runners, run a bounded live E2E pilot fixture, then complete final audit (`T065`) and parity sign-off (`T066`).
+   - Safe next action: execute `.github/workflows/ci.yml` on all three OS runners, then complete final audit (`T065`) and parity sign-off (`T066`).

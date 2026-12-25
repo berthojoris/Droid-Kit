@@ -7,7 +7,7 @@ allowed-tools:
   - Grep
   - Glob
   - LS
-  - Write
+  - Create
 ---
 
 # DroidKit Autoresearch

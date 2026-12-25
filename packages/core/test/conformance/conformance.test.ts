@@ -241,7 +241,7 @@ describe('planning conformance', () => {
     expect(card.gate.blockers).toEqual([]);
     expect(card.branch).toEqual({
       baseBranch: 'main',
-      executionBranch: `omd/${PLAN_ID}`,
+      executionBranch: `dk/${PLAN_ID}`,
       worktreeRequired: true,
       pushAllowed: false,
     });
@@ -252,7 +252,7 @@ describe('planning conformance', () => {
       planRevision: 0,
       planSha256: card.plan.sha256,
       baseBranch: 'main',
-      executionBranch: `omd/${PLAN_ID}`,
+      executionBranch: `dk/${PLAN_ID}`,
       worktreeRequired: true,
       pushAllowed: false,
       cardSha256: card.cardSha256,
@@ -265,7 +265,7 @@ describe('planning conformance', () => {
     expect(markdown).toContain('- Review state: approved');
     expect(markdown).toContain('### architect');
     expect(markdown).toContain('### critic');
-    expect(markdown).toContain(`- Execution branch: \`omd/${PLAN_ID}\``);
+    expect(markdown).toContain(`- Execution branch: \`dk/${PLAN_ID}\``);
     expect(markdown).toContain('Push allowed: no');
     expect(parsePlanCard(card)).toEqual(card);
   });
@@ -291,7 +291,7 @@ describe('planning conformance', () => {
       'user-final',
     ]);
     expect(card.review.receipts.every((receipt) => receipt.verdict === 'approve')).toBe(true);
-    expect(authorizePlanExecution(card).executionBranch).toBe(`omd/${PLAN_ID}`);
+    expect(authorizePlanExecution(card).executionBranch).toBe(`dk/${PLAN_ID}`);
   });
 
   it('blocks a review plan without independent approval and rejects authorization', async () => {
@@ -394,8 +394,8 @@ describe('planning conformance', () => {
         store.build(PLAN_ID, {
           branchPolicy: {
             baseBranch: 'main',
-            executionBranch: 'omd/feature',
-            protectedBranches: ['omd/feature'],
+            executionBranch: 'dk/feature',
+            protectedBranches: ['dk/feature'],
           },
         }),
       'branch-invalid',

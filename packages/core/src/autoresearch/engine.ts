@@ -64,7 +64,9 @@ export const evaluateAutoresearchRound = (
   const validator = autoresearchValidatorVerdictSchema.parse(input.validatorVerdict);
 
   if (validator.mode !== contract.validatorMode) {
-    reasons.push(`validator mode ${validator.mode} does not match contract ${contract.validatorMode}`);
+    reasons.push(
+      `validator mode ${validator.mode} does not match contract ${contract.validatorMode}`,
+    );
   }
   if (validator.artifactSha256 !== input.artifactSha256) {
     reasons.push('validator artifactSha256 does not match candidate artifact');
@@ -137,7 +139,7 @@ allowed-tools:
   - Grep
   - Glob
   - LS
-  - Write
+  - Create
 ---
 
 # DroidKit Autoresearch

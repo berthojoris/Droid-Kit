@@ -23,7 +23,7 @@ const MINIMAL_PAYLOADS: Record<WorkflowEventType, Record<string, unknown>> = {
     projectRoot: '/work/dk-project',
     gitCommonDir: '/work/dk-project/.git',
     worktreePath: '/work/dk-project',
-    stateRoot: '/work/dk-project/.omd',
+    stateRoot: '/work/dk-project/.dk',
   },
   'run.transitioned': { from: 'created', to: 'clarifying' },
   'plan.updated': { planId: 'plan-0002', planRevision: 2, planSha256: SHA256_HEX },
@@ -67,7 +67,7 @@ const eventFor = (type: WorkflowEventType): Record<string, unknown> => ({
 describe('workflowEventSchema', () => {
   it('accepts the run.created fixture', () => {
     expect(createdEvent.type).toBe('run.created');
-    expect(createdEvent.payload.stateRoot).toBe('/work/dk-project/.omd');
+    expect(createdEvent.payload.stateRoot).toBe('/work/dk-project/.dk');
   });
 
   it('accepts the run.transitioned fixture', () => {

@@ -79,9 +79,9 @@ export const gitSettingsSchema = z.strictObject({
 });
 export type GitSettings = z.infer<typeof gitSettingsSchema>;
 
-const omdConfigBaseSchema = z.strictObject({
+const dkConfigBaseSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
-  /** Overrides the default `.omd` state root, e.g. to keep state outside the checkout. */
+  /** Overrides the default `.dk` state root, e.g. to keep state outside the checkout. */
   stateRoot: absolutePathSchema.optional(),
   execution: executionSettingsSchema,
   models: modelSettingsSchema,
@@ -90,7 +90,7 @@ const omdConfigBaseSchema = z.strictObject({
   git: gitSettingsSchema,
 });
 
-export const omdConfigSchema = omdConfigBaseSchema
+export const dkConfigSchema = dkConfigBaseSchema
   .refine((config) => config.execution.maxWorkers <= config.execution.workerCap, {
     error: 'maxWorkers must not exceed workerCap',
     path: ['execution', 'maxWorkers'],
@@ -99,7 +99,7 @@ export const omdConfigSchema = omdConfigBaseSchema
     error: 'runTimeoutMs must be at least taskTimeoutMs',
     path: ['execution', 'runTimeoutMs'],
   });
-export type OmdConfig = z.infer<typeof omdConfigSchema>;
+export type DkConfig = z.infer<typeof dkConfigSchema>;
 
 export const DEFAULT_CONFIG = {
   schemaVersion: SCHEMA_VERSION,
@@ -142,4 +142,4 @@ export const DEFAULT_CONFIG = {
     isolateWriters: true,
     autoPush: false,
   },
-} as const satisfies OmdConfig;
+} as const satisfies DkConfig;

@@ -17,7 +17,7 @@ Use milestone gates, not guessed calendar dates. Scope covers all active catalog
 M0 cannot be skipped. Establish core interfaces in M1; after that adapter and planning card drafts can be parallel but merge in dependency order. M4 requires state lock, role routing, scope enforcement and cancellation first. Read-only QA scenarios can be designed during M3. M6 analytics relies on journal schema. M7 tests every supported OS. Optional Workstreams/remote adapters behind capability flags; cannot block core local release but cannot be labelled implemented until proven.
 
 ## Branch/ownership strategy
-One branch per task or coherent task group (omd/Tnnn-short). Leader assigns paths before spawn; if concurrent writer overlap, serialize. Review diffs before integration; tests at worker and leader. No direct push to main. Commit local only as scoped; publishing requires separate authorization. Use feature flags for untested capabilities and disable by default. No code generated from docs until T001 validates API names.
+One branch per task or coherent task group (dk/Tnnn-short). Leader assigns paths before spawn; if concurrent writer overlap, serialize. Review diffs before integration; tests at worker and leader. No direct push to main. Commit local only as scoped; publishing requires separate authorization. Use feature flags for untested capabilities and disable by default. No code generated from docs until T001 validates API names.
 
 ## Go/no-go
 - Alpha: M0–M4 gates, installable native plugin with safe core; incomplete parity clearly named.

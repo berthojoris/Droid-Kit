@@ -100,7 +100,10 @@ describe('mission cli', () => {
     const unapproved = capture();
     const unapprovedPlan = await plan(root, await writeMission(root, MD));
     expect(
-      await run(['mission', 'run', unapprovedPlan.record.missionId, '--project', root, '--json'], unapproved.io),
+      await run(
+        ['mission', 'run', unapprovedPlan.record.missionId, '--project', root, '--json'],
+        unapproved.io,
+      ),
     ).toBe(3);
     expect(JSON.parse(unapproved.stderr())).toMatchObject({
       error: { code: 'blocked' },

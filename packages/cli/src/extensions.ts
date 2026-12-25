@@ -1,41 +1,23 @@
 import path from 'node:path';
 
 import {
+  CORE_VERSION,
   LEGACY_SURFACE_CATALOG,
-  evaluateAdvisorRequest,
-  evaluateGitAction,
-  evaluateNotificationDelivery,
   evaluateWorkstreamsGate,
   lookupLegacySurface,
   planSetup,
-  renderHud,
+  pluginCatalog,
   resolveCodeGraphMode,
-  scanSupervisionRuns,
+  runProcess,
   validateSparkshellRequest,
-  type AdvisorProvider,
-  type GitActionKind,
-  type HudPreset,
-  type NotificationChannel,
 } from '@droidkit/core';
+import { selectDroidBackend, type BackendPreference } from '@droidkit/droid-adapter';
 
-import {
-  selectDroidBackend,
-  type BackendPreference,
-} from '@droidkit/droid-adapter';
-
+import { emit, emitError, errorMessage, flagValue, hasFlag } from './args.js';
+import { doctorCommand } from './doctor.js';
+import { askCommand, gitMasterCommand, notificationsCommand } from './host-tools.js';
+import { hudCommand, supervisionCommand } from './monitor.js';
 import type { CliIo } from './plan-card.js';
-
-const hasFlag = (args: readonly string[], name: string): boolean => args.includes(name);
-
-const flagValue = (args: readonly string[], name: string): string | undefined => {
-  const index = args.indexOf(name);
-  if (index === -1 || index + 1 >= args.length) return undefined;
-  return args[index + 1];
-};
-
-const emit = (io: CliIo, json: boolean, payload: unknown, text: string): void => {
-  io.writeOut(json ? `${JSON.stringify(payload, null, 2)}\n` : text);
-};
 
 export const extendedCommand = async (
   argv: readonly string[],
@@ -74,35 +56,14 @@ export const extendedCommand = async (
     return 0;
   }
 
-  if (head === 'hud') {
-    const presetRaw = flagValue(rest, '--preset') ?? 'focused';
-    const preset: HudPreset =
-      presetRaw === 'minimal' || presetRaw === 'full' ? presetRaw : 'focused';
-    const state = {
-      status: 'idle' as const,
-      activeWorkers: 0,
-      pendingTasks: 0,
-      completedTasks: 0,
-      elapsedSeconds: 0,
-      freshness: 'fresh' as const,
-      observedAt: new Date().toISOString(),
-      costCoverage: 'unknown' as const,
-    };
-    emit(io, json, { schemaVersion: 1, preset, state }, renderHud(state, preset));
+  if (head === 'catalog') {
+    io.writeOut(`${JSON.stringify(pluginCatalog(CORE_VERSION), null, 2)}\n`);
     return 0;
   }
 
-  if (head === 'supervision') {
-    const projectRoot = path.resolve(flagValue(rest, '--project') ?? process.cwd());
-    const report = scanSupervisionRuns(projectRoot, [], { now: new Date().toISOString() });
-    emit(
-      io,
-      json,
-      report,
-      `dk supervision: scanned ${String(report.runCount)} run(s) in ${report.projectScope} (read-only)\n`,
-    );
-    return 0;
-  }
+  if (head === 'hud') return hudCommand(rest, io);
+
+  if (head === 'supervision') return supervisionCommand(rest, io);
 
   if (head === 'workstreams') {
     const decision = evaluateWorkstreamsGate({
@@ -137,72 +98,45 @@ export const extendedCommand = async (
         );
         return 2;
       }
-      emit(
-        io,
-        json,
-        { schemaVersion: 1, valid: true, argv: check.request.argv },
-        `sparkshell argv validated: ${check.request.argv.join(' ')}\n`,
-      );
-      return 0;
+      try {
+        const result = await runProcess({
+          command: check.request.argv[0] ?? '',
+          args: check.request.argv.slice(1),
+          cwd: path.resolve(flagValue(sep >= 0 ? rest.slice(0, sep) : [], '--project') ?? '.'),
+          timeoutMs: check.request.timeoutMs,
+          maxStdoutBytes: check.request.maxOutputBytes,
+          maxStderrBytes: check.request.maxOutputBytes,
+        });
+        emit(
+          io,
+          json,
+          {
+            schemaVersion: 1,
+            argv: check.request.argv,
+            status: result.status,
+            exitCode: result.code,
+            durationMs: result.durationMs,
+            outputTruncated: result.outputTruncated,
+            stdout: result.stdout,
+            stderr: result.stderr,
+          },
+          `${result.stdout}${result.stderr}sparkshell: ${result.status} exit=${String(result.code)}\n`,
+        );
+        return result.status === 'exited' && result.code === 0 ? 0 : 1;
+      } catch (error) {
+        emitError(io, json, 'code-intel sparkshell', 'io', errorMessage(error));
+        return 1;
+      }
     }
     io.writeErr('dk code-intel: expected subcommand "codegraph" or "sparkshell"\n');
     return 2;
   }
 
-  if (head === 'notifications') {
-    const channelRaw = (flagValue(rest, '--channel') ?? 'webhook') as NotificationChannel;
-    const secretEnvRef = flagValue(rest, '--secret-env');
-    const decision = evaluateNotificationDelivery(
-      {
-        enabled: hasFlag(rest, '--enabled'),
-        channel: channelRaw,
-        ...(secretEnvRef !== undefined ? { secretEnvRef } : {}),
-        maxRetries: 2,
-        timeoutMs: 5_000,
-        rateLimitPerMinute: 10,
-      },
-      {
-        eventId: 'cli-check-1',
-        runId: 'cli-check',
-        kind: 'test-delivery',
-        summary: 'DroidKit notification configuration check',
-        at: new Date().toISOString(),
-      },
-      { seenEventIds: new Set(), recentDeliveryTimestampsMs: [], nowMs: Date.now() },
-    );
-    emit(io, json, decision, `notifications: ${decision.status} — ${decision.reason}\n`);
-    return decision.deliver ? 0 : 3;
-  }
+  if (head === 'notifications') return notificationsCommand(rest, io);
 
-  if (head === 'ask') {
-    const providerRaw = (flagValue(rest, '--provider') ?? 'claude') as AdvisorProvider;
-    const decision = evaluateAdvisorRequest(
-      {
-        provider: providerRaw,
-        prompt: flagValue(rest, '--prompt') ?? 'connectivity check',
-        scopePaths: [],
-        optIn: hasFlag(rest, '--opt-in'),
-        dataSharingConsent: hasFlag(rest, '--consent'),
-        timeoutMs: 60_000,
-      },
-      { provider: providerRaw, available: false },
-    );
-    emit(io, json, decision, `ask: ${decision.status} (${decision.code}) — ${decision.message}\n`);
-    return decision.allowed ? 0 : 3;
-  }
+  if (head === 'ask') return askCommand(rest, io);
 
-  if (head === 'git-master') {
-    const actionRaw = (flagValue(rest, '--action') ?? 'status') as GitActionKind;
-    const decision = evaluateGitAction({
-      action: actionRaw,
-      files: [],
-      unownedDirtyFiles: [],
-      protectedBranches: ['main', 'master'],
-      explicitApproval: hasFlag(rest, '--explicit-approval'),
-    });
-    emit(io, json, decision, `git-master: allowed=${String(decision.allowed)} (${decision.mode})\n`);
-    return decision.allowed ? 0 : 3;
-  }
+  if (head === 'git-master') return gitMasterCommand(rest, io);
 
   if (head === 'setup') {
     const scope = flagValue(rest, '--scope') === 'user' ? 'user' : 'project';
@@ -211,7 +145,7 @@ export const extendedCommand = async (
       scope,
       projectRoot: targetRoot,
       homeDir: process.env['USERPROFILE'] ?? process.env['HOME'] ?? targetRoot,
-      version: '0.0.0',
+      version: CORE_VERSION,
       mergeAgents: !hasFlag(rest, '--no-merge-agents'),
     });
     emit(
@@ -256,28 +190,7 @@ export const extendedCommand = async (
     return selection.ready ? 0 : 3;
   }
 
-  if (head === 'doctor') {
-    const selection = selectDroidBackend({ preference: 'auto' });
-    const payload = {
-      schemaVersion: 1,
-      installedReady: true,
-      runtimeReady: selection.backend === 'exec' ? true : selection.ready,
-      productionReady: false,
-      activeBackend: selection.backend,
-      authSource: selection.authSource,
-      requiresFactoryApiKey: selection.requiresFactoryApiKey,
-      note: selection.message,
-    };
-    emit(
-      io,
-      json,
-      payload,
-      `dk doctor: installedReady=true runtimeReady=${String(payload.runtimeReady)} productionReady=false\n` +
-        `backend: ${selection.backend} (authSource=${selection.authSource}, requiresFactoryApiKey=${String(selection.requiresFactoryApiKey)})\n` +
-        `${selection.message}\n`,
-    );
-    return 0;
-  }
+  if (head === 'doctor') return doctorCommand(rest, io);
 
   return undefined;
 };

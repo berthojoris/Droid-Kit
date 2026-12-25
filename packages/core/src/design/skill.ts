@@ -17,7 +17,7 @@ allowed-tools:
   - Grep
   - Glob
   - LS
-  - Write
+  - Create
   - Edit
 ---
 

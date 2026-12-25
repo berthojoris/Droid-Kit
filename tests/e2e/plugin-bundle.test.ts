@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { readFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -121,8 +122,10 @@ describe('packaged DroidKit plugin', () => {
     );
   });
 
-  it('runs the shipped metadata runtime without TypeScript', () => {
-    const runtime = path.join(pluginRoot, 'runtime/dk.mjs');
+  it('runs the complete CLI from the plugin with no installed packages', async () => {
+    const project = await mkdtemp(path.join(tmpdir(), 'dk-bundle-'));
+    const runtime = path.join(project, 'dk.mjs');
+    await copyFile(path.join(pluginRoot, 'runtime/dk.mjs'), runtime);
     expect(
       execFileSync(process.execPath, [runtime, '--version'], { encoding: 'utf8' }).trim(),
     ).toBe('0.0.0');
@@ -134,6 +137,14 @@ describe('packaged DroidKit plugin', () => {
     expect(() =>
       execFileSync(process.execPath, [runtime, 'unknown'], { encoding: 'utf8' }),
     ).toThrow();
+
+    const hud = JSON.parse(
+      execFileSync(process.execPath, [runtime, 'hud', '--project', project, '--json'], {
+        encoding: 'utf8',
+      }),
+    ) as { runCount: number };
+    expect(hud.runCount).toBe(0);
+    await rm(project, { recursive: true, force: true });
   });
 
   it('passes the repository manifest verifier', () => {

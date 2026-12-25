@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-25T05:29:47.916Z",
+  "platform": "win32 x64",
+  "node": "v24.19.0",
+  "droid": "1.41.0",
+  "scenarios": {
+    "plugin": {
+      "status": "pass",
+      "details": {
+        "installed": true,
+        "runStartedBySkill": true,
+        "sessionBoundToRun": true,
+        "goalClosedBySkill": true,
+        "evidenceRecords": 5
+      },
+      "seconds": 216
+    }
+  }
+}

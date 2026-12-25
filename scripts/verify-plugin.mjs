@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 const manifestPath = resolve(process.argv[2] ?? 'plugins/droidkit/.factory-plugin/plugin.json');
 
@@ -12,7 +12,25 @@ function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Every marketplace entry must point at a directory whose manifest carries the same name. */
+async function verifyMarketplace(marketplacePath) {
+  const marketplace = JSON.parse(await readFile(marketplacePath, 'utf8'));
+  if (!isRecord(marketplace) || typeof marketplace.name !== 'string') {
+    fail('marketplace name is required');
+    return;
+  }
+  const plugins = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
+  if (plugins.length === 0) fail('marketplace lists no plugin');
+  const root = resolve(dirname(marketplacePath), '..');
+  for (const plugin of plugins) {
+    const target = resolve(root, plugin.source, '.factory-plugin', 'plugin.json');
+    const manifest = JSON.parse(await readFile(target, 'utf8'));
+    if (manifest.name !== plugin.name) fail(`marketplace entry ${plugin.name} does not match`);
+  }
+}
+
 try {
+  await verifyMarketplace(resolve('.factory-plugin/marketplace.json'));
   const parsed = JSON.parse(await readFile(manifestPath, 'utf8'));
   if (!isRecord(parsed)) {
     fail('manifest must be a JSON object');

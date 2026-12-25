@@ -232,7 +232,7 @@ describe('FakeGit', () => {
     const worktreePath = path.join(CWD, '.dk-fake-worktree');
     const worktree = await git.createWorktree({
       path: worktreePath,
-      branch: 'omd/T014-ports',
+      branch: 'dk/T014-ports',
       base: REPO_BASE,
     });
     expect(worktree.head).toBe(REPO_BASE);
@@ -277,10 +277,10 @@ describe('FakeGit', () => {
     });
     const workerPath = path.join(CWD, '.dk-fake-worker');
     const integrationPath = path.join(CWD, '.dk-fake-integration');
-    await git.createWorktree({ path: workerPath, branch: 'omd/T033-worker', base: REPO_BASE });
+    await git.createWorktree({ path: workerPath, branch: 'dk/T033-worker', base: REPO_BASE });
     await git.createWorktree({
       path: integrationPath,
-      branch: 'omd/T033-integration',
+      branch: 'dk/T033-integration',
       base: REPO_BASE,
     });
     const commit = await git.commit({

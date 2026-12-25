@@ -2,6 +2,8 @@ import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { build } from 'esbuild';
+
 import { generatePluginBundle } from '../packages/core/dist/index.js';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -52,11 +54,57 @@ const ensureWritableRoot = async () => {
   }
 };
 
+/** Zod's namespace export pulls in every translation; DroidKit reports errors in English only. */
+const englishOnlyZod = {
+  name: 'english-only-zod',
+  setup(context) {
+    context.onLoad({ filter: /[\\/]zod[\\/]v4[\\/]locales[\\/]index\.js$/ }, (args) => ({
+      contents: "export { default as en } from './en.js';",
+      resolveDir: path.dirname(args.path),
+      loader: 'js',
+    }));
+  },
+};
+
+/** Bundles the compiled CLI; the output must not import anything but Node built-ins. */
+const bundleRuntime = async () => {
+  const result = await build({
+    absWorkingDir: repoRoot,
+    entryPoints: ['packages/cli/dist/main.js'],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node24',
+    charset: 'utf8',
+    legalComments: 'inline',
+    plugins: [englishOnlyZod],
+    metafile: true,
+    write: false,
+  });
+  const imports = Object.values(result.metafile.outputs).flatMap((output) => output.imports);
+  const external = imports.filter((entry) => !entry.path.startsWith('node:'));
+  if (external.length > 0) {
+    throw new Error(`runtime has external imports: ${external.map((e) => e.path).join(', ')}`);
+  }
+  return result.outputFiles[0].text;
+};
+
+const thirdPartyNotices = async () => {
+  const root = path.join(repoRoot, 'packages', 'core', 'node_modules', 'zod');
+  const { version } = await readJson(path.join(root, 'package.json'));
+  const license = (await readFile(path.join(root, 'LICENSE'), 'utf8')).replaceAll('\r\n', '\n');
+  return `# Third-party notices\n\n\`runtime/dk.mjs\` includes zod ${version}:\n\n${license.trim()}\n`;
+};
+
 const main = async () => {
   const args = process.argv.slice(2);
   const check = args.includes('--check');
   const packageJson = await readJson(path.join(repoRoot, 'package.json'));
-  const files = generatePluginBundle({ version: packageJson.version });
+  const files = generatePluginBundle({
+    version: packageJson.version,
+    runtimeSource: await bundleRuntime(),
+    thirdPartyNotices: await thirdPartyNotices(),
+  });
   const expected = new Map(files.map((file) => [file.path, file.content]));
 
   if (check) {

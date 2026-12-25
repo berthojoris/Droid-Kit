@@ -25,7 +25,7 @@ This is an engineering inventory of relevant public extension surfaces, not a cl
 | Autonomy / org policy | off/low/medium/high, enterprise constraints, sandbox and approvals | inheriting policy, never escalate independently; pass explicit capped policy to child |
 | Missions | existing /missions and flags but deprecated in favor of Workstreams | legacy optional migration only; don't base core on deprecated API |
 | Workstreams | fleet agents, task tracking, environment/computer targets; SDK unstable integrations and REST org access | optional adapter after core, capability/approval gating; cloud costs and sharing consent; desktop local only |
-| Remote Control / Droid Computers | remote registered machine, environment provision | optional; not necessary for local OMD; don't assume custom model transfers to different machine |
+| Remote Control / Droid Computers | remote registered machine, environment provision | optional; not necessary for local DroidKit; don't assume custom model transfers to different machine |
 | Status / usage | native /cost, /sessions, /diagnostics, status display; exact data access depends on public SDK | DroidKit local event analytics, explicitly mark unknown metrics |
 | Native review | /review and code review | separate DroidKit code-review avoids collision; no external publication by default |
 | Automations / integrations | native workflow scheduling and MCP connectors | optional DroidKit export recipe; no schedule registration without consent |

@@ -7,7 +7,7 @@ import {
   assertPlanReceiptMatches,
   evidenceSchema,
   migrateEvent,
-  omdConfigSchema,
+  dkConfigSchema,
   planSchema,
   runSchema,
   taskSchema,
@@ -57,7 +57,7 @@ const VALID_CASES: readonly ValidCase[] = [
   { name: 'plan.v1.json', parse: (raw) => planSchema.parse(raw) },
   { name: 'agent-spec.v1.json', parse: (raw) => agentSpecSchema.parse(raw) },
   { name: 'agent-record.v1.json', parse: (raw) => agentRecordSchema.parse(raw) },
-  { name: 'config.v1.json', parse: (raw) => omdConfigSchema.parse(raw) },
+  { name: 'config.v1.json', parse: (raw) => dkConfigSchema.parse(raw) },
   { name: 'event.v1.json', parse: (raw) => migrateEvent(raw) },
   { name: 'event.run-transitioned.v1.json', parse: (raw) => migrateEvent(raw) },
   { name: 'event.v0.json', parse: (raw) => migrateEvent(raw) },
@@ -100,7 +100,7 @@ const INVALID_CASES: readonly InvalidCase[] = [
   },
   {
     name: 'config.max-workers.json',
-    accepts: (raw) => omdConfigSchema.safeParse(raw).success,
+    accepts: (raw) => dkConfigSchema.safeParse(raw).success,
   },
   {
     name: 'agent-record.unknown-key.json',

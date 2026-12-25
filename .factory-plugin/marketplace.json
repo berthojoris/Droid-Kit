@@ -1,0 +1,14 @@
+{
+  "name": "Droid-Kit",
+  "description": "DroidKit workflow orchestration for Factory Droid CLI",
+  "owner": {
+    "name": "Project Maintainers"
+  },
+  "plugins": [
+    {
+      "name": "droidkit",
+      "source": "./plugins/droidkit",
+      "description": "Independent workflow orchestration for Factory Droid CLI"
+    }
+  ]
+}

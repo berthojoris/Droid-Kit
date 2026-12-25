@@ -226,7 +226,7 @@ const setup = async (validator?: ValidatorPort, clock = new ManualClock(AT)): Pr
   const git = new FakeGit({ root: ROOT, commonDir: path.join(ROOT, '.git'), head: BASE });
   await git.createWorktree({
     path: WORKTREE_PATH,
-    branch: 'omd/w-worker0001',
+    branch: 'dk/w-worker0001',
     base: BASE,
   });
   const committed = await git.commit({
@@ -243,7 +243,7 @@ const setup = async (validator?: ValidatorPort, clock = new ManualClock(AT)): Pr
     repositoryRoot: ROOT,
     commonDir: path.join(ROOT, '.git'),
     path: WORKTREE_PATH,
-    branch: 'omd/w-worker0001',
+    branch: 'dk/w-worker0001',
     base: BASE,
     head: committed.commit,
     writePaths: ['src'],

@@ -40,7 +40,8 @@ export const selectDroidBackend = (options: BackendSelectionOptions = {}): Backe
       ready: true,
       requiresFactoryApiKey: false,
       promptRequired: false,
-      message: 'Using Droid exec backend with existing native `droid login` auth; no FACTORY_API_KEY required.',
+      message:
+        'Using Droid exec backend with existing native `droid login` auth; no FACTORY_API_KEY required.',
     };
   }
 
@@ -85,6 +86,7 @@ export const selectDroidBackend = (options: BackendSelectionOptions = {}): Backe
     ready: true,
     requiresFactoryApiKey: false,
     promptRequired: false,
-    message: 'No FACTORY_API_KEY needed: defaulting to exec backend with native `droid login` auth.',
+    message:
+      'No FACTORY_API_KEY needed: defaulting to exec backend with native `droid login` auth.',
   };
 };

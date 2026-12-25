@@ -142,6 +142,35 @@ export class NodeGitPort implements GitPort {
     return this.settle('discover repository', async () => {
       const parsed = absolutePathSchema.safeParse(cwd);
       if (!parsed.success) throw new PortError('invalid-input', 'working directory is invalid');
+      // One call answers the usual case; process startup dominates the cost of every Git query.
+      const combined = await this.runGit(
+        [
+          'rev-parse',
+          '--is-bare-repository',
+          '--path-format=absolute',
+          '--show-toplevel',
+          '--git-common-dir',
+          'HEAD',
+        ],
+        parsed.data,
+        'repository',
+      );
+      const lines = combined.stdout.trimEnd().split(/\r?\n/);
+      const [flag, topLevel, commonDir, commit] = lines;
+      if (
+        combined.code === 0 &&
+        lines.length === 4 &&
+        flag === 'false' &&
+        topLevel !== undefined &&
+        commonDir !== undefined
+      ) {
+        return gitRepositorySchema.parse({
+          root: await this.real(topLevel, 'repository root'),
+          commonDir: await this.real(commonDir, 'common directory'),
+          head: gitObjectIdSchema.parse(commit),
+          bare: false,
+        });
+      }
       const bareFlag = await this.gitText(
         ['rev-parse', '--is-bare-repository'],
         parsed.data,

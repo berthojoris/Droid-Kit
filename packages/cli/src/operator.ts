@@ -22,6 +22,7 @@ import {
 } from '@droidkit/core';
 
 import type { CliIo } from './plan-card.js';
+import { settleCancelledRun } from './workflow/run-state.js';
 
 const STATE_DIRECTORY = '.dk';
 const RUNS_DIRECTORY = 'runs';
@@ -44,7 +45,7 @@ interface OperatorErrorOptions {
   readonly candidates?: readonly string[];
 }
 
-class OperatorError extends Error {
+export class OperatorError extends Error {
   readonly code: OperatorErrorCode;
   readonly candidates: readonly string[] | undefined;
 
@@ -56,7 +57,7 @@ class OperatorError extends Error {
   }
 }
 
-const fail = (io: CliIo, json: boolean, command: string, error: OperatorError): number => {
+export const fail = (io: CliIo, json: boolean, command: string, error: OperatorError): number => {
   if (json) {
     io.writeErr(
       `${JSON.stringify({
@@ -89,7 +90,7 @@ const fail = (io: CliIo, json: boolean, command: string, error: OperatorError): 
   }
 };
 
-const asOperatorError = (error: unknown, fallback: string): OperatorError => {
+export const asOperatorError = (error: unknown, fallback: string): OperatorError => {
   if (error instanceof OperatorError) return error;
   if (typeof error === 'object' && error !== null && 'code' in error) {
     const code = error.code;
@@ -201,7 +202,7 @@ const isInside = (root: string, target: string): boolean => {
   );
 };
 
-const canonicalProject = async (raw: string): Promise<string> => {
+export const canonicalProject = async (raw: string): Promise<string> => {
   if (!path.isAbsolute(raw)) {
     throw new OperatorError('invalid-input', 'project path must be absolute');
   }
@@ -226,7 +227,7 @@ const canonicalProject = async (raw: string): Promise<string> => {
   }
 };
 
-const stateRoot = (project: string): string => path.join(project, STATE_DIRECTORY);
+export const stateRoot = (project: string): string => path.join(project, STATE_DIRECTORY);
 
 const listDirectories = async (directory: string): Promise<readonly string[]> => {
   let entries;
@@ -244,7 +245,7 @@ const listDirectories = async (directory: string): Promise<readonly string[]> =>
 };
 
 type TargetKind = 'run' | 'goal';
-interface Target {
+export interface Target {
   readonly kind: TargetKind;
   readonly id: string;
 }
@@ -258,7 +259,7 @@ const assertOptionalStateDirectory = async (project: string, directory: string):
   }
 };
 
-const listTargets = async (project: string): Promise<readonly Target[]> => {
+export const listTargets = async (project: string): Promise<readonly Target[]> => {
   const root = stateRoot(project);
   await assertOptionalStateDirectory(project, root);
   await assertOptionalStateDirectory(project, path.join(root, RUNS_DIRECTORY));
@@ -396,12 +397,13 @@ interface LockStatus {
   readonly expiresAt: string;
 }
 
-interface RunOperatorStatus {
+export interface RunOperatorStatus {
   readonly schemaVersion: 1;
   readonly kind: 'run';
   readonly runId: string;
   readonly status: RunStatus;
   readonly planRevision: number;
+  readonly createdAt?: string;
   readonly snapshot: {
     readonly revision: number;
     readonly lastEventHash: string;
@@ -425,7 +427,7 @@ interface RunOperatorStatus {
   readonly warnings: readonly string[];
 }
 
-const readRunStatus = async (project: string, runId: string): Promise<RunOperatorStatus> => {
+export const readRunStatus = async (project: string, runId: string): Promise<RunOperatorStatus> => {
   const runDirectory = await safeDirectory(
     project,
     path.join(stateRoot(project), RUNS_DIRECTORY, runId),
@@ -518,6 +520,7 @@ const readRunStatus = async (project: string, runId: string): Promise<RunOperato
     runId,
     status,
     planRevision: snapshot.run?.planRevision ?? 0,
+    ...(snapshot.run?.createdAt === undefined ? {} : { createdAt: snapshot.run.createdAt }),
     snapshot: {
       revision: snapshot.revision,
       lastEventHash: snapshot.lastEventHash,
@@ -533,7 +536,7 @@ const readRunStatus = async (project: string, runId: string): Promise<RunOperato
   };
 };
 
-interface GoalOperatorStatus extends GoalStatusView {
+export interface GoalOperatorStatus extends GoalStatusView {
   readonly schemaVersion: 1;
   readonly kind: 'goal';
   readonly runId: string;
@@ -543,7 +546,10 @@ interface GoalOperatorStatus extends GoalStatusView {
   readonly verified: true;
 }
 
-const readGoalStatus = async (project: string, goalId: string): Promise<GoalOperatorStatus> => {
+export const readGoalStatus = async (
+  project: string,
+  goalId: string,
+): Promise<GoalOperatorStatus> => {
   const artifacts = goalArtifacts(project, goalId);
   await safeDirectory(project, artifacts.directory);
   const recordText = await readStateText(artifacts.recordPath, 'goal record');
@@ -900,6 +906,7 @@ const cancelCommand = async (args: readonly string[], io: CliIo): Promise<number
         requestedBy: 'dk-cli',
         ...(reason === undefined ? {} : { reason }),
       }));
+    const settled = await settleCancelledRun(project, target.id);
     const document: CancelDocument = {
       schemaVersion: 1,
       kind: 'cancel',
@@ -909,7 +916,9 @@ const cancelCommand = async (args: readonly string[], io: CliIo): Promise<number
       idempotent,
       workersStopped: 0,
       mutated: !idempotent,
-      note: 'durable stop intent recorded; the owning runtime must settle active workers',
+      note: settled
+        ? 'the run is cancelled and its sessions no longer continue it'
+        : 'durable stop intent recorded; the owning runtime must settle active workers',
     };
     if (parsed.json) {
       io.writeOut(`${JSON.stringify(document, null, 2)}\n`);
@@ -930,53 +939,6 @@ const cancelCommand = async (args: readonly string[], io: CliIo): Promise<number
   }
 };
 
-const teamCommand = async (args: readonly string[], io: CliIo): Promise<number> => {
-  const parsed = parseOptions(args, new Set(['--project']), new Set(['--json', '--help']));
-  if ('help' in parsed) {
-    io.writeOut(
-      [
-        'Usage: dk team status|start|resume|shutdown [--project <absolute-path>] [--json]',
-        '',
-        'The live worker lane is gated by the T032 runtime. These commands are read-only and',
-        'report the blocker without starting or stopping a worker.',
-        '',
-      ].join('\n'),
-    );
-    return 0;
-  }
-  if ('error' in parsed) {
-    return fail(
-      io,
-      args.includes('--json'),
-      'team',
-      new OperatorError('invalid-input', parsed.error),
-    );
-  }
-  const action = parsed.positionals[0];
-  if (action === undefined || !['status', 'start', 'resume', 'shutdown'].includes(action)) {
-    return fail(io, parsed.json, 'team', new OperatorError('invalid-input', 'unknown team action'));
-  }
-  try {
-    await canonicalProject(parsed.project);
-  } catch (error) {
-    return fail(io, parsed.json, 'team', asOperatorError(error, 'project path is invalid'));
-  }
-  const document = {
-    schemaVersion: 1,
-    kind: 'team',
-    action,
-    status: 'blocked',
-    blockers: ['the live worker runtime is blocked by T032'],
-    mutated: false,
-  };
-  if (parsed.json) {
-    io.writeOut(`${JSON.stringify(document, null, 2)}\n`);
-  } else {
-    io.writeOut(`team ${action}: blocked (live worker runtime is T032)\n`);
-  }
-  return 3;
-};
-
 const goalCommand = async (args: readonly string[], io: CliIo): Promise<number> => {
   const parsed = parseOptions(
     args,
@@ -989,8 +951,7 @@ const goalCommand = async (args: readonly string[], io: CliIo): Promise<number> 
       [
         'Usage: dk goal status [goal-id] [--project <absolute-path>] [--json]',
         '',
-        'Read a verified goal status. Goal creation, steering and checkpoints use the typed core',
-        'API; the CLI does not accept an unvalidated free-form mutation payload.',
+        'Read a verified goal status. "dk --help" lists the commands that change a goal.',
         '',
       ].join('\n'),
     );
@@ -1013,10 +974,7 @@ const goalCommand = async (args: readonly string[], io: CliIo): Promise<number> 
       io,
       parsed.json,
       'goal',
-      new OperatorError(
-        'blocked',
-        'goal mutations require the typed core API; only read-only status is wired',
-      ),
+      new OperatorError('invalid-input', `unknown goal action ${action}`),
     );
   }
   if (parsed.goal !== undefined && parsed.positionals.length > 1) {
@@ -1049,8 +1007,6 @@ export const operatorCommand = async (
       return resumeCommand(argv.slice(1), io);
     case 'cancel':
       return cancelCommand(argv.slice(1), io);
-    case 'team':
-      return teamCommand(argv.slice(1), io);
     case 'goal':
     case 'ultragoal':
       return goalCommand(argv.slice(1), io);

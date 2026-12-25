@@ -16,7 +16,14 @@ describe('live adapter helpers (notifications, perf probe, visual runner)', () =
       at: '2026-12-25T08:00:00.000Z',
     };
     const missing = await sendNotification(
-      { enabled: true, channel: 'webhook', secretEnvRef: 'DK_TEST_HOOK', maxRetries: 1, timeoutMs: 2000, rateLimitPerMinute: 10 },
+      {
+        enabled: true,
+        channel: 'webhook',
+        secretEnvRef: 'DK_TEST_HOOK',
+        maxRetries: 1,
+        timeoutMs: 2000,
+        rateLimitPerMinute: 10,
+      },
       event,
       { seenEventIds: new Set(), recentDeliveryTimestampsMs: [] },
       { env: {} },
@@ -25,7 +32,14 @@ describe('live adapter helpers (notifications, perf probe, visual runner)', () =
 
     let capturedBody = '';
     const ok = await sendNotification(
-      { enabled: true, channel: 'discord', secretEnvRef: 'DK_TEST_HOOK', maxRetries: 1, timeoutMs: 2000, rateLimitPerMinute: 10 },
+      {
+        enabled: true,
+        channel: 'discord',
+        secretEnvRef: 'DK_TEST_HOOK',
+        maxRetries: 1,
+        timeoutMs: 2000,
+        rateLimitPerMinute: 10,
+      },
       event,
       { seenEventIds: new Set(), recentDeliveryTimestampsMs: [] },
       {
@@ -54,7 +68,9 @@ describe('live adapter helpers (notifications, perf probe, visual runner)', () =
   });
 
   it('reports blocked cleanly when optional Playwright is absent', async () => {
-    const probe = await probePlaywrightAvailability(() => Promise.reject(new Error('not installed')));
+    const probe = await probePlaywrightAvailability(() =>
+      Promise.reject(new Error('not installed')),
+    );
     expect(probe.available).toBe(false);
     expect(probe.status).toBe('blocked');
   });

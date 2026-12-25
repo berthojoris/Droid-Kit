@@ -24,7 +24,7 @@
 
 ## Ringkasan Fitur
 
-- **Plugin native ter-generate (`plugins/droidkit/` — 79 file):**
+- **Plugin native ter-generate (`plugins/droidkit/` — 80 file):**
   - **26 slash command `/dk-*`** dan skill terkait tanpa tabrakan nama lintas surface.
   - **18 native role droids** dengan batas tool ketat (`read-only` tidak pernah mendapat `Edit`, `Write`, atau `Execute`).
   - **9 lifecycle hook registrations** (`hooks/hooks.json`) dengan runtime continuation bridge bebas dependensi (`hooks/dk-hook.mjs`).
@@ -70,7 +70,7 @@ Prasyarat: **Node.js >= 24.0.0**, **pnpm 11.24.0**, **Git**, dan **Factory Droid
 # 1. Install dependensi terkunci
 pnpm install --frozen-lockfile
 
-# 2. Build seluruh workspace & generate bundle plugin (79 file)
+# 2. Build seluruh workspace & generate bundle plugin (80 file)
 pnpm build
 
 # 3. Verifikasi tipe, lint, bundle plugin, manifest & allowlist packaging
@@ -82,6 +82,21 @@ node scripts/pack.mjs --dry-run
 
 # 4. Jalankan pengujian
 pnpm test -- --maxWorkers=4
+```
+
+Pasang plugin dari clone ini (nama marketplace adalah nama foldernya):
+
+```sh
+droid plugin marketplace add <path-ke-repo>
+droid plugin install droidkit@<nama-folder> --scope project
+```
+
+Instalasi ini membuat `.factory/settings.json` di proyek. Commit atau abaikan file itu dulu, karena `goal create` dan `autopilot` menolak checkout yang tidak bersih.
+
+Uji live opt-in (butuh `droid login` dan memakai kredit model):
+
+```sh
+DK_LIVE_SMOKE=1 node scripts/e2e-live.mjs
 ```
 
 Pengujian Git worktree riil (opt-in):
@@ -119,7 +134,7 @@ Semua command memakai prefix `/dk-*` (ADR-006) agar tidak bentrok dengan perinta
 | --- | --- |
 | `/dk-ultragoal` | Mengeksekusi DAG goal milik DroidKit (`.dk/goals/`) dengan revisi immutable, checkpoint berbasis bukti lulus, dan final gate ketat (cleanup, verifikasi pasca-cleanup, review kode & arsitektur independen). |
 | `/dk-autopilot` | Mengorkestrasi rantai wajib **Deep Interview → Ralplan → Ultragoal → QA** dengan replan terbatas bila bukti QA membatalkan rencana. |
-| `/dk-team` | Mengoordinasikan worker paralel terbatas (default 3, maks 8) dengan write scope terpisah, Git worktree terisolasi, lease fencing, dan integrasi serial oleh leader. *(Live multi-worker lane masih menunggu T004/T032).* |
+| `/dk-team` | Mengoordinasikan worker paralel terbatas (default 3, maks 8) dengan write scope terpisah, Git worktree terisolasi, lease fencing, dan integrasi serial oleh leader. |
 | `/dk-cancel` | Mencatat stop intent permanen (`dk cancel <run-id>`) dan mencegah hook Stop me-relaunch workflow tanpa mematikan proses lain yang tidak dimiliki. |
 
 ### C. Kualitas, Review & Desain
@@ -217,6 +232,22 @@ dk supervision [--project <path>] [--json]  # Scan read-only terbatas satu repo
 dk plan card --project <abs-path> --plan <plan-id> [--require-approved] [--json]
 ```
 
+### Workflow (dipanggil oleh skill)
+
+```sh
+dk run start [--session <id>]
+dk interview start|answer|finalize --run <id> --input <file>
+dk plan create --run <id> --input <file>
+dk ralplan start|review|run|revise --plan <id>
+dk goal create|start|finish|steer|close
+
+# Menjalankan sesi Droid terpisah dan memakai kredit model
+dk team run --run <id> --workers 2
+dk ultraqa run --run <id> --input <file> [--repair]
+dk code-review run --base <ref>
+dk autopilot run --run <id> --interview <id> --checks <file>
+```
+
 ### 3. Mission Runner (Batch Prompt Berurutan)
 
 ```sh
@@ -283,7 +314,7 @@ dk workstreams [--enabled] [--org-allowed] [--consent] [--json]
 
 ## Server MCP Stdio Opsional
 
-`packages/mcp/dist/server.js` menyediakan server MCP JSON-RPC 2.0 **read-only** yang **mati secara default** dan hanya melayani 3 tool sempit (`omd_list_runs`, `omd_get_run_status`, `omd_get_state_file` di dalam `.dk/`):
+`packages/mcp/dist/server.js` menyediakan server MCP JSON-RPC 2.0 **read-only** yang **mati secara default** dan hanya melayani 3 tool sempit (`dk_list_runs`, `dk_get_run_status`, `dk_get_state_file` di dalam `.dk/`):
 
 ```sh
 node packages/mcp/dist/server.js --enabled --project /path/ke/repo
@@ -322,12 +353,17 @@ Perintah lama dipetakan tanpa pernah mengeksekusi runtime lama secara otomatis:
 
 ## Status & Keterbatasan Saat Ini
 
-- **Siap dipakai secara lokal:** seluruh 26 slash command `/dk-*`, 18 role droids, core engine (M1/M3/M5/M6), companion CLI, `dk mission` live `exec` (memakai `droid login`), `scripts/pack.mjs`, dan threat tests sudah terverifikasi.
-- **Item `BLOCKED` yang menunggu lingkungan/otorisasi eksternal** (dicatat lengkap di [TASK.md](TASK.md#deferred-external--live-follow-ups-2026-12-25)):
-  1. **Live `dk team` multi-worker & `SubagentStop` hook (`T004`, `T032`):** menunggu kebijakan tool `Task` dan uji host Linux/macOS.
-  2. **Live Playwright screenshot-diff (`T041`):** membutuhkan instalasi Playwright eksplisit oleh pengguna.
-  3. **Live SDK smoke (`T003`, `T015`):** hanya jika memilih `--backend sdk` dengan `FACTORY_API_KEY`.
-  4. **Hosted CI & live E2E pilot (`T058`, `T059`, `T062`, `T064`, `T065`, `T066`):** Windows 11 & WSL2 Ubuntu lokal sudah hijau; menunggu runner `macos-latest`/`windows-latest` di GitHub Actions dan persetujuan publish rilis.
+Setiap fitur punya satu dari tiga status. Rincian, bukti, dan batasannya ada di [docs/STATUS.md](docs/STATUS.md).
+
+| Status | Arti | Fitur |
+| --- | --- | --- |
+| `LIVE` | Sudah dijalankan dengan Droid CLI asli | deep-interview, plan, ralplan, ultragoal, team, autopilot, ultraqa, code-review, cancel |
+| `WIRED` | Bisa dipanggil lewat `dk` dan diuji dengan Git serta file asli, tetapi belum dengan Droid asli | setup, doctor, status, hud, wiki, mission, session, git-master, ask, notifications, migrate |
+| `CORE` | Engine diuji, tetapi skill-nya baru berupa instruksi dan belum memanggil engine itu | autoresearch, best-practice-research, analyze, ai-slop-cleaner, design, visual-ralph, performance-goal, skill |
+
+- **Fitur baru dibekukan.** Yang diterima hanya perbaikan bug dan pekerjaan yang menaikkan status fitur yang sudah ada.
+- Uji live hanya dilakukan di Windows 11. macOS dan runner GitHub Actions belum terbukti.
+- Worker lewat SDK dan tool `Task` native tetap terblokir; `dk` memakai `droid exec`.
 
 ---
 
@@ -341,6 +377,7 @@ Perintah lama dipetakan tanpa pernah mengeksekusi runtime lama secara otomatis:
 | [PLAN.md](PLAN.md) | Milestone gates & strategi sequencing |
 | [TASK.md](TASK.md) | Backlog T001–T066, bukti verifikasi & catatan deferred follow-up |
 | [DESIGN.md](DESIGN.md) | Kontrak desain produk, interaksi & aksesibilitas |
+| [docs/STATUS.md](docs/STATUS.md) | Status `CORE`/`WIRED`/`LIVE`, bukti & batasan |
 | [docs/PARITY_MATRIX.md](docs/PARITY_MATRIX.md) | Matriks paritas catalog OMX v0.28.5 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Batas modul, state machine & desain penyimpanan |
 | [docs/WORKFLOWS.md](docs/WORKFLOWS.md) | Spesifikasi perilaku tiap workflow (W01–W15) |

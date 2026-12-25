@@ -48,7 +48,11 @@ export const evaluateVisualIteration = (input: VisualEvaluationInput): VisualEva
     });
   }
 
-  if (!reference.approved || reference.approvedBy === undefined || reference.approvedAt === undefined) {
+  if (
+    !reference.approved ||
+    reference.approvedBy === undefined ||
+    reference.approvedAt === undefined
+  ) {
     reasons.push('reference is not approved with owner consent metadata');
     return visualEvaluationResultSchema.parse({
       referenceId: reference.referenceId,
@@ -229,7 +233,7 @@ allowed-tools:
   - Glob
   - LS
   - Execute
-  - Write
+  - Create
   - Edit
 ---
 

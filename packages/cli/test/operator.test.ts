@@ -540,27 +540,15 @@ describe('dk operator CLI', () => {
     expect(JSON.parse(completed.stderr())).toMatchObject({ error: { code: 'blocked' } });
   });
 
-  it('keeps team mutations and untyped goal mutations blocked', async () => {
+  it('rejects unknown workflow actions and a goal without its input', async () => {
     const root = await tempRoot();
     const team = capture();
-    await expect(run(['team', 'status', '--project', root, '--json'], team.io)).resolves.toBe(3);
-    expect(JSON.parse(team.stdout())).toMatchObject({
-      kind: 'team',
-      action: 'status',
-      status: 'blocked',
-      mutated: false,
-    });
-
-    const start = capture();
-    await expect(run(['team', 'start', '--project', root], start.io)).resolves.toBe(3);
-    expect(start.stdout()).toContain('blocked');
+    await expect(run(['team', 'dance', '--project', root], team.io)).resolves.toBe(2);
+    expect(JSON.parse(team.stderr())).toMatchObject({ error: { code: 'invalid-input' } });
 
     const goal = capture();
-    await expect(run(['goal', 'create', '--project', root, '--json'], goal.io)).resolves.toBe(3);
-    expect(JSON.parse(goal.stderr())).toMatchObject({ error: { code: 'blocked' } });
-
-    const unknown = capture();
-    await expect(run(['team', 'dance', '--project', root], unknown.io)).resolves.toBe(2);
+    await expect(run(['goal', 'create', '--project', root, '--json'], goal.io)).resolves.toBe(2);
+    expect(JSON.parse(goal.stderr())).toMatchObject({ error: { code: 'invalid-input' } });
   });
 
   it('rejects a non-file state path instead of reading through it', async () => {
@@ -622,11 +610,11 @@ describe('dk operator CLI', () => {
       error: { code: 'invalid-input' },
     });
 
-    const badTeamProject = capture();
+    const badProject = capture();
     await expect(
-      run(['team', 'status', '--project', path.join(root, 'missing'), '--json'], badTeamProject.io),
+      run(['run', 'start', '--project', path.join(root, 'missing')], badProject.io),
     ).resolves.toBe(2);
-    expect(JSON.parse(badTeamProject.stderr())).toMatchObject({
+    expect(JSON.parse(badProject.stderr())).toMatchObject({
       error: { code: 'invalid-input' },
     });
 

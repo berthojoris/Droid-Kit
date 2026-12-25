@@ -48,10 +48,7 @@ export const validateSparkshellRequest = (
   }
   const cmd = (parsed.data.argv[0] ?? '').toLowerCase();
   const second = parsed.data.argv[1]?.toLowerCase();
-  if (
-    (cmd === 'sh' || cmd === 'bash' || cmd === 'zsh') &&
-    (second === '-c' || second === '-lc')
-  ) {
+  if ((cmd === 'sh' || cmd === 'bash' || cmd === 'zsh') && (second === '-c' || second === '-lc')) {
     return { valid: false, reason: 'raw shell evaluation is forbidden; pass direct argv' };
   }
   if (cmd === 'cmd' && (second === '/c' || second === '/k')) {
@@ -98,7 +95,12 @@ export const parseTypeScriptDiagnostics = (
       const lineStr = fileMatch[2];
       const code = fileMatch[5];
       const message = fileMatch[6];
-      if (file !== undefined && lineStr !== undefined && code !== undefined && message !== undefined) {
+      if (
+        file !== undefined &&
+        lineStr !== undefined &&
+        code !== undefined &&
+        message !== undefined
+      ) {
         diagnostics.push({
           file,
           line: Number.parseInt(lineStr, 10),
@@ -131,7 +133,8 @@ export const parseTypeScriptDiagnostics = (
       errorCount: 0,
       warningCount: 0,
       diagnostics: [],
-      rawMessage: output.trim().slice(0, 500) || `compiler failed with exit code ${String(exitCode)}`,
+      rawMessage:
+        output.trim().slice(0, 500) || `compiler failed with exit code ${String(exitCode)}`,
     });
   }
 

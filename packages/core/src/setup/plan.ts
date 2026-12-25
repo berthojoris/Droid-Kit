@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { DEFAULT_CONFIG, SCHEMA_VERSION, omdConfigSchema } from '../domain/index.js';
+import { DEFAULT_CONFIG, SCHEMA_VERSION, dkConfigSchema } from '../domain/index.js';
 import { assertPathInside, realPathInside } from '../platform/paths.js';
 import { canonicalJson, sha256Hex } from '../state/canonical.js';
 
@@ -185,7 +185,7 @@ const assertValidSettings = (settingsPath: string, raw: string): void => {
       reason: 'settings-invalid',
     });
   }
-  if (!omdConfigSchema.safeParse(parsed).success) {
+  if (!dkConfigSchema.safeParse(parsed).success) {
     throw new SetupError('conflict', `${settingsPath}: settings do not match the DroidKit schema`, {
       path: settingsPath,
       reason: 'settings-invalid',

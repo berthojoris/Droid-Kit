@@ -6,7 +6,7 @@
   "projectRoot": "/work/dk-project",
   "gitCommonDir": "/work/dk-project/.git",
   "worktreePath": "/work/dk-project/.dk/worktrees/t007-domain-schemas",
-  "stateRoot": "/work/dk-project/.omd",
+  "stateRoot": "/work/dk-project/.dk",
   "createdAt": "2024-05-01T10:00:00Z",
   "updatedAt": "2024-05-01T10:15:30Z"
 }

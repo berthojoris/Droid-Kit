@@ -51,6 +51,10 @@ export const generatedPluginBundleSchema = z
 
 export const pluginBundleInputSchema = z.strictObject({
   version: z.string().regex(SEMVER_PATTERN, 'expected a semver plugin version').default('0.0.0'),
+  /** The bundled `dk` CLI: one ES module that imports only Node built-ins. */
+  runtimeSource: z.string().startsWith('#!/usr/bin/env node\n'),
+  /** Licenses of the third-party code inlined into the runtime. */
+  thirdPartyNotices: z.string().min(1),
 });
 export type PluginBundleInput = z.input<typeof pluginBundleInputSchema>;
 
@@ -114,53 +118,29 @@ const hookConfig = (): string =>
     ),
   );
 
-const runtimeScript = (version: string): string => `#!/usr/bin/env node
-import { readFile } from 'node:fs/promises';
-
-const catalog = JSON.parse(
-  await readFile(new URL('./catalog.json', import.meta.url), 'utf8'),
-);
-const args = process.argv.slice(2);
-const command = args[0];
-
-if (command === '--version' || command === 'version') {
-  process.stdout.write('${version}\\n');
-} else if (command === 'catalog' || command === '--catalog') {
-  process.stdout.write(JSON.stringify(catalog, null, 2) + '\\n');
-} else if (command === '--help' || command === 'help' || command === undefined) {
-  process.stdout.write(
-    'dk runtime ${version}\\n' +
-      'Usage: node runtime/dk.mjs <version|catalog>\\n' +
-      'This plugin runtime exposes generated metadata only; use the dk CLI for operator actions.\\n',
-  );
-} else {
-  process.stderr.write('unknown dk runtime command: ' + command + '\\n');
-  process.exitCode = 2;
-}
-`;
+/** Machine-readable list of the roles and commands this build ships. */
+export const pluginCatalog = (version: string) => ({
+  name: PLUGIN_NAME,
+  version,
+  roles: ROLE_CATALOG.map((role) => ({
+    droidName: role.droidName,
+    omxRole: role.omxRole,
+    role: role.role,
+    displayName: role.displayName,
+    policy: role.policy,
+    tier: role.tier,
+    tools: [...role.allowedTools],
+  })),
+  commands: ['dk-roles', ...WORKFLOW_PLUGIN_SURFACES.map((surface) => surface.commandName)],
+});
 
 /**
  * Pure generator for the distributable native plugin. The returned paths are relative to the
  * plugin root and are validated for traversal and case-insensitive collisions before return.
  */
-export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPluginFile[] => {
+export const generatePluginBundle = (input: PluginBundleInput): GeneratedPluginFile[] => {
   const parsed = pluginBundleInputSchema.parse(input);
   const roles = ROLE_CATALOG;
-  const catalog = {
-    name: PLUGIN_NAME,
-    version: parsed.version,
-    roles: roles.map((role) => ({
-      droidName: role.droidName,
-      omxRole: role.omxRole,
-      role: role.role,
-      displayName: role.displayName,
-      policy: role.policy,
-      tier: role.tier,
-      tools: [...role.allowedTools],
-    })),
-    commands: ['dk-roles', ...WORKFLOW_PLUGIN_SURFACES.map((surface) => surface.commandName)],
-  };
-
   const surfaceFiles: GeneratedPluginFile[] = [];
   for (const surface of WORKFLOW_PLUGIN_SURFACES) {
     surfaceFiles.push({
@@ -184,7 +164,7 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     `- \`hooks/dk-hook.mjs\`: dependency-free bounded Stop/SubagentStop continuation bridge`,
     `- \`output-styles/dk-evidence.md\`: evidence-oriented output style`,
     `- \`output-styles/dk-concise.md\`: concise operator output style`,
-    `- \`runtime/dk.mjs\`: dependency-free metadata runtime`,
+    `- \`runtime/dk.mjs\`: the complete dk CLI in one file, used by the skills`,
   ].join('\n');
 
   const files: GeneratedPluginFile[] = [
@@ -205,7 +185,7 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     },
     {
       path: 'README.md',
-      content: `# DroidKit\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role and workflow catalog. It ships compiled JavaScript\nfor its metadata runtime and does not need TypeScript or a build step on the user machine.\n\n${readmeSurfaceLines}\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
+      content: `# DroidKit\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role and workflow catalog. It ships the\ncompiled \`dk\` CLI at \`runtime/dk.mjs\`, so it needs Node.js 24 or newer but no separate install,\nTypeScript or build step.\n\n${readmeSurfaceLines}\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
     },
     {
       path: 'skills/dk-role-guide/SKILL.md',
@@ -234,11 +214,15 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     },
     {
       path: 'runtime/dk.mjs',
-      content: runtimeScript(parsed.version),
+      content: parsed.runtimeSource,
+    },
+    {
+      path: 'runtime/THIRD_PARTY_NOTICES.md',
+      content: parsed.thirdPartyNotices,
     },
     {
       path: 'runtime/catalog.json',
-      content: json(catalog),
+      content: json(pluginCatalog(parsed.version)),
     },
     ...roles.map((role) => ({
       path: `droids/${role.droidName}.md`,
