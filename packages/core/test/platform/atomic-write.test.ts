@@ -22,7 +22,7 @@ describe('writeFileAtomic', () => {
   let workspace: string;
 
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd atomic '));
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk atomic '));
   });
 
   afterEach(async () => {

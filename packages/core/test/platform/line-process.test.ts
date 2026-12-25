@@ -18,7 +18,7 @@ describe('startLineProcess', () => {
   let workspace: string;
 
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd line process '));
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk line process '));
   });
 
   afterEach(async () => {

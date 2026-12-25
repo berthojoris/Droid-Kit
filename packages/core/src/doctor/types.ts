@@ -76,7 +76,7 @@ const doctorStateSchema = z.strictObject({
 });
 
 export const doctorInputSchema = z.strictObject({
-  /** Scope the operator asked OMD to run in; the installed plugin must match. */
+  /** Scope the operator asked DroidKit to run in; the installed plugin must match. */
   expectedScope: z.enum(['project', 'user']),
   cli: doctorCliSchema,
   engine: doctorEngineSchema,

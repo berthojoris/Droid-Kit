@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { AgentSpec, EngineEvent } from '@omd/core';
+import type { AgentSpec, EngineEvent } from '@droidkit/core';
 
 import { DroidSdkEngine } from '../../src/sdk/engine.js';
 import type {
@@ -138,7 +138,7 @@ const setup = async (
   session: FakeSession;
   spec: AgentSpec;
 }> => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'omd-sdk-adapter-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'dk-sdk-adapter-'));
   temporaryDirectories.push(directory);
   await writeFile(path.join(directory, 'prompt.md'), 'do the task', 'utf8');
   const session = new FakeSession(id, sessionOptions);

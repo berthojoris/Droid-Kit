@@ -12,18 +12,19 @@ import {
   type MissionExecutorPort,
   type MissionInputFormat,
   type MissionStatusView,
-} from '@omd/core';
+} from '@droidkit/core';
 
+import { createDroidExecMissionExecutor } from './mission-exec.js';
 import type { CliIo } from './plan-card.js';
 
 const HELP = [
-  'Usage: omd mission plan [--project <absolute-path>] --file <path> [options]',
-  '       omd mission status [mission-id] [--project <absolute-path>] [--json]',
-  '       omd mission approve <mission-id> [--project <absolute-path>] [--json]',
-  '       omd mission run <mission-id> [--project <absolute-path>] [--dry-run] [--json]',
-  '       omd mission resume <mission-id> [--project <absolute-path>] [--dry-run] [--json]',
-  '       omd mission mark <mission-id> --task <id> --status <status> [--project <absolute-path>] [--json]',
-  '       omd mission rerun <mission-id> --task <id> [--project <absolute-path>] [--json]',
+  'Usage: dk mission plan [--project <absolute-path>] --file <path> [options]',
+  '       dk mission status [mission-id] [--project <absolute-path>] [--json]',
+  '       dk mission approve <mission-id> [--project <absolute-path>] [--json]',
+  '       dk mission run <mission-id> [--project <absolute-path>] [--dry-run] [--json]',
+  '       dk mission resume <mission-id> [--project <absolute-path>] [--dry-run] [--json]',
+  '       dk mission mark <mission-id> --task <id> --status <status> [--project <absolute-path>] [--json]',
+  '       dk mission rerun <mission-id> --task <id> [--project <absolute-path>] [--json]',
   '',
   'Options:',
   '  --file <path>       Markdown checklist or strict JSON mission input',
@@ -35,8 +36,7 @@ const HELP = [
   '  --json              Print structured output',
   '  --help              Show this help',
   '',
-  'Live mission execution requires an engine binding and is blocked until T032;',
-  'planning, status, approval, dry-run, mark and rerun are implemented.',
+  'Uses native `droid exec` (droid login) for live runs; no FACTORY_API_KEY required.',
   '',
 ].join('\n');
 
@@ -184,7 +184,7 @@ const fail = (io: CliIo, json: boolean, error: MissionError): number => {
       })}\n`,
     );
   } else {
-    io.writeErr(`omd mission: ${error.message}\n`);
+    io.writeErr(`dk mission: ${error.message}\n`);
   }
   switch (code) {
     case 'invalid-input':
@@ -351,7 +351,7 @@ const printView = (view: MissionStatusView, json: boolean, io: CliIo): void => {
 const missionCommand = async (args: readonly string[], io: CliIo): Promise<number> => {
   const action = args[0];
   if (action === undefined) {
-    io.writeErr('omd mission: missing action\n');
+    io.writeErr('dk mission: missing action\n');
     return 2;
   }
   if (action === '--help' || action === 'help') {
@@ -364,7 +364,7 @@ const missionCommand = async (args: readonly string[], io: CliIo): Promise<numbe
     return 0;
   }
   if ('error' in parsed) {
-    io.writeErr(`omd mission: ${parsed.error}\n`);
+    io.writeErr(`dk mission: ${parsed.error}\n`);
     return 2;
   }
   if (
@@ -376,7 +376,7 @@ const missionCommand = async (args: readonly string[], io: CliIo): Promise<numbe
     action !== 'mark' &&
     action !== 'rerun'
   ) {
-    io.writeErr('omd mission: unknown action\n');
+    io.writeErr('dk mission: unknown action\n');
     return 2;
   }
   const invalidOptions = validateActionOptions(action, parsed);
@@ -398,7 +398,7 @@ const missionCommand = async (args: readonly string[], io: CliIo): Promise<numbe
       const input = await readInput(project, parsed.file, parsed.format);
       const record = await store.create({
         ...input,
-        ...(parsed.approve ? { approvedBy: 'omd-cli' } : {}),
+        ...(parsed.approve ? { approvedBy: 'dk-cli' } : {}),
       });
       printView(missionStatusView(record), parsed.json, io);
       return 0;
@@ -410,7 +410,7 @@ const missionCommand = async (args: readonly string[], io: CliIo): Promise<numbe
       return 0;
     }
     if (action === 'approve') {
-      const record = await store.approve(id, 'omd-cli');
+      const record = await store.approve(id, 'dk-cli');
       printView(missionStatusView(record), parsed.json, io);
       return 0;
     }
@@ -436,17 +436,16 @@ const missionCommand = async (args: readonly string[], io: CliIo): Promise<numbe
       return 0;
     }
 
-    if (!parsed.dryRun) {
-      throw new MissionError('blocked', 'live mission execution is not bound until T032');
-    }
-    const blocker: MissionExecutorPort = {
-      execute: () =>
-        Promise.reject(new MissionError('blocked', 'live mission execution is not bound yet')),
-    };
-    const runner = new MissionRunner(store, blocker);
-    const result = await runner.run(id, { dryRun: true });
+    const executor: MissionExecutorPort = parsed.dryRun
+      ? {
+          execute: () =>
+            Promise.reject(new MissionError('blocked', 'dry-run never invokes an executor')),
+        }
+      : createDroidExecMissionExecutor();
+    const runner = new MissionRunner(store, executor);
+    const result = await runner.run(id, { dryRun: parsed.dryRun });
     printRun(result, parsed.json, io);
-    return 0;
+    return result.status === 'completed' || parsed.dryRun ? 0 : 1;
   } catch (error) {
     return fail(io, parsed.json, asMissionError(error, 'mission command failed'));
   }

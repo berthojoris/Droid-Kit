@@ -37,7 +37,7 @@ const EXCERPT = SOURCE_LINES.slice(1, 4).join('\n');
 
 const roots: string[] = [];
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-analyze-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-analyze-'));
   roots.push(root);
   return root;
 };
@@ -319,8 +319,8 @@ describe('repository analysis', () => {
     const junctionRoot = await tempRoot();
     await seedSource(junctionRoot);
     const junctionOutside = await tempRoot();
-    await mkdir(path.join(junctionRoot, '.omd'));
-    await symlink(junctionOutside, path.join(junctionRoot, '.omd', 'analysis'), 'junction');
+    await mkdir(path.join(junctionRoot, '.dk'));
+    await symlink(junctionOutside, path.join(junctionRoot, '.dk', 'analysis'), 'junction');
     const created = create();
     await expectAnalysisError(
       () => new NodeAnalysisStore(junctionRoot).save(created.artifact, created.markdown),

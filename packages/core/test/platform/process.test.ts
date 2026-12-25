@@ -29,7 +29,7 @@ describe('runProcess', () => {
   };
 
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd process '));
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk process '));
   });
 
   afterEach(async () => {
@@ -86,9 +86,9 @@ describe('runProcess', () => {
     const result = await runProcess(
       {
         command: NODE,
-        args: ['-e', 'process.stdout.write(process.env.OMD_SECRET ?? "missing")'],
+        args: ['-e', 'process.stdout.write(process.env.DK_SECRET ?? "missing")'],
         cwd: workspace,
-        env: { PATH: process.env['PATH'], OMD_SECRET: 'leaked' },
+        env: { PATH: process.env['PATH'], DK_SECRET: 'leaked' },
         envAllowlist: ['PATH'],
       },
       { spawn: spySpawn },
@@ -102,10 +102,10 @@ describe('runProcess', () => {
   it('passes only allowlisted variables that exist', async () => {
     const result = await runProcess({
       command: NODE,
-      args: ['-e', 'process.stdout.write(process.env.OMD_SECRET ?? "missing")'],
+      args: ['-e', 'process.stdout.write(process.env.DK_SECRET ?? "missing")'],
       cwd: workspace,
-      env: { OMD_SECRET: 'visible' },
-      envAllowlist: ['OMD_SECRET', 'OMD_ABSENT'],
+      env: { DK_SECRET: 'visible' },
+      envAllowlist: ['DK_SECRET', 'DK_ABSENT'],
     });
 
     expect(result.stdout).toBe('visible');

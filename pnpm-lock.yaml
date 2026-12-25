@@ -35,10 +35,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@omd/core':
+      '@droidkit/core':
         specifier: workspace:*
         version: link:../core
-      '@omd/droid-adapter':
+      '@droidkit/droid-adapter':
         specifier: workspace:*
         version: link:../droid-adapter
 
@@ -50,19 +50,19 @@ importers:
 
   packages/droid-adapter:
     dependencies:
+      '@droidkit/core':
+        specifier: workspace:*
+        version: link:../core
       '@factory/droid-sdk':
         specifier: 0.12.0
         version: 0.12.0
-      '@omd/core':
-        specifier: workspace:*
-        version: link:../core
       zod:
         specifier: 4.6.7
         version: 4.6.7
 
   packages/mcp:
     dependencies:
-      '@omd/core':
+      '@droidkit/core':
         specifier: workspace:*
         version: link:../core
 

@@ -186,7 +186,7 @@ const assertValidSettings = (settingsPath: string, raw: string): void => {
     });
   }
   if (!omdConfigSchema.safeParse(parsed).success) {
-    throw new SetupError('conflict', `${settingsPath}: settings do not match the OMD schema`, {
+    throw new SetupError('conflict', `${settingsPath}: settings do not match the DroidKit schema`, {
       path: settingsPath,
       reason: 'settings-invalid',
     });
@@ -289,7 +289,7 @@ const planAgents = async (
       action: {
         kind: 'append-agents-block',
         path: paths.agentsPath,
-        summary: 'create AGENTS.md with the Oh My Droid managed block',
+        summary: 'create AGENTS.md with the DroidKit managed block',
       },
       blockHash: renderedHash,
       layout: { createdFile: true, separatorBefore: 0, newline },
@@ -329,7 +329,7 @@ const planAgents = async (
       action: {
         kind: 'append-agents-block',
         path: paths.agentsPath,
-        summary: 'append the Oh My Droid managed block to the existing AGENTS.md',
+        summary: 'append the DroidKit managed block to the existing AGENTS.md',
         backupPath,
       },
       blockHash: renderedHash,
@@ -343,7 +343,7 @@ const planAgents = async (
   if (ownedHash !== undefined && currentHash !== ownedHash) {
     throw new SetupError(
       'conflict',
-      `${paths.agentsPath}: the Oh My Droid managed block was edited outside setup`,
+      `${paths.agentsPath}: the DroidKit managed block was edited outside setup`,
       { path: paths.agentsPath, reason: 'managed-block-modified' },
     );
   }
@@ -356,7 +356,7 @@ const planAgents = async (
   }
   if (!mergeEnabled || currentHash === renderedHash) {
     return preserve(
-      'existing Oh My Droid managed block is current',
+      'existing DroidKit managed block is current',
       currentHash,
       ownedLayout ?? { createdFile: false, separatorBefore: 0, newline },
     );
@@ -368,7 +368,7 @@ const planAgents = async (
     action: {
       kind: 'update-agents-block',
       path: paths.agentsPath,
-      summary: 'replace the owned Oh My Droid managed block with the current version',
+      summary: 'replace the owned DroidKit managed block with the current version',
       backupPath,
     },
     blockHash: renderedHash,
@@ -464,13 +464,13 @@ export const planSetup = async (options: SetupOptions): Promise<SetupPlan> => {
     actions.push({
       kind: 'create-settings',
       path: paths.settingsPath,
-      summary: 'create .omd/settings.json with documented defaults',
+      summary: 'create .dk/settings.json with documented defaults',
     });
   } else {
     actions.push({
       kind: 'preserve-settings',
       path: paths.settingsPath,
-      summary: 'existing OMD settings are valid and will be preserved',
+      summary: 'existing DroidKit settings are valid and will be preserved',
     });
   }
 

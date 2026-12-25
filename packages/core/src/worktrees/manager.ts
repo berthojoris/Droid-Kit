@@ -29,7 +29,7 @@ import {
 
 export interface WorktreeManagerOptions {
   readonly git: GitPort;
-  /** Must resolve inside the repository root; defaults to `<repository>/.omd/worktrees`. */
+  /** Must resolve inside the repository root; defaults to `<repository>/.dk/worktrees`. */
   readonly worktreeRoot?: string;
   readonly clock?: Clock;
   readonly newWorktreeId?: () => string;
@@ -146,7 +146,7 @@ export class WorktreeManager {
     if (dirty.length > 0) {
       throw new WorktreeError(
         'dirty-base',
-        `the base checkout has ${String(dirty.length)} changed path(s); OMD will not stash or reset them`,
+        `the base checkout has ${String(dirty.length)} changed path(s); DroidKit will not stash or reset them`,
       );
     }
 
@@ -385,18 +385,18 @@ export class WorktreeManager {
   private ownedStatePrefix(repositoryRoot: string): string | undefined {
     const requested =
       this.configuredRoot === undefined
-        ? path.join(repositoryRoot, '.omd', 'worktrees')
+        ? path.join(repositoryRoot, '.dk', 'worktrees')
         : this.configuredRoot;
     const relative = path.relative(repositoryRoot, requested).replaceAll('\\', '/');
     if (relative.length === 0 || relative === '..' || relative.startsWith('../')) return undefined;
     const first = relative.split('/')[0];
-    return first === '.omd' ? '.omd' : relative;
+    return first === '.dk' ? '.dk' : relative;
   }
 
   private async ensureRoot(repositoryRoot: string, create = true): Promise<string> {
     const requested =
       this.configuredRoot === undefined
-        ? path.join(repositoryRoot, '.omd', 'worktrees')
+        ? path.join(repositoryRoot, '.dk', 'worktrees')
         : this.configuredRoot;
     try {
       assertPathInside(repositoryRoot, requested);

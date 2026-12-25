@@ -168,7 +168,7 @@ const context = (root = workspace): RunContext =>
 
 describe('UltraQa', () => {
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd ultraqa '));
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk ultraqa '));
   });
 
   afterEach(async () => {

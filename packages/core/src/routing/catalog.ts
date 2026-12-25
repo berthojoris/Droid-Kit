@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { Effort } from '../domain/index.js';
 
-/** Effort values a native model may advertise; OMD only requests the domain subset. */
+/** Effort values a native model may advertise; DroidKit only requests the domain subset. */
 export const HOST_EFFORTS = [
   'none',
   'off',

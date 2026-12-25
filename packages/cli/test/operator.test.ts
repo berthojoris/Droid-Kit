@@ -26,7 +26,7 @@ import {
   type GoalRecord,
   type PlanCard,
   type Reviewer,
-} from '@omd/core';
+} from '@droidkit/core';
 
 import { run, type CliIo } from '../src/index.js';
 
@@ -43,7 +43,7 @@ const LEADER: Reviewer = { identity: 'leader-cli', sessionId: 'sess-leader-cli' 
 const roots: string[] = [];
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-cli-operator-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-cli-operator-'));
   roots.push(root);
   return root;
 };
@@ -123,7 +123,7 @@ const seedRun = async (
     readonly snapshotText?: string;
   } = {},
 ): Promise<string> => {
-  const directory = path.join(root, '.omd', 'runs', runId);
+  const directory = path.join(root, '.dk', 'runs', runId);
   await mkdir(directory, { recursive: true });
   const task = {
     ...(taskFor(runId, NOW.toISOString()) as Record<string, unknown>),
@@ -177,9 +177,9 @@ const loadCard = async (): Promise<PlanCard> => {
 
 const seedGoal = async (root: string): Promise<GoalRecord> => {
   const card = await loadCard();
-  await mkdir(path.join(root, '.omd', 'runs', card.plan.runId), { recursive: true });
+  await mkdir(path.join(root, '.dk', 'runs', card.plan.runId), { recursive: true });
   const registry = new EvidenceRegistry({
-    root: path.join(root, '.omd', 'runs', card.plan.runId),
+    root: path.join(root, '.dk', 'runs', card.plan.runId),
     artifactRoot: root,
     fs: new NodeEvidenceFs(),
   });
@@ -219,7 +219,7 @@ const cancelStore = (directory: string, runId: string): RunCancelStore =>
     clock: { now: () => NOW },
   });
 
-describe('omd operator CLI', () => {
+describe('dk operator CLI', () => {
   it('prints run status as JSON and human text without mutating state', async () => {
     const root = await tempRoot();
     await seedRun(root, RUN_A, {
@@ -359,7 +359,7 @@ describe('omd operator CLI', () => {
     const created = await seedGoal(root);
     const card = await loadCard();
     const registry = new EvidenceRegistry({
-      root: path.join(root, '.omd', 'runs', card.plan.runId),
+      root: path.join(root, '.dk', 'runs', card.plan.runId),
       artifactRoot: root,
       fs: new NodeEvidenceFs(),
     });
@@ -485,7 +485,7 @@ describe('omd operator CLI', () => {
     });
 
     await seedRun(root, RUN_C, { status: 'blocked' });
-    await cancelStore(path.join(root, '.omd', 'runs', RUN_C), RUN_C).request({
+    await cancelStore(path.join(root, '.dk', 'runs', RUN_C), RUN_C).request({
       requestedBy: 'operator-test',
       reason: 'stop for the test',
     });
@@ -520,7 +520,7 @@ describe('omd operator CLI', () => {
       idempotent: false,
       mutated: true,
       workersStopped: 0,
-      cancel: { requestedBy: 'omd-cli', reason: 'operator request' },
+      cancel: { requestedBy: 'dk-cli', reason: 'operator request' },
     });
     expect(await readFile(path.join(directory, 'cancel.intent'), 'utf8')).toBe('');
     expect(await readFile(snapshotPath, 'utf8')).toBe(snapshotBefore);
@@ -583,8 +583,8 @@ describe('omd operator CLI', () => {
     const outside = await tempRoot();
     const outsideSnapshot = path.join(outside, 'snapshot.json');
     await writeFile(outsideSnapshot, '{"outside":true}\n');
-    await mkdir(path.join(root, '.omd'));
-    await symlink(outside, path.join(root, '.omd', 'runs'), 'junction');
+    await mkdir(path.join(root, '.dk'));
+    await symlink(outside, path.join(root, '.dk', 'runs'), 'junction');
 
     const status = capture();
     await expect(run(['status', RUN_A, '--project', root, '--json'], status.io)).resolves.toBe(1);

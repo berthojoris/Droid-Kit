@@ -1,4 +1,4 @@
-# AGENTS.md — Oh My Droid
+# AGENTS.md — DroidKit
 
 ## Mission
 Build an independent, Droid-native workflow plugin in TypeScript. Implement documented behavioral parity with OMX 0.28.5 baseline; do not imply official affiliation. Read TECHSTACK.md, PRD.md, PLAN.md, TASK.md and docs/PARITY_MATRIX.md before touching code. User instructions and host/organization policy take precedence over this file.

@@ -1,10 +1,10 @@
 # Factory Droid capabilities — research baseline 2026-12-24
 This is an engineering inventory of relevant public extension surfaces, not a claim every proprietary product setting was inspected. Source IDs D1–D16 in SOURCES.md. Verify exact local version, license, models, organization settings and API type signatures during T001. No live instance was tested.
 
-| Capability | Documented behavior / integration | OMD use / limits |
+| Capability | Documented behavior / integration | DroidKit use / limits |
 |---|---|---|
 | Interactive CLI | normal/spec modes, keyboard approvals, shell mode, /help | keep native TUI; no imitation |
-| Spec mode | separate plan model/effort available in exec flags | plan only; OMD Ralplan adds review, approval not fabricated |
+| Spec mode | separate plan model/effort available in exec flags | plan only; DroidKit Ralplan adds review, approval not fabricated |
 | User/project context | AGENTS.md and DESIGN.md, .factory settings | scoped append/merge; preserve existing files |
 | Skills | recursive SKILL.md discovery, native slash invocation, metadata, plugin root | canonical workflow cards. allowed-tools is metadata (not security enforcement) |
 | Custom commands | markdown/slash and executable files; arguments | use prefixed skills by default, avoid reserved names and aliases masking skills |
@@ -14,7 +14,7 @@ This is an engineering inventory of relevant public extension surfaces, not a cl
 | BYOK | native custom model settings; custom IDs exact; auth remains with Droid/provider | no own token handling, discover ID; available models vary |
 | Hooks | SessionStart, SessionEnd, UserPromptSubmit, PreToolUse, PostToolUse, Stop, SubagentStop, PreCompact, Notification | typed stdin JSON; Stop/SubagentStop block continuation; cancellation/limits; no reliance on Codex-only PostCompact/SubagentStart |
 | Hook session semantics | SubagentStop in child, may return older report to parent; user stop can skip hook; SessionStart after compaction | verify actual artifacts + task report; never rely solely on hook; reconcile dead worker |
-| Plugin | .factory-plugin/plugin.json, skills/droids/commands/hooks, output styles, mcp.json; marketplace install scoped | use native plugin package. cache is generated and read-only to OMD except official installer |
+| Plugin | .factory-plugin/plugin.json, skills/droids/commands/hooks, output styles, mcp.json; marketplace install scoped | use native plugin package. cache is generated and read-only to DroidKit except official installer |
 | MCP | named servers, tool allow-list, native config and commands | local state/query bridge optional, do not add broad tools to read-only droid |
 | Output styles | native display settings | optional report formatting; not permission/security, no guarantee style in child |
 | Headless exec | argv flags: --file, --model, --reasoning-effort, --auto, --cwd, --settings, --session-id, --fork, --only-tools, --add-tools, --remove-tools, --list-tools, --output-format json/stream-jsonrpc/acp | typed fallback; validate versions; default read-only; no default unsafe skip flag |
@@ -26,11 +26,11 @@ This is an engineering inventory of relevant public extension surfaces, not a cl
 | Missions | existing /missions and flags but deprecated in favor of Workstreams | legacy optional migration only; don't base core on deprecated API |
 | Workstreams | fleet agents, task tracking, environment/computer targets; SDK unstable integrations and REST org access | optional adapter after core, capability/approval gating; cloud costs and sharing consent; desktop local only |
 | Remote Control / Droid Computers | remote registered machine, environment provision | optional; not necessary for local OMD; don't assume custom model transfers to different machine |
-| Status / usage | native /cost, /sessions, /diagnostics, status display; exact data access depends on public SDK | OMD local event analytics, explicitly mark unknown metrics |
-| Native review | /review and code review | separate OMD code-review avoids collision; no external publication by default |
-| Automations / integrations | native workflow scheduling and MCP connectors | optional OMD export recipe; no schedule registration without consent |
+| Status / usage | native /cost, /sessions, /diagnostics, status display; exact data access depends on public SDK | DroidKit local event analytics, explicitly mark unknown metrics |
+| Native review | /review and code review | separate DroidKit code-review avoids collision; no external publication by default |
+| Automations / integrations | native workflow scheduling and MCP connectors | optional DroidKit export recipe; no schedule registration without consent |
 | Windows | plugin hooks can use Git Bash when present; settings hooks use cmd.exe; use executable args and Node | Windows native supported by design; not proof until tests on real OS |
-| Privacy | local execution doesn't imply all data local; provider/telemetry/cloud sync policy apply | disclose provider transmission; OMD local-only tag where supported, not guarantee of no network |
+| Privacy | local execution doesn't imply all data local; provider/telemetry/cloud sync policy apply | disclose provider transmission; DroidKit local-only tag where supported, not guarantee of no network |
 | Plugin upgrade | repository marketplace add, plugin install/update/uninstall | test packaging from local and clean Git ref; no assumption npm name available |
 
 ## Discovery commands (read-only unless explicitly approved)

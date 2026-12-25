@@ -26,7 +26,7 @@ const baseInput = () => ({
   },
   settings: {
     valid: true,
-    path: path.join(tmpdir(), 'omd-doctor-settings.json'),
+    path: path.join(tmpdir(), 'dk-doctor-settings.json'),
   },
   state: { writable: true },
 });
@@ -137,7 +137,7 @@ describe('doctor readiness report', () => {
         'engine: exec engine is unavailable',
         'worktree: worktree isolation is unavailable: git worktree unsupported',
         'plugin-scope: plugin manifest is invalid',
-        'settings: settings do not match the OMD schema',
+        'settings: settings do not match the DroidKit schema',
         'state: state root is not writable',
       ]),
     );

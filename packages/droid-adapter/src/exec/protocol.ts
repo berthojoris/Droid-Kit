@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { toolNameSchema, type EngineEventDraft, type EvidenceStatus } from '@omd/core';
+import { toolNameSchema, type EngineEventDraft, type EvidenceStatus } from '@droidkit/core';
 
 const usageWireSchema = z.looseObject({
   input_tokens: z.number().nonnegative().optional(),

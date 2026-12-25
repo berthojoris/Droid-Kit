@@ -57,7 +57,7 @@ export interface NodeRalplanStoreOptions {
 }
 
 /**
- * Review state and exact plan snapshots live under `.omd/plans/<planId>/ralplan/`. The plan root
+ * Review state and exact plan snapshots live under `.dk/plans/<planId>/ralplan/`. The plan root
  * is advanced only when a revision is accepted; old snapshots and receipts are never overwritten.
  */
 export class NodeRalplanStore {
@@ -288,7 +288,7 @@ export class NodeRalplanStore {
   private async loadChecked(planId: string): Promise<RalplanSession> {
     const parsedId = planIdSchema.safeParse(planId);
     if (!parsedId.success) {
-      throw new RalplanError('invalid-input', 'plan id must be an opaque OMD id');
+      throw new RalplanError('invalid-input', 'plan id must be an opaque DroidKit id');
     }
     const artifacts = ralplanArtifacts(this.projectRoot, parsedId.data);
     await this.verifyDirectory(artifacts.directory, 'ralplan directory');
@@ -324,7 +324,7 @@ export class NodeRalplanStore {
   ): Promise<RalplanSession> {
     const parsedId = planIdSchema.safeParse(planId);
     if (!parsedId.success) {
-      throw new RalplanError('invalid-input', 'plan id must be an opaque OMD id');
+      throw new RalplanError('invalid-input', 'plan id must be an opaque DroidKit id');
     }
     let plan: PlanArtifact;
     try {

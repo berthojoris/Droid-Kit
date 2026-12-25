@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { PortError, type EngineEventDraft } from '@omd/core';
+import { PortError, type EngineEventDraft } from '@droidkit/core';
 
 const tokenUsageSchema = z.looseObject({
   inputTokens: z.number().int().nonnegative().optional(),
@@ -73,7 +73,7 @@ const resultDrafts = (message: z.infer<typeof resultSchema>): EngineEventDraft[]
 };
 
 /**
- * Maps the SDK's documented message-level stream to OMD events. Unknown event types are
+ * Maps the SDK's documented message-level stream to DroidKit events. Unknown event types are
  * ignored; a known type with an invalid payload fails closed instead of becoming a pass.
  */
 export const mapSdkStreamMessage = (input: unknown): EngineEventDraft[] => {

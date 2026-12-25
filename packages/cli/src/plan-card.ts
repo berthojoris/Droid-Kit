@@ -4,7 +4,7 @@ import {
   authorizePlanExecution,
   renderPlanCard,
   type PlanCard,
-} from '@omd/core';
+} from '@droidkit/core';
 
 export interface CliIo {
   readonly writeOut: (text: string) => void;
@@ -109,7 +109,7 @@ export const planCardCommand = async (args: readonly string[], io: CliIo): Promi
     return 0;
   }
   if ('error' in parsed) {
-    io.writeErr(`omd plan card: ${parsed.error}\n`);
+    io.writeErr(`dk plan card: ${parsed.error}\n`);
     return 2;
   }
   try {
@@ -126,10 +126,10 @@ export const planCardCommand = async (args: readonly string[], io: CliIo): Promi
     return 0;
   } catch (error) {
     if (error instanceof PlanningConformanceError) {
-      io.writeErr(`omd plan card: ${error.message}\n`);
+      io.writeErr(`dk plan card: ${error.message}\n`);
       return exitForError(error);
     }
-    io.writeErr('omd plan card: unexpected failure\n');
+    io.writeErr('dk plan card: unexpected failure\n');
     return 1;
   }
 };

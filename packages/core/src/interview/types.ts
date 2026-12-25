@@ -23,7 +23,7 @@ export type InterviewDimension = z.infer<typeof interviewDimensionSchema>;
  * Bumping the version is required whenever a weight or the scoring formula changes; sessions keep
  * the weights they started with so an old score can be reproduced after an upgrade.
  */
-export const AMBIGUITY_SCORE_VERSION = 'omd-ambiguity-v1' as const;
+export const AMBIGUITY_SCORE_VERSION = 'dk-ambiguity-v1' as const;
 
 export const CLARITY_WEIGHTS: Readonly<Record<InterviewDimension, number>> = {
   intent: 0.28,

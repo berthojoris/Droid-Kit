@@ -326,7 +326,7 @@ const createGoalStore = (
   card: PlanCard,
 ): { readonly registry: EvidenceRegistry; readonly store: NodeGoalStore } => {
   const registry = new EvidenceRegistry({
-    root: path.join(root, '.omd', 'runs', card.plan.runId),
+    root: path.join(root, '.dk', 'runs', card.plan.runId),
     artifactRoot: root,
     fs: new NodeEvidenceFs(),
     clock: { now: () => at(200) },
@@ -453,7 +453,7 @@ const unexpected = (): Promise<never> => Promise.reject(new Error('this phase mu
 const resolved = <T>(value: T): Promise<T> => Promise.resolve(value);
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'omd-autopilot-'));
+  root = await mkdtemp(path.join(tmpdir(), 'dk-autopilot-'));
   await mkdir(path.join(root, 'src'), { recursive: true });
   await writeFile(path.join(root, 'src', 'app.ts'), 'export const app = true;\n');
 });

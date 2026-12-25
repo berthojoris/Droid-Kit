@@ -37,8 +37,8 @@ const OWNER = 'executor-1';
 const TASK_ID = 'T033-integration';
 const BASE = '1'.repeat(40);
 const ROOT = 'C:\\repo';
-const WORKTREE_PATH = 'C:\\repo\\.omd\\worktrees\\w-worker0001';
-const INTEGRATION_ROOT = 'C:\\repo\\.omd\\integration';
+const WORKTREE_PATH = 'C:\\repo\\.dk\\worktrees\\w-worker0001';
+const INTEGRATION_ROOT = 'C:\\repo\\.dk\\integration';
 const INTEGRATION_PATH = path.join(INTEGRATION_ROOT, `run-${RUN_ID}`);
 const SOURCE: EvidenceSource = evidenceSourceSchema.parse({
   revision: 1,

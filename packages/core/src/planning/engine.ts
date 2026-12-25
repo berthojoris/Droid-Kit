@@ -75,7 +75,7 @@ export const createPlan = (
   const input = parseInput(raw);
   const rawPlanId = input.planId ?? newPlanId();
   const parsedPlanId = planIdSchema.safeParse(rawPlanId);
-  if (!parsedPlanId.success) return invalid('plan id is not an opaque OMD id');
+  if (!parsedPlanId.success) return invalid('plan id is not an opaque DroidKit id');
   const planId = parsedPlanId.data;
   const artifacts = planArtifacts(input.projectRoot, planId);
   const markdown = renderPlanMarkdown(input.draft, {
@@ -187,6 +187,6 @@ export const assertPlanDigest = (artifact: PlanArtifact, markdown: string): void
 
 export const assertPlanId = (value: string): string => {
   const parsed = planIdSchema.safeParse(value);
-  if (!parsed.success) return invalid('plan id is not an opaque OMD id');
+  if (!parsed.success) return invalid('plan id is not an opaque DroidKit id');
   return parsed.data;
 };

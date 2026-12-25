@@ -144,7 +144,7 @@ class FakeStore implements PerformanceStorePort {
   tamperResultSha = false;
   lastBaselineSignal: AbortSignal | undefined;
   lastResultSignal: AbortSignal | undefined;
-  private readonly artifactRoot = path.join(process.cwd(), '.omd-performance-test', RUN_ID);
+  private readonly artifactRoot = path.join(process.cwd(), '.dk-performance-test', RUN_ID);
 
   writeBaseline(record: PerformanceBaselinePayload, signal?: AbortSignal): Promise<Artifact> {
     this.lastBaselineSignal = signal;
@@ -603,7 +603,7 @@ describe('NodePerformanceStore', () => {
   });
 
   it('writes canonical baseline and result artifacts that the engine can verify', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd performance '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk performance '));
     roots.push(root);
     const context = { ...CONTEXT, projectRoot: root, worktreePath: root };
     const probe = new ScriptedProbe([...STABLE, ...STABLE_CANDIDATE]);
@@ -617,9 +617,9 @@ describe('NodePerformanceStore', () => {
     const baselinePath = baseline.artifact.path;
     const resultPath = result.artifact?.path;
     if (resultPath === undefined) throw new Error('missing result artifact');
-    expect(path.dirname(baselinePath)).toBe(path.join(root, '.omd', 'performance', RUN_ID));
+    expect(path.dirname(baselinePath)).toBe(path.join(root, '.dk', 'performance', RUN_ID));
     expect(path.basename(baselinePath)).toMatch(/^baseline-[a-f0-9]{64}\.json$/);
-    expect(path.dirname(resultPath)).toBe(path.join(root, '.omd', 'performance', RUN_ID));
+    expect(path.dirname(resultPath)).toBe(path.join(root, '.dk', 'performance', RUN_ID));
     expect(path.basename(resultPath)).toMatch(/^result-[a-f0-9]{64}\.json$/);
     const baselineText = await readFile(baselinePath, 'utf8');
     expect(baselineText).toBe(canonicalJson(withoutBaselineArtifact(baseline)));
@@ -635,7 +635,7 @@ describe('NodePerformanceStore', () => {
   });
 
   it('keeps repeated evaluations in one run instead of overwriting history', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd performance history '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk performance history '));
     roots.push(root);
     const context = { ...CONTEXT, projectRoot: root, worktreePath: root };
     const probe = new ScriptedProbe([...STABLE, ...STABLE_CANDIDATE, ...REGRESSED_CANDIDATE]);
@@ -656,7 +656,7 @@ describe('NodePerformanceStore', () => {
   });
 
   it('tolerates concurrent directory creation for the same run', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd performance concurrent '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk performance concurrent '));
     roots.push(root);
     const fake = new FakeStore();
     const probe = new ScriptedProbe(STABLE);
@@ -676,7 +676,7 @@ describe('NodePerformanceStore', () => {
   });
 
   it('honors a pre-aborted artifact write signal', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd performance abort '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk performance abort '));
     roots.push(root);
     const fake = new FakeStore();
     const probe = new ScriptedProbe(STABLE);
@@ -692,8 +692,8 @@ describe('NodePerformanceStore', () => {
   });
 
   it('rejects a store whose root disagrees with the contract project root', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd performance root '));
-    const other = await mkdtemp(path.join(tmpdir(), 'omd performance other '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk performance root '));
+    const other = await mkdtemp(path.join(tmpdir(), 'dk performance other '));
     roots.push(root, other);
     const context = { ...CONTEXT, projectRoot: root, worktreePath: root };
     const probe = new ScriptedProbe(STABLE);
@@ -707,7 +707,7 @@ describe('NodePerformanceStore', () => {
   });
 
   it('refuses to write below a project root that is not a real directory', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd performance file '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk performance file '));
     roots.push(root);
     const file = path.join(root, 'not-a-directory');
     await writeFile(file, 'x');

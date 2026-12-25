@@ -268,7 +268,7 @@ export class NodeGitPort implements GitPort {
       if (added.code !== 0) throw classifyGitFailure(added.stderr);
       const commitArgs = ['commit', '--only'];
       if (/[\r\n]/.test(parsed.data.message)) {
-        const messagePath = path.join(tmpdir(), `omd-commit-${randomUUID()}.txt`);
+        const messagePath = path.join(tmpdir(), `dk-commit-${randomUUID()}.txt`);
         await writeFile(messagePath, `${parsed.data.message}\n`, { encoding: 'utf8', mode: 0o600 });
         try {
           commitArgs.push('-F', messagePath);
@@ -440,7 +440,7 @@ export class NodeGitPort implements GitPort {
       const files = parseNulPaths(names.stdout, 'git diff names').map((file) =>
         this.repoRelative(file),
       );
-      const outputPath = path.join(tmpdir(), `omd-diff-${randomUUID()}.patch`);
+      const outputPath = path.join(tmpdir(), `dk-diff-${randomUUID()}.patch`);
       let digest: string;
       try {
         const raw = await this.runGit(

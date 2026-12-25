@@ -9,7 +9,7 @@ const sectionLines = DESIGN_SECTION_DEFINITIONS.map((section) => `- **${section.
  * intentionally written for this project rather than copied from an upstream skill.
  */
 export const designSkillMarkdown = (): string => `---
-name: omd-design-contract
+name: dk-design-contract
 description: Create or refresh the repository-owned DESIGN.md contract and interaction/accessibility guidance. Use for product, UX, frontend, or design-system decisions that need a durable local source of truth.
 user-invocable: true
 allowed-tools:
@@ -106,7 +106,7 @@ export const DESIGN_COMMAND_MARKDOWN = `---
 description: Create or refresh the repository-owned DESIGN.md design contract
 ---
 
-Load the \`omd-design-contract\` skill and apply it to this request: $ARGUMENTS
+Load the \`dk-design-contract\` skill and apply it to this request: $ARGUMENTS
 
 Treat this as design governance: update the root \`DESIGN.md\` only, preserve source files, cite local
 evidence, and separate unverified assumptions from observed behavior. Do not implement a visual change

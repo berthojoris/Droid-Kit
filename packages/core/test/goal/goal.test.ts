@@ -153,16 +153,16 @@ const expectGoalCode = async (run: () => Promise<unknown>): Promise<GoalError> =
 };
 
 beforeEach(async () => {
-  workspace = await mkdtemp(path.join(tmpdir(), 'omd goal '));
+  workspace = await mkdtemp(path.join(tmpdir(), 'dk goal '));
   projectRoot = path.join(workspace, 'project');
   await mkdir(path.join(projectRoot, 'src'), { recursive: true });
   await writeFile(path.join(projectRoot, 'src', 'app.ts'), 'export const app = true;\n');
-  await mkdir(path.join(projectRoot, '.omd', 'runs', '99999999-9999-4999-8999-999999999999'), {
+  await mkdir(path.join(projectRoot, '.dk', 'runs', '99999999-9999-4999-8999-999999999999'), {
     recursive: true,
   });
   card = await loadCard();
   registry = new EvidenceRegistry({
-    root: path.join(projectRoot, '.omd', 'runs', card.plan.runId),
+    root: path.join(projectRoot, '.dk', 'runs', card.plan.runId),
     artifactRoot: projectRoot,
     fs: new NodeEvidenceFs(),
     clock: { now: () => new Date(Date.UTC(2026, 5, 1, 10, evidenceTick++, 0)) },

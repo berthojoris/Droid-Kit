@@ -63,7 +63,7 @@ const runCreated = (): WorkflowEvent =>
       projectRoot: CWD,
       gitCommonDir: path.join(CWD, '.git'),
       worktreePath: CWD,
-      stateRoot: path.join(CWD, '.omd'),
+      stateRoot: path.join(CWD, '.dk'),
     },
   });
 
@@ -229,7 +229,7 @@ describe('FakeGit', () => {
       commonDir: path.join(CWD, '.git'),
       head: REPO_BASE,
     });
-    const worktreePath = path.join(CWD, '.omd-fake-worktree');
+    const worktreePath = path.join(CWD, '.dk-fake-worktree');
     const worktree = await git.createWorktree({
       path: worktreePath,
       branch: 'omd/T014-ports',
@@ -275,8 +275,8 @@ describe('FakeGit', () => {
       commonDir: path.join(CWD, '.git'),
       head: REPO_BASE,
     });
-    const workerPath = path.join(CWD, '.omd-fake-worker');
-    const integrationPath = path.join(CWD, '.omd-fake-integration');
+    const workerPath = path.join(CWD, '.dk-fake-worker');
+    const integrationPath = path.join(CWD, '.dk-fake-integration');
     await git.createWorktree({ path: workerPath, branch: 'omd/T033-worker', base: REPO_BASE });
     await git.createWorktree({
       path: integrationPath,

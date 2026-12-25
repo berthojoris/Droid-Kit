@@ -4,7 +4,7 @@ import { sha256Hex } from '../state/canonical.js';
 
 import { HookInputError } from './types.js';
 
-export const HOOK_STATE_DIRECTORY = '.omd/hooks/sessions' as const;
+export const HOOK_STATE_DIRECTORY = '.dk/hooks/sessions' as const;
 
 /**
  * Resolves the per-session hook state file without putting a host-provided value in the path.
@@ -18,5 +18,5 @@ export const hookSessionStatePath = (projectRoot: string, sessionId: string): st
     throw new HookInputError('invalid-input', 'hook session id has an invalid length');
   }
   const root = resolve(projectRoot);
-  return join(root, '.omd', 'hooks', 'sessions', `${sha256Hex(sessionId)}.json`);
+  return join(root, '.dk', 'hooks', 'sessions', `${sha256Hex(sessionId)}.json`);
 };

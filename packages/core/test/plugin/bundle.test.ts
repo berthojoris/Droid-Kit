@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   PLUGIN_HOOK_EVENTS,
   ROLE_CATALOG,
+  WORKFLOW_PLUGIN_SURFACES,
   generatePluginBundle,
   generatedPluginBundleSchema,
   parseDroidMarkdown,
@@ -21,22 +22,25 @@ const jsonObject = (path: string): Record<string, unknown> => {
 
 describe('generated plugin bundle', () => {
   it('contains every required native surface with deterministic paths', () => {
-    expect(files).toHaveLength(32);
+    const expectedCount =
+      11 + WORKFLOW_PLUGIN_SURFACES.length * 2 + ROLE_CATALOG.length;
+    expect(files).toHaveLength(expectedCount);
     expect(byPath.size).toBe(files.length);
     expect([...byPath.keys()]).toEqual([
       '.factory-plugin/plugin.json',
       'mcp.json',
       'README.md',
-      'skills/omd-role-guide/SKILL.md',
-      'skills/omd-design-contract/SKILL.md',
-      'skills/omd-performance-evaluator/SKILL.md',
-      'commands/omd-roles.md',
-      'commands/omd-design.md',
-      'commands/omd-performance-goal.md',
+      'skills/dk-role-guide/SKILL.md',
+      'commands/dk-roles.md',
+      ...WORKFLOW_PLUGIN_SURFACES.flatMap((surface) => [
+        `skills/${surface.skillDir}/SKILL.md`,
+        `commands/${surface.commandName}.md`,
+      ]),
       'hooks/hooks.json',
-      'hooks/omd-hook.mjs',
-      'output-styles/omd-evidence.md',
-      'runtime/omd.mjs',
+      'hooks/dk-hook.mjs',
+      'output-styles/dk-evidence.md',
+      'output-styles/dk-concise.md',
+      'runtime/dk.mjs',
       'runtime/catalog.json',
       ...ROLE_CATALOG.map((role) => `droids/${role.droidName}.md`),
     ]);
@@ -66,17 +70,17 @@ describe('generated plugin bundle', () => {
       const groups = hooks[event];
       expect(Array.isArray(groups)).toBe(true);
       const serialized = JSON.stringify(groups);
-      expect(serialized).toContain('${DROID_PLUGIN_ROOT}/hooks/omd-hook.mjs');
+      expect(serialized).toContain('${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs');
       expect(serialized).not.toContain('--skip-permissions-unsafe');
     }
-    expect(byPath.get('hooks/omd-hook.mjs')).toContain('process.stdin');
+    expect(byPath.get('hooks/dk-hook.mjs')).toContain('process.stdin');
   });
 
   it('ships a dependency-free runtime and generated metadata', () => {
-    const runtime = byPath.get('runtime/omd.mjs') ?? '';
+    const runtime = byPath.get('runtime/dk.mjs') ?? '';
     expect(runtime.startsWith('#!/usr/bin/env node')).toBe(true);
     expect(runtime).toContain('1.2.3');
-    expect(runtime).not.toContain('@omd/');
+    expect(runtime).not.toContain('@droidkit/');
     expect(runtime).not.toContain('typescript');
 
     const catalog = jsonObject('runtime/catalog.json');
@@ -89,46 +93,46 @@ describe('generated plugin bundle', () => {
   it('keeps the role, droid, command and style surfaces discoverable', () => {
     const surfaces = new Set<string>();
     for (const file of files) {
-      if (file.path.startsWith('skills/')) surfaces.add(file.path.split('/')[1] ?? '');
+      if (file.path.startsWith('skills/')) surfaces.add(`skills:${file.path.split('/')[1] ?? ''}`);
       if (file.path.startsWith('commands/')) {
-        surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
+        surfaces.add(`commands:${(file.path.split('/')[1] ?? '').replace(/\.md$/, '')}`);
       }
       if (file.path.startsWith('droids/')) {
-        surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
+        surfaces.add(`droids:${(file.path.split('/')[1] ?? '').replace(/\.md$/, '')}`);
       }
       if (file.path.startsWith('output-styles/')) {
-        surfaces.add((file.path.split('/')[1] ?? '').replace(/\.md$/, ''));
+        surfaces.add(`output-styles:${(file.path.split('/')[1] ?? '').replace(/\.md$/, '')}`);
       }
     }
-    expect(surfaces.size).toBe(18 + 7);
-    expect(surfaces.has('omd-design-contract')).toBe(true);
-    expect(surfaces.has('omd-design')).toBe(true);
-    expect(surfaces.has('omd-performance-evaluator')).toBe(true);
-    expect(surfaces.has('omd-performance-goal')).toBe(true);
-    const skill = byPath.get('skills/omd-role-guide/SKILL.md') ?? '';
-    expect(skill).toContain('omd-role-guide');
-    expect(skill).toContain('omd-executor');
-    expect(byPath.get('commands/omd-roles.md')).toContain('$ARGUMENTS');
+    expect(surfaces.size).toBe(18 + 4 + WORKFLOW_PLUGIN_SURFACES.length * 2);
+    expect(surfaces.has('skills:dk-design-contract')).toBe(true);
+    expect(surfaces.has('commands:dk-design')).toBe(true);
+    expect(surfaces.has('skills:dk-performance-evaluator')).toBe(true);
+    expect(surfaces.has('commands:dk-performance-goal')).toBe(true);
+    const skill = byPath.get('skills/dk-role-guide/SKILL.md') ?? '';
+    expect(skill).toContain('dk-role-guide');
+    expect(skill).toContain('dk-executor');
+    expect(byPath.get('commands/dk-roles.md')).toContain('$ARGUMENTS');
   });
 
   it('ships the design contract skill and command without borrowed identity', () => {
-    const skill = byPath.get('skills/omd-design-contract/SKILL.md') ?? '';
-    const command = byPath.get('commands/omd-design.md') ?? '';
-    expect(skill).toContain('name: omd-design-contract');
+    const skill = byPath.get('skills/dk-design-contract/SKILL.md') ?? '';
+    const command = byPath.get('commands/dk-design.md') ?? '';
+    expect(skill).toContain('name: dk-design-contract');
     expect(skill).toContain('user-invocable: true');
     expect(skill).toContain('WCAG 2.2 AA');
     expect(skill).toContain('DESIGN.md');
     expect(skill).toContain('Task: $ARGUMENTS');
     expect(skill).not.toMatch(/\b(?:Codex|OMX)\b/);
     expect(command).toContain('$ARGUMENTS');
-    expect(command).toContain('omd-design-contract');
+    expect(command).toContain('dk-design-contract');
     expect(command).toContain('DESIGN.md');
   });
 
   it('ships the performance evaluator skill and command without borrowed identity', () => {
-    const skill = byPath.get('skills/omd-performance-evaluator/SKILL.md') ?? '';
-    const command = byPath.get('commands/omd-performance-goal.md') ?? '';
-    expect(skill).toContain('name: omd-performance-evaluator');
+    const skill = byPath.get('skills/dk-performance-evaluator/SKILL.md') ?? '';
+    const command = byPath.get('commands/dk-performance-goal.md') ?? '';
+    expect(skill).toContain('name: dk-performance-evaluator');
     expect(skill).toContain('user-invocable: true');
     expect(skill).toContain('Execute');
     expect(skill).not.toContain('Bash');
@@ -137,7 +141,7 @@ describe('generated plugin bundle', () => {
     expect(skill).toContain('Task: $ARGUMENTS');
     expect(skill).not.toMatch(/\b(?:Codex|OMX)\b/);
     expect(command).toContain('$ARGUMENTS');
-    expect(command).toContain('omd-performance-evaluator');
+    expect(command).toContain('dk-performance-evaluator');
     expect(command).toContain('noise');
   });
 
@@ -145,8 +149,8 @@ describe('generated plugin bundle', () => {
     expect(() => generatePluginBundle({ version: 'not-semver' })).toThrow();
     expect(
       generatedPluginBundleSchema.safeParse([
-        { path: 'droids/omd-executor.md', content: 'a' },
-        { path: 'droids/OMD-EXECUTOR.md', content: 'b' },
+        { path: 'droids/dk-executor.md', content: 'a' },
+        { path: 'droids/DK-EXECUTOR.md', content: 'b' },
       ]).success,
     ).toBe(false);
     expect(

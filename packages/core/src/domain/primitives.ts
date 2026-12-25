@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Version stamped on every persisted OMD document. A different version is only readable
+ * Version stamped on every persisted DroidKit document. A different version is only readable
  * through an explicit migration (see `migration.ts`); documents are never rewritten in place.
  */
 export const SCHEMA_VERSION = 1 as const;
@@ -96,7 +96,7 @@ export const toolNameSchema = z
   .regex(TOOL_NAME_PATTERN, 'expected a tool name of 1-128 word characters');
 
 /**
- * Absolute host path. POSIX, Windows drive and UNC forms are accepted because OMD runs on all
+ * Absolute host path. POSIX, Windows drive and UNC forms are accepted because DroidKit runs on all
  * three platforms; canonicalisation and symlink checks belong to the filesystem adapter.
  */
 export const absolutePathSchema = z
@@ -132,7 +132,7 @@ export const repoRelativePathSchema = z
 export const workingDirectorySchema = z.union([z.literal('.'), repoRelativePathSchema]);
 
 /**
- * Command argv. OMD always spawns with `shell: false`, so line breaks, NUL bytes and empty
+ * Command argv. DroidKit always spawns with `shell: false`, so line breaks, NUL bytes and empty
  * entries can only come from a command that was flattened into a shell string; they are rejected.
  */
 export const redactedArgvSchema = z
@@ -172,7 +172,7 @@ export const AGENT_ROLES = [
 export const agentRoleSchema = z.enum(AGENT_ROLES);
 export type AgentRole = z.infer<typeof agentRoleSchema>;
 
-/** Native Droid autonomy levels; OMD may inherit or narrow them, never escalate. */
+/** Native Droid autonomy levels; DroidKit may inherit or narrow them, never escalate. */
 export const AUTONOMY_LEVELS = ['inherit', 'off', 'low', 'medium', 'high'] as const;
 export const autonomySchema = z.enum(AUTONOMY_LEVELS);
 export type Autonomy = z.infer<typeof autonomySchema>;

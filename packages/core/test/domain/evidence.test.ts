@@ -35,7 +35,7 @@ describe('evidenceSchema', () => {
   });
 
   it('rejects an absolute cwd', () => {
-    expect(evidenceSchema.safeParse({ ...evidence, cwd: '/work/omd-project' }).success).toBe(false);
+    expect(evidenceSchema.safeParse({ ...evidence, cwd: '/work/dk-project' }).success).toBe(false);
   });
 
   it('rejects a shell string instead of argv', () => {

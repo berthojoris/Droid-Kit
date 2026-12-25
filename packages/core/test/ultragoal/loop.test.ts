@@ -255,7 +255,7 @@ const expectUltragoalCode = async (run: () => Promise<unknown>): Promise<Ultrago
 };
 
 beforeEach(async () => {
-  workspace = await mkdtemp(path.join(tmpdir(), 'omd ultragoal '));
+  workspace = await mkdtemp(path.join(tmpdir(), 'dk ultragoal '));
   projectRoot = path.join(workspace, 'project');
   await mkdir(path.join(projectRoot, 'src'), { recursive: true });
   await writeFile(path.join(projectRoot, 'src', 'app.ts'), 'export const app = true;\n');
@@ -265,7 +265,7 @@ beforeEach(async () => {
   );
   card = parsePlanCard(JSON.parse(text) as unknown);
   registry = new EvidenceRegistry({
-    root: path.join(projectRoot, '.omd', 'runs', card.plan.runId),
+    root: path.join(projectRoot, '.dk', 'runs', card.plan.runId),
     artifactRoot: projectRoot,
     fs: new NodeEvidenceFs(),
     clock: { now: () => new Date(Date.UTC(2026, 5, 2, 10, evidenceTick, 0)) },

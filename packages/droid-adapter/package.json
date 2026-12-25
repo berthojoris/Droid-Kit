@@ -1,5 +1,5 @@
 {
-  "name": "@omd/droid-adapter",
+  "name": "@droidkit/droid-adapter",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
   ],
   "dependencies": {
     "@factory/droid-sdk": "0.12.0",
-    "@omd/core": "workspace:*",
+    "@droidkit/core": "workspace:*",
     "zod": "4.6.7"
   },
   "scripts": {

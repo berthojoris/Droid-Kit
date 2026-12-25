@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "stateRoot": "/work/omd-state",
+  "stateRoot": "/work/dk-state",
   "execution": {
     "backend": "auto",
     "maxWorkers": 3,

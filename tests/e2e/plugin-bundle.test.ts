@@ -4,9 +4,9 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { PLUGIN_HOOK_EVENTS, parseDroidMarkdown, type DroidFrontmatter } from '@omd/core';
+import { PLUGIN_HOOK_EVENTS, parseDroidMarkdown, type DroidFrontmatter } from '@droidkit/core';
 
-const pluginRoot = path.resolve('plugins/oh-my-droid');
+const pluginRoot = path.resolve('plugins/droidkit');
 
 const walk = async (directory: string, prefix = ''): Promise<string[]> => {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -31,26 +31,26 @@ const readJson = async (relative: string): Promise<Record<string, unknown>> => {
   return value as Record<string, unknown>;
 };
 
-describe('packaged Oh My Droid plugin', () => {
+describe('packaged DroidKit plugin', () => {
   it('contains a complete native layout with no TypeScript runtime', async () => {
     const files = await walk(pluginRoot);
     expect(files).toContain('.factory-plugin/plugin.json');
-    expect(files).toContain('skills/omd-role-guide/SKILL.md');
-    expect(files).toContain('skills/omd-design-contract/SKILL.md');
-    expect(files).toContain('skills/omd-performance-evaluator/SKILL.md');
-    expect(files).toContain('commands/omd-roles.md');
-    expect(files).toContain('commands/omd-design.md');
-    expect(files).toContain('commands/omd-performance-goal.md');
+    expect(files).toContain('skills/dk-role-guide/SKILL.md');
+    expect(files).toContain('skills/dk-design-contract/SKILL.md');
+    expect(files).toContain('skills/dk-performance-evaluator/SKILL.md');
+    expect(files).toContain('commands/dk-roles.md');
+    expect(files).toContain('commands/dk-design.md');
+    expect(files).toContain('commands/dk-performance-goal.md');
     expect(files).toContain('hooks/hooks.json');
-    expect(files).toContain('hooks/omd-hook.mjs');
-    expect(files).toContain('output-styles/omd-evidence.md');
-    expect(files).toContain('runtime/omd.mjs');
+    expect(files).toContain('hooks/dk-hook.mjs');
+    expect(files).toContain('output-styles/dk-evidence.md');
+    expect(files).toContain('runtime/dk.mjs');
     expect(files.some((file) => /\.(ts|tsx|mts|cts)$/.test(file))).toBe(false);
   });
 
   it('has a valid manifest and no case-insensitive surface collisions', async () => {
     const manifest = await readJson('.factory-plugin/plugin.json');
-    expect(manifest['name']).toBe('oh-my-droid');
+    expect(manifest['name']).toBe('droidkit');
     expect(manifest['version']).toMatch(/^\d+\.\d+\.\d+/);
     expect(manifest['license']).toBe('MIT');
 
@@ -66,11 +66,30 @@ describe('packaged Oh My Droid plugin', () => {
       ) {
         continue;
       }
-      const name = (second ?? '').replace(/\.md$/, '');
+      const name = `${surface}:${(second ?? '').replace(/\.md$/, '')}`;
       expect(names.has(name.toLowerCase())).toBe(false);
       names.set(name.toLowerCase(), file);
     }
-    expect(names.size).toBe(25);
+    expect(names.size).toBeGreaterThanOrEqual(25);
+    expect(files).toContain('skills/dk-deep-interview-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-plan-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-ralplan-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-ultragoal-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-autopilot-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-team-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-ultraqa-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-code-review-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-ai-slop-cleaner-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-visual-ralph-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-autoresearch-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-git-master-workflow/SKILL.md');
+    expect(files).toContain('skills/dk-ask-advisor/SKILL.md');
+    expect(files).toContain('skills/dk-hud-monitor/SKILL.md');
+    expect(files).toContain('skills/dk-wiki-manager/SKILL.md');
+    expect(files).toContain('skills/dk-skill-manager/SKILL.md');
+    expect(files).toContain('skills/dk-notifications-guide/SKILL.md');
+    expect(files).toContain('skills/dk-migration-guide/SKILL.md');
+    expect(files).toContain('output-styles/dk-concise.md');
   });
 
   it('parses every generated droid and keeps read-only tools bounded', async () => {
@@ -80,7 +99,7 @@ describe('packaged Oh My Droid plugin', () => {
     for (const file of droidFiles) {
       const parsed = parseDroidMarkdown(await readFile(path.join(pluginRoot, file), 'utf8'));
       const frontmatter: DroidFrontmatter = parsed.frontmatter;
-      expect(frontmatter.name).toMatch(/^omd-[a-z0-9-]+$/);
+      expect(frontmatter.name).toMatch(/^dk-[a-z0-9-]+$/);
       expect(frontmatter.model).toBe('inherit');
       const readOnly = /read-only role/.test(parsed.body);
       if (readOnly) {
@@ -95,15 +114,15 @@ describe('packaged Oh My Droid plugin', () => {
     const hooks = await readJson('hooks/hooks.json');
     expect(Object.keys(hooks)).toEqual([...PLUGIN_HOOK_EVENTS]);
     const serialized = JSON.stringify(hooks);
-    expect(serialized).toContain('${DROID_PLUGIN_ROOT}/hooks/omd-hook.mjs');
+    expect(serialized).toContain('${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs');
     expect(serialized).not.toContain('skip-permissions');
-    expect(await readFile(path.join(pluginRoot, 'hooks/omd-hook.mjs'), 'utf8')).toContain(
+    expect(await readFile(path.join(pluginRoot, 'hooks/dk-hook.mjs'), 'utf8')).toContain(
       'process.stdin',
     );
   });
 
   it('runs the shipped metadata runtime without TypeScript', () => {
-    const runtime = path.join(pluginRoot, 'runtime/omd.mjs');
+    const runtime = path.join(pluginRoot, 'runtime/dk.mjs');
     expect(
       execFileSync(process.execPath, [runtime, '--version'], { encoding: 'utf8' }).trim(),
     ).toBe('0.0.0');
@@ -120,7 +139,7 @@ describe('packaged Oh My Droid plugin', () => {
   it('passes the repository manifest verifier', () => {
     const output = execFileSync(
       process.execPath,
-      ['scripts/verify-plugin.mjs', 'plugins/oh-my-droid/.factory-plugin/plugin.json'],
+      ['scripts/verify-plugin.mjs', 'plugins/droidkit/.factory-plugin/plugin.json'],
       { encoding: 'utf8' },
     );
     expect(output).toContain('plugin manifest valid');

@@ -25,7 +25,7 @@ export interface InterviewStore {
 }
 
 /**
- * Persists interview state and the rendered spec under the project's `.omd/interviews` directory.
+ * Persists interview state and the rendered spec under the project's `.dk/interviews` directory.
  * Spec bytes are verified against the session digest before writing, and finalization writes the
  * spec before the session so a crash cannot leave a complete state without its artifact.
  */

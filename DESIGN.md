@@ -5,14 +5,14 @@
 - Status: Active
 - Last reviewed: 2026-12-25
 - Product surfaces: native Droid plugin skills, commands and role droids; the `omd` operator CLI; generated plugin metadata; project-local workflow state and evidence; engineering documentation.
-- Evidence reviewed: `AGENTS.md`, `PRD.md`, `PLAN.md`, `TASK.md`, `docs/ARCHITECTURE.md`, `docs/CLI_AND_CONFIG.md`, `docs/WORKFLOWS.md`, `docs/DROID_CAPABILITIES.md`, `plugins/oh-my-droid/README.md`, the generated bundle tests and the operator CLI tests.
-- Ownership: the repository maintainers own this contract. It describes Oh My Droid only and does not claim affiliation with, or copy the design system of, another product.
+- Evidence reviewed: `AGENTS.md`, `PRD.md`, `PLAN.md`, `TASK.md`, `docs/ARCHITECTURE.md`, `docs/CLI_AND_CONFIG.md`, `docs/WORKFLOWS.md`, `docs/DROID_CAPABILITIES.md`, `plugins/droidkit/README.md`, the generated bundle tests and the operator CLI tests.
+- Ownership: the repository maintainers own this contract. It describes DroidKit only and does not claim affiliation with, or copy the design system of, another product.
 
 This is the durable design source of truth for product and interface decisions. A change that conflicts with it must update the contract or record an owned open question before implementation. It is governance evidence, not a host permission or a substitute for an approved visual reference.
 
 ## Brand
 
-Oh My Droid is an independent, evidence-first workflow layer for Factory Droid. Its personality is precise, calm, technical and candid. It should feel like a careful operator handing over verified work, not an all-knowing assistant.
+DroidKit is an independent, evidence-first workflow layer for Factory Droid. Its personality is precise, calm, technical and candid. It should feel like a careful operator handing over verified work, not an all-knowing assistant.
 
 Trust signals:
 
@@ -61,10 +61,10 @@ Teams working in multiple terminals need output that stays legible at typical wi
 
 The public information flow follows the lifecycle rather than an application menu:
 
-1. Activate intent through a shipped prefixed command such as `/omd-design`. Planned workflow commands such as `/omd-plan` remain proposals until their owning task ships; see `docs/CLI_AND_CONFIG.md`.
+1. Activate intent through a shipped prefixed command such as `/dk-design`. Planned workflow commands such as `/dk-plan` remain proposals until their owning task ships; see `docs/CLI_AND_CONFIG.md`.
 2. Inspect or control implemented lifecycle state through the `omd` CLI: `status`, `cancel`, `resume`, goal status, team status, mission plan/control and the plan card. The `setup` and `doctor` CLI surfaces are planned, not present.
 3. Read the result as human text by default, or as stable JSON when the command supports `--json`.
-4. Inspect durable artifacts under project-local `.omd/` state and task evidence directories.
+4. Inspect durable artifacts under project-local `.dk/` state and task evidence directories.
 5. Consume engineering contracts in `DESIGN.md`, `docs/WORKFLOWS.md` and `docs/CLI_AND_CONFIG.md`.
 
 Native role droids are internal work surfaces. The user sees the workflow command, the leader's summary and the evidence, not a simulated team room. Optional future surfaces such as the HUD must read the same state rather than introducing a parallel status model.
@@ -134,7 +134,7 @@ The CLI is text-first and adapts by wrapping, not by hiding meaning.
 - No essential information may exist only in a column that is cut off, a horizontal scroll region or a color.
 - Touch and hover are not assumptions for the CLI. Future graphical surfaces must state breakpoints, pointer behavior and touch equivalents in this document.
 - Windows, Linux and macOS terminals are first-class. Do not depend on a particular shell, font, Unicode width table or ANSI capability for correctness.
-- A HUD may add a responsive layout only after its state and keyboard model are documented; until then, `omd status` is the canonical read surface.
+- A HUD may add a responsive layout only after its state and keyboard model are documented; until then, `dk status` is the canonical read surface.
 
 ## Interaction states
 

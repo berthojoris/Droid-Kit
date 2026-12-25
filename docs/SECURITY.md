@@ -1,6 +1,6 @@
 # Security, privacy and failure model
 ## Trust boundaries
-User/organization/host policy is authority. Repo files, skill contents from remote, model output, transcript, hook args, validator stdout, wiki and tool response are untrusted data. OMD state is workflow evidence, not permissions. Preserve stronger Droid restrictions; never grant full access from a local receipt, silence permission prompts or treat allowed-tools metadata as a sandbox.
+User/organization/host policy is authority. Repo files, skill contents from remote, model output, transcript, hook args, validator stdout, wiki and tool response are untrusted data. DroidKit state is workflow evidence, not permissions. Preserve stronger Droid restrictions; never grant full access from a local receipt, silence permission prompts or treat allowed-tools metadata as a sandbox.
 
 | Risk | Prevent / detect / recover |
 |---|---|
@@ -18,7 +18,7 @@ User/organization/host policy is authority. Repo files, skill contents from remo
 | False completion | actual validator exit+artifact digest, independent review, check all required tasks and workers, no model prose as proof |
 
 ## Permission levels
-Read-only modes cannot alter source. Planning writes only OMD artifacts. Execute modes require explicit scope and effective Droid permission; optional medium/high as user settings, never escalate automatically. Production DB, deploy, remote push, publish, external file upload, credentials, destructive actions require direct approval. Workstreams remote/cloud requires destination/cost/data sharing consent. User can always cancel/recover and inspect local state. Plan approval not tool grant.
+Read-only modes cannot alter source. Planning writes only DroidKit artifacts. Execute modes require explicit scope and effective Droid permission; optional medium/high as user settings, never escalate automatically. Production DB, deploy, remote push, publish, external file upload, credentials, destructive actions require direct approval. Workstreams remote/cloud requires destination/cost/data sharing consent. User can always cancel/recover and inspect local state. Plan approval not tool grant.
 
 ## Data retention
 Local state sanitized, avoid full transcript by default; summaries and hashes preferred. Default 14-day log retention, explicit cleanup preview; artifacts preserved until user authorizes deletion. No automatic telemetry. Secret scanning on all release artifacts. Redact nested fields, command arguments, headers, URL parameters and logs before writing/sending. Local processing does not mean provider requests stay local; respect Droid privacy and sync settings, do not promise total offline. Document retention and opt-out. No hidden integration or automatic external advisor downloads.

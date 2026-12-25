@@ -35,7 +35,7 @@ describe('runSchema', () => {
   });
 
   it('rejects a relative projectRoot', () => {
-    expect(runSchema.safeParse({ ...run, projectRoot: 'omd-project' }).success).toBe(false);
+    expect(runSchema.safeParse({ ...run, projectRoot: 'dk-project' }).success).toBe(false);
   });
 
   it('rejects a non-UTC createdAt', () => {

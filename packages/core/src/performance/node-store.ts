@@ -24,7 +24,7 @@ const errorCode = (error: unknown): string | undefined => {
 };
 
 /**
- * Writes performance evidence under `.omd/performance/<runId>/`. Baseline and result records
+ * Writes performance evidence under `.dk/performance/<runId>/`. Baseline and result records
  * are canonical JSON with no trailing newline so the engine can verify the artifact digest
  * against the exact bytes the store wrote.
  */
@@ -125,7 +125,7 @@ export class NodePerformanceStore implements PerformanceStorePort {
   ): Promise<Artifact> {
     signal?.throwIfAborted();
     const content = canonicalJson(record);
-    const directory = await this.ensureDirectory(path.join('.omd', 'performance', runId));
+    const directory = await this.ensureDirectory(path.join('.dk', 'performance', runId));
     // The content digest makes repeated evaluations in one run distinct while keeping an
     // identical retry idempotent; fixed baseline.json/result.json names would overwrite history.
     const target = path.join(directory, `${kind}-${sha256Hex(content)}.json`);

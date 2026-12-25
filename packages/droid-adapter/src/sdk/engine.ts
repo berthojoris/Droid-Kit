@@ -14,7 +14,7 @@ import {
   type EngineEventDraft,
   type EnginePort,
   type SessionRef,
-} from '@omd/core';
+} from '@droidkit/core';
 
 import { readAgentPrompt } from '../prompt.js';
 import { loadFactorySdkFacade } from './facade.js';

@@ -11,7 +11,7 @@ import {
   type PlanDraft,
   type RalplanSession,
   type Reviewer,
-} from '@omd/core';
+} from '@droidkit/core';
 
 import { run, type CliIo } from '../src/index.js';
 
@@ -25,7 +25,7 @@ let tick = 0;
 const at = (): Date => new Date(Date.UTC(2026, 4, 1, 0, 0, tick++));
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-cli-card-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-cli-card-'));
   roots.push(root);
   return root;
 };
@@ -135,7 +135,7 @@ const capture = (): {
   };
 };
 
-describe('omd plan card', () => {
+describe('dk plan card', () => {
   it('prints a blocked card and exits 3 when approval is required but missing', async () => {
     const root = await tempRoot();
     await seedReviewPlan(root);

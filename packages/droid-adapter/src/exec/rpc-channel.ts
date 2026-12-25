@@ -1,4 +1,4 @@
-import { PortError, type LineProcess, type LineProcessExit } from '@omd/core';
+import { PortError, type LineProcess, type LineProcessExit } from '@droidkit/core';
 
 import {
   encodeRpcErrorResponse,

@@ -60,7 +60,7 @@ describe('setup planning and application', () => {
   let workspace: Workspace;
 
   beforeEach(async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd setup '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk setup '));
     const projectRoot = path.join(root, 'project');
     const homeDir = path.join(root, 'home');
     await mkdir(projectRoot, { recursive: true });
@@ -80,7 +80,7 @@ describe('setup planning and application', () => {
     const plan = await setup(workspace, { mergeAgents: true });
     expect(plan.changed).toBe(true);
     expect(plan.nextAgents).toContain(MANAGED_BLOCK_START);
-    expect(plan.nextAgents).toContain('\r\n## Oh My Droid\r\n');
+    expect(plan.nextAgents).toContain('\r\n## DroidKit\r\n');
     expect(await exists(plan.paths.settingsPath)).toBe(false);
     expect(await exists(plan.paths.manifestPath)).toBe(false);
     expect(await exists(requirePath(plan.backupPath))).toBe(false);
@@ -123,7 +123,7 @@ describe('setup planning and application', () => {
 
   it('fails closed on a malformed ownership manifest', async () => {
     const agentsPath = path.join(workspace.projectRoot, 'AGENTS.md');
-    const manifestPath = path.join(workspace.projectRoot, '.omd', 'install.json');
+    const manifestPath = path.join(workspace.projectRoot, '.dk', 'install.json');
     await writeFile(agentsPath, '# Mine\n', 'utf8');
     await mkdir(path.dirname(manifestPath), { recursive: true });
     await writeFile(manifestPath, '{ not json\n', 'utf8');
@@ -141,7 +141,7 @@ describe('setup planning and application', () => {
       ...DEFAULT_CONFIG,
       execution: { ...DEFAULT_CONFIG.execution, maxWorkers: 2 },
     };
-    const settingsPath = path.join(workspace.projectRoot, '.omd', 'settings.json');
+    const settingsPath = path.join(workspace.projectRoot, '.dk', 'settings.json');
     await mkdir(path.dirname(settingsPath), { recursive: true });
     const raw = `${JSON.stringify(settings, null, 2)}\n`;
     await writeFile(settingsPath, raw, 'utf8');
@@ -159,7 +159,7 @@ describe('setup planning and application', () => {
 
   it('stops on invalid settings without touching AGENTS.md', async () => {
     const agentsPath = path.join(workspace.projectRoot, 'AGENTS.md');
-    const settingsPath = path.join(workspace.projectRoot, '.omd', 'settings.json');
+    const settingsPath = path.join(workspace.projectRoot, '.dk', 'settings.json');
     await writeFile(agentsPath, '# Mine\n', 'utf8');
     await mkdir(path.dirname(settingsPath), { recursive: true });
     await writeFile(settingsPath, '{ "schemaVersion": 99 }\n', 'utf8');
@@ -169,7 +169,7 @@ describe('setup planning and application', () => {
       reason: 'settings-invalid',
     });
     expect(await read(agentsPath)).toBe('# Mine\n');
-    expect(await exists(path.join(workspace.projectRoot, '.omd', 'install.json'))).toBe(false);
+    expect(await exists(path.join(workspace.projectRoot, '.dk', 'install.json'))).toBe(false);
   });
 
   it('stops when the owned managed block was edited', async () => {
@@ -229,7 +229,7 @@ describe('setup planning and application', () => {
     const second = await setup(workspace, { version: '0.2.0', mergeAgents: true });
     expect(second.backupPath).toBeDefined();
     expect(second.backupPath).not.toBe(firstResult.backupPath);
-    expect(second.nextAgents).toContain('Oh My Droid 0.2.0');
+    expect(second.nextAgents).toContain('DroidKit 0.2.0');
     await apply(second);
 
     const manifest = JSON.parse(await read(second.paths.manifestPath)) as {
@@ -242,13 +242,13 @@ describe('setup planning and application', () => {
   it('supports user scope without writing project files', async () => {
     const plan = await setup(workspace, { scope: 'user', mergeAgents: true });
     expect(plan.paths.agentsPath).toBe(path.join(workspace.homeDir, '.factory', 'AGENTS.md'));
-    expect(plan.paths.settingsPath).toBe(path.join(workspace.homeDir, '.omd', 'settings.json'));
+    expect(plan.paths.settingsPath).toBe(path.join(workspace.homeDir, '.dk', 'settings.json'));
     await apply(plan);
 
     expect(await exists(plan.paths.agentsPath)).toBe(true);
     expect(await exists(plan.paths.settingsPath)).toBe(true);
     expect(await exists(path.join(workspace.projectRoot, 'AGENTS.md'))).toBe(false);
-    expect(await exists(path.join(workspace.projectRoot, '.omd'))).toBe(false);
+    expect(await exists(path.join(workspace.projectRoot, '.dk'))).toBe(false);
   });
 
   it('honors persisted merge policy and clear policy while keeping an owned block', async () => {

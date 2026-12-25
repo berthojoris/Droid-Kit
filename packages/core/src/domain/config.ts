@@ -74,7 +74,7 @@ export type LoggingSettings = z.infer<typeof loggingSettingsSchema>;
 
 export const gitSettingsSchema = z.strictObject({
   isolateWriters: z.boolean(),
-  /** Policy: OMD never pushes. The literal stops a hand-edited settings file from enabling it. */
+  /** Policy: DroidKit never pushes. The literal stops a hand-edited settings file from enabling it. */
   autoPush: z.literal(false),
 });
 export type GitSettings = z.infer<typeof gitSettingsSchema>;

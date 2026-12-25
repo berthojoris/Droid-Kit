@@ -12,7 +12,7 @@ export interface AnalysisArtifacts {
 }
 
 /**
- * Analysis artifacts live only under `<projectRoot>/.omd/analysis/<analysisId>/`. The UUID has
+ * Analysis artifacts live only under `<projectRoot>/.dk/analysis/<analysisId>/`. The UUID has
  * no path separators; the lexical containment check is a second fence.
  */
 export const analysisArtifacts = (projectRoot: string, analysisId: string): AnalysisArtifacts => {
@@ -24,7 +24,7 @@ export const analysisArtifacts = (projectRoot: string, analysisId: string): Anal
     throw new AnalysisError('invalid-input', 'analysis id must be a UUID');
   }
   const root = path.normalize(projectRoot);
-  const directory = path.join(root, '.omd', 'analysis', parsedId.data);
+  const directory = path.join(root, '.dk', 'analysis', parsedId.data);
   const recordPath = path.join(directory, 'analysis.json');
   const markdownPath = path.join(directory, 'report.md');
   assertPathInside(root, directory);

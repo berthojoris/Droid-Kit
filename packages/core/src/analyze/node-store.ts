@@ -21,7 +21,7 @@ const normalizeLines = (value: string): string =>
   value.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 
 /**
- * Analysis reports live under `.omd/analysis/<analysisId>/`. Saving and loading verify every
+ * Analysis reports live under `.dk/analysis/<analysisId>/`. Saving and loading verify every
  * cited path and line against the real repository, but the store never writes a source file.
  */
 export class NodeAnalysisStore {

@@ -96,7 +96,7 @@ const writeMetadata = async (
 
 /**
  * Captures exact copies of the setup-owned files before a multi-file operation. The snapshot is
- * written under `.omd/backups/` so an interrupted or failed update can be restored without
+ * written under `.dk/backups/` so an interrupted or failed update can be restored without
  * relying on the process that performed it.
  */
 export const createSetupTransaction = async (

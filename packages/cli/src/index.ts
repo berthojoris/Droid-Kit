@@ -1,5 +1,7 @@
-import { CORE_VERSION } from '@omd/core';
+import { CORE_VERSION } from '@droidkit/core';
 
+import { wiredCommand } from './cli-wiring.js';
+import { extendedCommand } from './extensions.js';
 import { missionCli } from './mission.js';
 import { operatorCommand } from './operator.js';
 import { planCardCommand, type CliIo } from './plan-card.js';
@@ -28,6 +30,10 @@ export const run = async (argv: readonly string[], io: CliIo = DEFAULT_IO): Prom
   }
   const operator = await operatorCommand(argv, io);
   if (operator !== undefined) return operator;
+  const wired = await wiredCommand(argv, io);
+  if (wired !== undefined) return wired;
+  const extended = await extendedCommand(argv, io);
+  if (extended !== undefined) return extended;
   io.writeErr('omd: unknown command\n');
   return 2;
 };

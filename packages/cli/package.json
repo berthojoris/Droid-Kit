@@ -1,11 +1,11 @@
 {
-  "name": "@omd/cli",
+  "name": "@droidkit/cli",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
-    "omd": "./dist/main.js"
+    "dk": "./dist/main.js"
   },
   "types": "./dist/index.d.ts",
   "exports": {
@@ -18,8 +18,8 @@
     "dist"
   ],
   "dependencies": {
-    "@omd/core": "workspace:*",
-    "@omd/droid-adapter": "workspace:*"
+    "@droidkit/core": "workspace:*",
+    "@droidkit/droid-adapter": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b"

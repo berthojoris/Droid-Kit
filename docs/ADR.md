@@ -5,10 +5,10 @@ All are proposed unless verified by T001–T005. Update dated status and evidenc
 |---|---|---|
 | 001 | Native Droid plugin + optional TS runtime/CLI | Pure prompt skills faster but no durable guarantees; fork-and-replace Codex commands fails semantic/API differences. |
 | 002 | SDK preferred through port; exec JSON/JSON-RPC fallback | SDK 0.12 docs show daemon/session support; unstable/changed APIs version-gated, no private protocol assumptions. |
-| 003 | OMD owns durable goal/task state | Codex Goal API unavailable/not assumed in Droid; native Workstreams optional; no hidden host state mutation. |
+| 003 | DroidKit owns durable goal/task state | Codex Goal API unavailable/not assumed in Droid; native Workstreams optional; no hidden host state mutation. |
 | 004 | No required tmux/WSL | Native Windows primary, SDK sessions plus git worktrees; TUI optional. |
 | 005 | Single-writer journal / snapshot | SQLite possible later if measured bottleneck; JSONL ease of audit, concurrency requires fencing; don't use flat shared task files as source of truth. |
-| 006 | Prefix /omd-* commands | Unprefixed OMX names might collide with Droid built-ins; optional nonconflicting aliases only after discovery. |
+| 006 | Prefix /dk-* commands | Unprefixed OMX names might collide with Droid built-ins; optional nonconflicting aliases only after discovery. |
 | 007 | Model inherits default, explicit validated role/tier override | Hardcoding attractive model IDs may fail or silently spend more; explicit pin and fallback policy. |
 | 008 | Plan/review/validation lifecycle evidence, not permission | Native host governs autonomy; no local authorization bypass. |
 | 009 | Scoped isolated writer worktrees, read-only Task fast path | Shared checkout simpler but race/conflict risk; explicit base and integration. |

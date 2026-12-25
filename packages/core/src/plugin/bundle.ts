@@ -1,13 +1,12 @@
 import { z } from 'zod';
 
-import { DESIGN_COMMAND_MARKDOWN, designSkillMarkdown } from '../design/skill.js';
-import { PERFORMANCE_COMMAND_MARKDOWN, performanceSkillMarkdown } from '../performance/skill.js';
 import { ROLE_CATALOG, type DroidRoleDefinition } from '../roles/catalog.js';
 import { renderDroidMarkdown } from '../roles/droid.js';
 
 import { HOOK_RUNTIME_SOURCE } from './hook-runtime.js';
+import { WORKFLOW_PLUGIN_SURFACES } from './workflow-skills.js';
 
-export const PLUGIN_NAME = 'oh-my-droid' as const;
+export const PLUGIN_NAME = 'droidkit' as const;
 export const PLUGIN_DESCRIPTION =
   'Independent workflow orchestration for Factory Droid CLI' as const;
 export const PLUGIN_HOOK_EVENTS = [
@@ -64,14 +63,14 @@ const skillMarkdown = (roles: readonly DroidRoleDefinition[]): string => {
     )
     .join('\n');
   return `---
-name: omd-role-guide
-description: Explain the generated Oh My Droid roles and their native tool policy. Use when the user asks which OMD roles exist, what a role may do, or why a droid is read-only.
+name: dk-role-guide
+description: Explain the generated DroidKit roles and their native tool policy. Use when the user asks which DroidKit roles exist, what a role may do, or why a droid is read-only.
 user-invocable: true
 allowed-tools:
   - Read
 ---
 
-# Oh My Droid role guide
+# DroidKit role guide
 
 The plugin ships ${String(roles.length)} native droids. Their names are stable and all of them default
 to the host model with \`inherit\`.
@@ -87,10 +86,10 @@ catalog from this plugin; do not claim a role or workflow that is not listed her
 };
 
 const commandMarkdown = (): string => `---
-description: Show the Oh My Droid roles and generated native droids
+description: Show the DroidKit roles and generated native droids
 ---
 
-Load the \`omd-role-guide\` skill and list the generated roles, their policy and their tier.
+Load the \`dk-role-guide\` skill and list the generated roles, their policy and their tier.
 User arguments: $ARGUMENTS
 `;
 
@@ -105,7 +104,7 @@ const hookConfig = (): string =>
               {
                 type: 'command',
                 command: 'node',
-                args: ['${DROID_PLUGIN_ROOT}/hooks/omd-hook.mjs'],
+                args: ['${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs'],
                 timeout: 5,
               },
             ],
@@ -130,9 +129,9 @@ if (command === '--version' || command === 'version') {
   process.stdout.write(JSON.stringify(catalog, null, 2) + '\\n');
 } else if (command === '--help' || command === 'help' || command === undefined) {
   process.stdout.write(
-    'omd runtime ${version}\\n' +
-      'Usage: node runtime/omd.mjs <version|catalog>\\n' +
-      'This plugin runtime exposes generated metadata only; workflow commands are not yet implemented.\\n',
+    'dk runtime ${version}\\n' +
+      'Usage: node runtime/dk.mjs <version|catalog>\\n' +
+      'This plugin runtime exposes generated metadata only; use the omd CLI for operator actions.\\n',
   );
 } else {
   process.stderr.write('unknown omd runtime command: ' + command + '\\n');
@@ -159,7 +158,35 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
       tier: role.tier,
       tools: [...role.allowedTools],
     })),
+    commands: ['dk-roles', ...WORKFLOW_PLUGIN_SURFACES.map((surface) => surface.commandName)],
   };
+
+  const surfaceFiles: GeneratedPluginFile[] = [];
+  for (const surface of WORKFLOW_PLUGIN_SURFACES) {
+    surfaceFiles.push({
+      path: `skills/${surface.skillDir}/SKILL.md`,
+      content: surface.skillMarkdown,
+    });
+    surfaceFiles.push({
+      path: `commands/${surface.commandName}.md`,
+      content: surface.commandMarkdown,
+    });
+  }
+
+  const readmeSurfaceLines = [
+    `- \`droids/\`: ${String(roles.length)} native role droids`,
+    `- \`skills/dk-role-guide/SKILL.md\`: generated role guide`,
+    `- \`commands/dk-roles.md\`: \`/dk-roles\` command`,
+    ...WORKFLOW_PLUGIN_SURFACES.map(
+      (surface) => `- \`commands/${surface.commandName}.md\`: \`/${surface.commandName}\` command`,
+    ),
+    `- \`hooks/hooks.json\`: native lifecycle hook registration`,
+    `- \`hooks/dk-hook.mjs\`: dependency-free bounded Stop/SubagentStop continuation bridge`,
+    `- \`output-styles/dk-evidence.md\`: evidence-oriented output style`,
+    `- \`output-styles/dk-concise.md\`: concise operator output style`,
+    `- \`runtime/dk.mjs\`: dependency-free metadata runtime`,
+  ].join('\n');
+
   const files: GeneratedPluginFile[] = [
     {
       path: '.factory-plugin/plugin.json',
@@ -178,46 +205,35 @@ export const generatePluginBundle = (input: PluginBundleInput = {}): GeneratedPl
     },
     {
       path: 'README.md',
-      content: `# Oh My Droid\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role catalog. It ships compiled JavaScript for its\nsmall metadata runtime and does not need TypeScript or a build step on the user machine.\n\n- \`droids/\`: ${String(roles.length)} native role droids\n- \`skills/omd-role-guide/SKILL.md\`: generated role guide\n- \`skills/omd-design-contract/SKILL.md\`: generated design-contract workflow\n- \`skills/omd-performance-evaluator/SKILL.md\`: generated performance evaluator\n- \`commands/omd-roles.md\`: \`/omd-roles\` command\n- \`commands/omd-design.md\`: \`/omd-design\` command\n- \`commands/omd-performance-goal.md\`: \`/omd-performance-goal\` command\n- \`hooks/hooks.json\`: native lifecycle hook registration\n- \`hooks/omd-hook.mjs\`: dependency-free bounded Stop/SubagentStop continuation bridge\n- \`output-styles/omd-evidence.md\`: evidence-oriented output style\n- \`runtime/omd.mjs\`: dependency-free metadata runtime\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
+      content: `# DroidKit\n\n${PLUGIN_DESCRIPTION}.\n\nThis bundle is generated from the canonical role and workflow catalog. It ships compiled JavaScript\nfor its metadata runtime and does not need TypeScript or a build step on the user machine.\n\n${readmeSurfaceLines}\n\nInstall through a marketplace; do not point a project at this directory as if it were a\nmarketplace itself.\n`,
     },
     {
-      path: 'skills/omd-role-guide/SKILL.md',
+      path: 'skills/dk-role-guide/SKILL.md',
       content: skillMarkdown(roles),
     },
     {
-      path: 'skills/omd-design-contract/SKILL.md',
-      content: designSkillMarkdown(),
-    },
-    {
-      path: 'skills/omd-performance-evaluator/SKILL.md',
-      content: performanceSkillMarkdown(),
-    },
-    {
-      path: 'commands/omd-roles.md',
+      path: 'commands/dk-roles.md',
       content: commandMarkdown(),
     },
-    {
-      path: 'commands/omd-design.md',
-      content: DESIGN_COMMAND_MARKDOWN,
-    },
-    {
-      path: 'commands/omd-performance-goal.md',
-      content: PERFORMANCE_COMMAND_MARKDOWN,
-    },
+    ...surfaceFiles,
     {
       path: 'hooks/hooks.json',
       content: hookConfig(),
     },
     {
-      path: 'hooks/omd-hook.mjs',
+      path: 'hooks/dk-hook.mjs',
       content: HOOK_RUNTIME_SOURCE,
     },
     {
-      path: 'output-styles/omd-evidence.md',
-      content: `---\nname: OMD Evidence\ndescription: Report verified evidence, unknowns and blockers explicitly\n---\n\nLead with the outcome. Separate observed evidence from inference, list failed or skipped checks,\nand never present a proposed workflow as implemented.\n`,
+      path: 'output-styles/dk-evidence.md',
+      content: `---\nname: DroidKit Evidence\ndescription: Report verified evidence, unknowns and blockers explicitly\n---\n\nLead with the outcome. Separate observed evidence from inference, list failed or skipped checks,\nand never present a proposed workflow as implemented.\n`,
     },
     {
-      path: 'runtime/omd.mjs',
+      path: 'output-styles/dk-concise.md',
+      content: `---\nname: DroidKit Concise\ndescription: Compact status-first operator output without decorative prose\n---\n\nState the status, exit code, blocker (if any) and safe next action in short literal lines.\n`,
+    },
+    {
+      path: 'runtime/dk.mjs',
       content: runtimeScript(parsed.version),
     },
     {

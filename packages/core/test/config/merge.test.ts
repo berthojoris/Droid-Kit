@@ -16,7 +16,7 @@ describe('mergeConfigLayers', () => {
   it('applies user, project and explicit layers in ascending precedence', () => {
     const config = mergeConfigLayers({
       user: {
-        stateRoot: 'C:/omd-state',
+        stateRoot: 'C:/dk-state',
         execution: { maxWorkers: 2 },
         models: { roles: { executor: 'gpt-6-sol' } },
       },
@@ -27,7 +27,7 @@ describe('mergeConfigLayers', () => {
       explicit: { execution: { backend: 'exec' } },
     });
 
-    expect(config.stateRoot).toBe('C:/omd-state');
+    expect(config.stateRoot).toBe('C:/dk-state');
     expect(config.execution.maxWorkers).toBe(4);
     expect(config.execution.taskTimeoutMs).toBe(600_000);
     expect(config.execution.backend).toBe('exec');

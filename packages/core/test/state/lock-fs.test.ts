@@ -40,7 +40,7 @@ const acquire = (clock: ReturnType<typeof mutableClock>, ownerId: string, probe?
   });
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'omd lock '));
+  root = await mkdtemp(path.join(tmpdir(), 'dk lock '));
 });
 
 afterEach(async () => {

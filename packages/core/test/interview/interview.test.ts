@@ -28,7 +28,7 @@ const PARENT = 'parent-session-1';
 const roots: string[] = [];
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-interview-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-interview-'));
   roots.push(root);
   return root;
 };
@@ -133,7 +133,7 @@ describe('deep interview', () => {
       const session = create(root, { profile });
       expect(session.maxRounds).toBe(INTERVIEW_PROFILES[profile].maxRounds);
       expect(session.scoring.threshold).toBe(INTERVIEW_PROFILES[profile].threshold);
-      expect(session.scoring.version).toBe('omd-ambiguity-v1');
+      expect(session.scoring.version).toBe('dk-ambiguity-v1');
       expect(session.scoring.weights).toEqual({
         intent: 0.28,
         scope: 0.22,
@@ -214,7 +214,7 @@ describe('deep interview', () => {
       {
         parentSessionId: PARENT,
         decision: 'accept-assumptions',
-        assumptions: ['Keep the implementation inside the OMD state directory.'],
+        assumptions: ['Keep the implementation inside the DroidKit state directory.'],
       },
       session,
       new Date('2026-01-01T00:00:32.000Z'),
@@ -222,12 +222,12 @@ describe('deep interview', () => {
     expect(accepted.status).toBe('ready');
     expect(accepted.ambiguity).toBe(1);
     expect(accepted.acceptedAssumptions).toEqual([
-      'Keep the implementation inside the OMD state directory.',
+      'Keep the implementation inside the DroidKit state directory.',
     ]);
     const finalized = finalize(accepted);
     expect(finalized.session.status).toBe('complete');
     expect(finalized.markdown).toContain('## Cap decision');
-    expect(finalized.markdown).toContain('Keep the implementation inside the OMD state directory.');
+    expect(finalized.markdown).toContain('Keep the implementation inside the DroidKit state directory.');
   });
 
   it('pauses and resumes without losing questions, and round-trips through the store', async () => {
@@ -320,7 +320,7 @@ describe('deep interview', () => {
     expect(loaded.status).toBe('complete');
     expect(loaded.spec?.sha256).toBe(finalized.session.spec?.sha256);
     const spec = await readFile(
-      path.join(root, '.omd', 'interviews', INTERVIEW_ID, 'spec.md'),
+      path.join(root, '.dk', 'interviews', INTERVIEW_ID, 'spec.md'),
       'utf8',
     );
     expect(spec).toContain('# Deep Interview Specification');
@@ -329,9 +329,9 @@ describe('deep interview', () => {
     expect(spec).toContain('## Decision log');
     expect(spec).toContain('The targeted checks pass.');
     expect(spec).toContain('Do not publish or push.');
-    expect(spec).toContain('omd-ambiguity-v1');
+    expect(spec).toContain('dk-ambiguity-v1');
     expect(await readFile(source, 'utf8')).toBe('export const value = 1;\n');
-    const interviewFiles = await readdir(path.join(root, '.omd', 'interviews', INTERVIEW_ID));
+    const interviewFiles = await readdir(path.join(root, '.dk', 'interviews', INTERVIEW_ID));
     expect(interviewFiles.sort()).toEqual(['session.json', 'spec.md']);
   });
 
@@ -413,7 +413,7 @@ describe('deep interview', () => {
     const outside = await tempRoot();
     await symlink(
       outside,
-      path.join(root, '.omd'),
+      path.join(root, '.dk'),
       process.platform === 'win32' ? 'junction' : 'dir',
     );
     const store = new NodeInterviewStore(root);

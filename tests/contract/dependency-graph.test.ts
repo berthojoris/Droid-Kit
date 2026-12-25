@@ -20,13 +20,13 @@ interface PackageRule {
 
 const RULES: Record<(typeof PACKAGES)[number], PackageRule> = {
   core: {
-    forbidden: ['@factory/droid-sdk', '@omd/droid-adapter', '@omd/cli', '@omd/mcp'],
+    forbidden: ['@factory/droid-sdk', '@droidkit/droid-adapter', '@droidkit/cli', '@droidkit/mcp'],
     selfImportForbidden: true,
     childProcessFiles: ['packages/core/src/platform/process.ts'],
   },
-  'droid-adapter': { forbidden: ['@omd/cli', '@omd/mcp'] },
-  cli: { forbidden: ['@omd/mcp'] },
-  mcp: { forbidden: ['@omd/cli'] },
+  'droid-adapter': { forbidden: ['@droidkit/cli', '@droidkit/mcp'] },
+  cli: { forbidden: ['@droidkit/mcp'] },
+  mcp: { forbidden: ['@droidkit/cli'] },
 };
 
 const IMPORT_PATTERN = /(?:from\s+|import\s*\(\s*|require\s*\(\s*)['"]([^'"]+)['"]/g;
@@ -78,7 +78,7 @@ const violationsFor = (records: readonly ImportRecord[]): string[] => {
   const violations: string[] = [];
   for (const record of records) {
     const rule = RULES[record.packageName];
-    const bare = record.specifier.startsWith('@omd/')
+    const bare = record.specifier.startsWith('@droidkit/')
       ? record.specifier.split('/').slice(0, 2).join('/')
       : record.specifier;
     if (rule.forbidden.some((entry) => bare === entry || bare.startsWith(`${entry}/`))) {
@@ -125,11 +125,11 @@ describe('package dependency graph', () => {
   it('detects forbidden directions and escaping relative imports', () => {
     const violations = violationsFor([
       { packageName: 'core', file: 'packages/core/src/bad.ts', specifier: '@factory/droid-sdk' },
-      { packageName: 'core', file: 'packages/core/src/bad.ts', specifier: '@omd/cli' },
+      { packageName: 'core', file: 'packages/core/src/bad.ts', specifier: '@droidkit/cli' },
       {
         packageName: 'droid-adapter',
         file: 'packages/droid-adapter/src/bad.ts',
-        specifier: '@omd/mcp',
+        specifier: '@droidkit/mcp',
       },
       { packageName: 'core', file: 'packages/core/src/bad.ts', specifier: 'node:child_process' },
       {

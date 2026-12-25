@@ -65,7 +65,7 @@ const handle = (line) => {
   if (message.type !== 'request') return;
 
   if (message.method === 'droid.initialize_session') {
-    if (process.env.OMD_FIXTURE_MODE === 'initialize-hold') return;
+    if (process.env.DK_FIXTURE_MODE === 'initialize-hold') return;
     initParams = message.params ?? {};
     respond(message.id, { sessionId: 'sess_fixture', protocolVersion: '1.509.0' });
     return;

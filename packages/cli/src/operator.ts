@@ -19,11 +19,11 @@ import {
   type GoalStatusView,
   type RunStatus,
   type TaskStatus,
-} from '@omd/core';
+} from '@droidkit/core';
 
 import type { CliIo } from './plan-card.js';
 
-const STATE_DIRECTORY = '.omd';
+const STATE_DIRECTORY = '.dk';
 const RUNS_DIRECTORY = 'runs';
 const GOALS_DIRECTORY = 'goals';
 const SNAPSHOT_FILE = 'snapshot.json';
@@ -69,7 +69,7 @@ const fail = (io: CliIo, json: boolean, command: string, error: OperatorError): 
       })}\n`,
     );
   } else {
-    io.writeErr(`omd ${command}: ${error.message}\n`);
+    io.writeErr(`dk ${command}: ${error.message}\n`);
   }
   switch (error.code) {
     case 'invalid-input':
@@ -897,7 +897,7 @@ const cancelCommand = async (args: readonly string[], io: CliIo): Promise<number
     const cancel =
       run.cancel ??
       (await store.request({
-        requestedBy: 'omd-cli',
+        requestedBy: 'dk-cli',
         ...(reason === undefined ? {} : { reason }),
       }));
     const document: CancelDocument = {

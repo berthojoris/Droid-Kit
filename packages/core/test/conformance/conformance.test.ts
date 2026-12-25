@@ -33,7 +33,7 @@ let tick = 0;
 const at = (): Date => new Date(Date.UTC(2026, 3, 1, 0, 0, tick++));
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-conformance-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-conformance-'));
   roots.push(root);
   return root;
 };

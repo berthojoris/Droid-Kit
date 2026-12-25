@@ -1,6 +1,6 @@
 {
   "role": "executor",
-  "cwd": "/work/omd-project/.omd/worktrees/t007-domain-schemas",
+  "cwd": "/work/dk-project/.dk/worktrees/t007-domain-schemas",
   "allowedTools": ["Read", "Edit", "Bash"],
   "modelId": "gpt-6.2-sol",
   "autonomy": "low",

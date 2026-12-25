@@ -165,7 +165,7 @@ describe('realPathInside', () => {
   let root: string;
 
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd paths '));
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk paths '));
     root = path.join(workspace, 'root');
     await mkdir(path.join(root, 'nested'), { recursive: true });
     await writeFile(path.join(root, 'nested', 'file.txt'), 'ok');

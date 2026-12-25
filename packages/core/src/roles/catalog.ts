@@ -4,10 +4,10 @@ import { agentRoleSchema, effortSchema, toolNameSchema } from '../domain/index.j
 import { WRITE_TOOLS } from '../policy/policy.js';
 import { modelTierSchema, type ModelTier } from '../routing/catalog.js';
 
-const DROID_NAME_PATTERN = /^omd-[a-z][a-z0-9-]{0,63}$/;
+const DROID_NAME_PATTERN = /^dk-[a-z][a-z0-9-]{0,63}$/;
 const OMX_ROLE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 
-export const droidNameSchema = z.string().regex(DROID_NAME_PATTERN, 'expected an omd- droid name');
+export const droidNameSchema = z.string().regex(DROID_NAME_PATTERN, 'expected an dk- droid name');
 export const omxRoleNameSchema = z
   .string()
   .regex(OMX_ROLE_PATTERN, 'expected a lowercase OMX role name');
@@ -20,7 +20,7 @@ export type DroidRoleStatus = z.infer<typeof droidRoleStatusSchema>;
 
 /**
  * One generated native droid. `omxRole` preserves the upstream catalog identity while `role`
- * maps to the stable OMD runtime role used by policy and routing.
+ * maps to the stable DroidKit runtime role used by policy and routing.
  */
 export const droidRoleDefinitionSchema = z.strictObject({
   droidName: droidNameSchema,
@@ -71,10 +71,10 @@ export const droidCatalogSchema = z
         });
       }
       roles.add(entry.role);
-      if (entry.droidName !== `omd-${entry.omxRole}`) {
+      if (entry.droidName !== `dk-${entry.omxRole}`) {
         context.addIssue({
           code: 'custom',
-          message: 'droidName must be omd- followed by the OMX role',
+          message: 'droidName must be dk- followed by the OMX role',
           path: [index, 'droidName'],
         });
       }
@@ -143,7 +143,7 @@ const definition = (
     readonly effort?: DroidRoleDefinition['effort'];
   } = {},
 ): DroidRoleDefinition => ({
-  droidName: `omd-${omxRole}`,
+  droidName: `dk-${omxRole}`,
   omxRole,
   role,
   displayName,
@@ -352,36 +352,36 @@ export const ROLE_CATALOG: readonly DroidRoleDefinition[] = Object.freeze(
  */
 export const OMX_ROLE_RECORDS: readonly OmxRoleRecord[] = Object.freeze(
   omxRoleRecordsSchema.parse([
-    { name: 'explore', status: 'active', target: 'omd-explore' },
-    { name: 'analyst', status: 'active', target: 'omd-analyst' },
-    { name: 'planner', status: 'active', target: 'omd-planner' },
-    { name: 'architect', status: 'active', target: 'omd-architect' },
-    { name: 'debugger', status: 'active', target: 'omd-debugger' },
-    { name: 'executor', status: 'active', target: 'omd-executor' },
-    { name: 'team-executor', status: 'internal', target: 'omd-team-executor' },
-    { name: 'verifier', status: 'active', target: 'omd-verifier' },
-    { name: 'style-reviewer', status: 'merged', target: 'omd-code-reviewer' },
-    { name: 'quality-reviewer', status: 'merged', target: 'omd-code-reviewer' },
-    { name: 'api-reviewer', status: 'merged', target: 'omd-code-reviewer' },
-    { name: 'security-reviewer', status: 'deprecated', target: 'omd-code-reviewer' },
-    { name: 'performance-reviewer', status: 'merged', target: 'omd-code-reviewer' },
-    { name: 'code-reviewer', status: 'active', target: 'omd-code-reviewer' },
-    { name: 'dependency-expert', status: 'active', target: 'omd-dependency-expert' },
-    { name: 'test-engineer', status: 'active', target: 'omd-test-engineer' },
-    { name: 'quality-strategist', status: 'merged', target: 'omd-verifier' },
-    { name: 'build-fixer', status: 'deprecated', target: 'omd-debugger' },
-    { name: 'designer', status: 'active', target: 'omd-designer' },
-    { name: 'writer', status: 'active', target: 'omd-writer' },
-    { name: 'qa-tester', status: 'merged', target: 'omd-test-engineer' },
-    { name: 'git-master', status: 'active', target: 'omd-git-master' },
-    { name: 'code-simplifier', status: 'internal', target: 'omd-code-simplifier' },
-    { name: 'researcher', status: 'active', target: 'omd-researcher' },
-    { name: 'product-manager', status: 'merged', target: 'omd-analyst' },
-    { name: 'ux-researcher', status: 'merged', target: 'omd-designer' },
-    { name: 'information-architect', status: 'merged', target: 'omd-designer' },
-    { name: 'product-analyst', status: 'merged', target: 'omd-analyst' },
-    { name: 'critic', status: 'active', target: 'omd-critic' },
-    { name: 'vision', status: 'active', target: 'omd-vision' },
+    { name: 'explore', status: 'active', target: 'dk-explore' },
+    { name: 'analyst', status: 'active', target: 'dk-analyst' },
+    { name: 'planner', status: 'active', target: 'dk-planner' },
+    { name: 'architect', status: 'active', target: 'dk-architect' },
+    { name: 'debugger', status: 'active', target: 'dk-debugger' },
+    { name: 'executor', status: 'active', target: 'dk-executor' },
+    { name: 'team-executor', status: 'internal', target: 'dk-team-executor' },
+    { name: 'verifier', status: 'active', target: 'dk-verifier' },
+    { name: 'style-reviewer', status: 'merged', target: 'dk-code-reviewer' },
+    { name: 'quality-reviewer', status: 'merged', target: 'dk-code-reviewer' },
+    { name: 'api-reviewer', status: 'merged', target: 'dk-code-reviewer' },
+    { name: 'security-reviewer', status: 'deprecated', target: 'dk-code-reviewer' },
+    { name: 'performance-reviewer', status: 'merged', target: 'dk-code-reviewer' },
+    { name: 'code-reviewer', status: 'active', target: 'dk-code-reviewer' },
+    { name: 'dependency-expert', status: 'active', target: 'dk-dependency-expert' },
+    { name: 'test-engineer', status: 'active', target: 'dk-test-engineer' },
+    { name: 'quality-strategist', status: 'merged', target: 'dk-verifier' },
+    { name: 'build-fixer', status: 'deprecated', target: 'dk-debugger' },
+    { name: 'designer', status: 'active', target: 'dk-designer' },
+    { name: 'writer', status: 'active', target: 'dk-writer' },
+    { name: 'qa-tester', status: 'merged', target: 'dk-test-engineer' },
+    { name: 'git-master', status: 'active', target: 'dk-git-master' },
+    { name: 'code-simplifier', status: 'internal', target: 'dk-code-simplifier' },
+    { name: 'researcher', status: 'active', target: 'dk-researcher' },
+    { name: 'product-manager', status: 'merged', target: 'dk-analyst' },
+    { name: 'ux-researcher', status: 'merged', target: 'dk-designer' },
+    { name: 'information-architect', status: 'merged', target: 'dk-designer' },
+    { name: 'product-analyst', status: 'merged', target: 'dk-analyst' },
+    { name: 'critic', status: 'active', target: 'dk-critic' },
+    { name: 'vision', status: 'active', target: 'dk-vision' },
   ]),
 );
 

@@ -19,7 +19,7 @@ const errorCode = (error: unknown): string | undefined => {
 
 /**
  * One immutable research record and its rendered Markdown live under
- * `.omd/research/<researchId>/`. The store never edits user source and never overwrites a
+ * `.dk/research/<researchId>/`. The store never edits user source and never overwrites a
  * completed research id.
  */
 export class NodeResearchStore {

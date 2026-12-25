@@ -2,11 +2,11 @@ import { sha256Hex } from '../state/canonical.js';
 
 import { SetupError } from './types.js';
 
-export const MANAGED_BLOCK_START = '<!-- oh-my-droid:begin -->';
-export const MANAGED_BLOCK_END = '<!-- oh-my-droid:end -->';
+export const MANAGED_BLOCK_START = '<!-- droidkit:begin -->';
+export const MANAGED_BLOCK_END = '<!-- droidkit:end -->';
 
-const START_PATTERN = /^[ \t]*<!-- oh-my-droid:begin -->[ \t]*(?=\r?$)/gm;
-const END_PATTERN = /^[ \t]*<!-- oh-my-droid:end -->[ \t]*(?=\r?$)/gm;
+const START_PATTERN = /^[ \t]*<!-- droidkit:begin -->[ \t]*(?=\r?$)/gm;
+const END_PATTERN = /^[ \t]*<!-- droidkit:end -->[ \t]*(?=\r?$)/gm;
 
 export interface ManagedBlockSpan {
   readonly block: string;
@@ -27,12 +27,12 @@ export const detectNewline = (text: string): '\n' | '\r\n' =>
 export const renderManagedBlock = (version: string, newline: '\n' | '\r\n' = '\n'): string => {
   const lines = [
     MANAGED_BLOCK_START,
-    '## Oh My Droid',
+    '## DroidKit',
     '',
-    `Managed by Oh My Droid ${version}. Setup replaces edits inside this block.`,
+    `Managed by DroidKit ${version}. Setup replaces edits inside this block.`,
     '',
-    '- Use the `omd-*` skills for orchestrated workflows and the `omd-*` droids for isolated roles.',
-    '- Keep runtime state under `.omd/` and do not edit generated plugin files by hand.',
+    '- Use the `dk-*` skills for orchestrated workflows and the `dk-*` droids for isolated roles.',
+    '- Keep runtime state under `.dk/` and do not edit generated plugin files by hand.',
     "- Never bypass host permissions, approval prompts, or the repository's own rules.",
     MANAGED_BLOCK_END,
   ];
@@ -46,7 +46,7 @@ const markerMatches = (pattern: RegExp, text: string): readonly RegExpMatchArray
 
 /**
  * Reads the single managed block without rewriting anything. Duplicate, unbalanced or nested
- * markers are conflicts: guessing which region OMD owns could overwrite user instructions.
+ * markers are conflicts: guessing which region DroidKit owns could overwrite user instructions.
  */
 export const inspectManagedBlock = (text: string): ManagedBlockInspection => {
   const starts = markerMatches(START_PATTERN, text);
@@ -55,7 +55,7 @@ export const inspectManagedBlock = (text: string): ManagedBlockInspection => {
     if (text.includes(MANAGED_BLOCK_START) || text.includes(MANAGED_BLOCK_END)) {
       throw new SetupError(
         'conflict',
-        'AGENTS.md contains an Oh My Droid marker that is not on its own line',
+        'AGENTS.md contains an DroidKit marker that is not on its own line',
         { reason: 'managed-block-malformed' },
       );
     }
@@ -64,7 +64,7 @@ export const inspectManagedBlock = (text: string): ManagedBlockInspection => {
   if (starts.length !== 1 || ends.length !== 1) {
     throw new SetupError(
       'conflict',
-      'AGENTS.md contains duplicate or unbalanced Oh My Droid managed-block markers',
+      'AGENTS.md contains duplicate or unbalanced DroidKit managed-block markers',
       { reason: 'managed-block-malformed' },
     );
   }

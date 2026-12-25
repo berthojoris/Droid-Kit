@@ -19,7 +19,7 @@ const requireRoot = (value: string, role: string): string => {
 
 /**
  * Project scope writes beside the checkout's AGENTS.md; user scope writes the personal
- * instruction and OMD settings locations Droid already searches. No other paths are accepted.
+ * instruction and DroidKit settings locations Droid already searches. No other paths are accepted.
  */
 export const resolveSetupPaths = (request: SetupPathRequest): SetupPaths => {
   const projectRoot = requireRoot(request.projectRoot, 'projectRoot');
@@ -29,15 +29,15 @@ export const resolveSetupPaths = (request: SetupPathRequest): SetupPaths => {
     request.scope === 'project'
       ? {
           agentsPath: path.join(projectRoot, 'AGENTS.md'),
-          settingsPath: path.join(projectRoot, '.omd', 'settings.json'),
-          manifestPath: path.join(projectRoot, '.omd', 'install.json'),
-          backupsDir: path.join(projectRoot, '.omd', 'backups'),
+          settingsPath: path.join(projectRoot, '.dk', 'settings.json'),
+          manifestPath: path.join(projectRoot, '.dk', 'install.json'),
+          backupsDir: path.join(projectRoot, '.dk', 'backups'),
         }
       : {
           agentsPath: path.join(homeDir, '.factory', 'AGENTS.md'),
-          settingsPath: path.join(homeDir, '.omd', 'settings.json'),
-          manifestPath: path.join(homeDir, '.omd', 'install.json'),
-          backupsDir: path.join(homeDir, '.omd', 'backups'),
+          settingsPath: path.join(homeDir, '.dk', 'settings.json'),
+          manifestPath: path.join(homeDir, '.dk', 'install.json'),
+          backupsDir: path.join(homeDir, '.dk', 'backups'),
         };
 
   assertPathInside(root, paths.agentsPath);

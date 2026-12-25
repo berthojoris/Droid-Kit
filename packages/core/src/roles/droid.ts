@@ -177,7 +177,7 @@ export const renderDroidMarkdown = (
       ? 'This droid is internal; only the leader may launch it for an assigned task.'
       : 'This droid is user-invocable for its described scope.';
   const body = [
-    `You are ${entry.displayName} (${entry.droidName}), the ${entry.role} role for Oh My Droid.`,
+    `You are ${entry.displayName} (${entry.droidName}), the ${entry.role} role for DroidKit.`,
     '',
     entry.mission,
     '',

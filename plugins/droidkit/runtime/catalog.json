@@ -1,0 +1,349 @@
+{
+  "name": "droidkit",
+  "version": "0.0.0",
+  "roles": [
+    {
+      "droidName": "dk-explore",
+      "omxRole": "explore",
+      "role": "explore",
+      "displayName": "Explore",
+      "policy": "read-only",
+      "tier": "light",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-analyst",
+      "omxRole": "analyst",
+      "role": "analyst",
+      "displayName": "Analyst",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-planner",
+      "omxRole": "planner",
+      "role": "planner",
+      "displayName": "Planner",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-architect",
+      "omxRole": "architect",
+      "role": "architect",
+      "displayName": "Architect",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-debugger",
+      "omxRole": "debugger",
+      "role": "debugger",
+      "displayName": "Debugger",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-executor",
+      "omxRole": "executor",
+      "role": "executor",
+      "displayName": "Executor",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-team-executor",
+      "omxRole": "team-executor",
+      "role": "team-executor",
+      "displayName": "Team Executor",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-verifier",
+      "omxRole": "verifier",
+      "role": "verifier",
+      "displayName": "Verifier",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-code-reviewer",
+      "omxRole": "code-reviewer",
+      "role": "code-reviewer",
+      "displayName": "Code Reviewer",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-dependency-expert",
+      "omxRole": "dependency-expert",
+      "role": "dependency-expert",
+      "displayName": "Dependency Expert",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-test-engineer",
+      "omxRole": "test-engineer",
+      "role": "test-engineer",
+      "displayName": "Test Engineer",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-designer",
+      "omxRole": "designer",
+      "role": "designer",
+      "displayName": "Designer",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-writer",
+      "omxRole": "writer",
+      "role": "writer",
+      "displayName": "Writer",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-git-master",
+      "omxRole": "git-master",
+      "role": "git-master",
+      "displayName": "Git Master",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-code-simplifier",
+      "omxRole": "code-simplifier",
+      "role": "code-simplifier",
+      "displayName": "Code Simplifier",
+      "policy": "scoped-write",
+      "tier": "medium",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl",
+        "Edit",
+        "Write",
+        "Execute"
+      ]
+    },
+    {
+      "droidName": "dk-researcher",
+      "omxRole": "researcher",
+      "role": "researcher",
+      "displayName": "Researcher",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-critic",
+      "omxRole": "critic",
+      "role": "critic",
+      "displayName": "Critic",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    },
+    {
+      "droidName": "dk-vision",
+      "omxRole": "vision",
+      "role": "vision",
+      "displayName": "Vision",
+      "policy": "read-only",
+      "tier": "heavy",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "LS",
+        "WebSearch",
+        "FetchUrl"
+      ]
+    }
+  ],
+  "commands": [
+    "dk-roles",
+    "dk-design",
+    "dk-performance-goal",
+    "dk-visual-ralph",
+    "dk-autoresearch",
+    "dk-git-master",
+    "dk-ask",
+    "dk-hud",
+    "dk-wiki",
+    "dk-skill",
+    "dk-configure-notifications",
+    "dk-migrate",
+    "dk-deep-interview",
+    "dk-plan",
+    "dk-ralplan",
+    "dk-best-practice-research",
+    "dk-analyze",
+    "dk-ultragoal",
+    "dk-autopilot",
+    "dk-team",
+    "dk-ultraqa",
+    "dk-code-review",
+    "dk-ai-slop-cleaner",
+    "dk-cancel",
+    "dk-doctor",
+    "dk-setup"
+  ]
+}

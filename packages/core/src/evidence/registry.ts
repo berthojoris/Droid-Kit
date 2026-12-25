@@ -105,7 +105,7 @@ export const reviewerReceiptSchema = z
 export type ReviewerReceipt = z.infer<typeof reviewerReceiptSchema>;
 
 export interface EvidenceRegistryOptions {
-  /** Run directory, normally `.omd/runs/<runId>`; records live under `evidence/`. */
+  /** Run directory, normally `.dk/runs/<runId>`; records live under `evidence/`. */
   readonly root: string;
   /** Project root that every declared artifact must resolve inside. */
   readonly artifactRoot: string;

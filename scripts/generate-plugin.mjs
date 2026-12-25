@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { generatePluginBundle } from '../packages/core/dist/index.js';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-const outputRoot = path.resolve(repoRoot, 'plugins', 'oh-my-droid');
+const outputRoot = path.resolve(repoRoot, 'plugins', 'droidkit');
 
 const readJson = async (file) => JSON.parse(await readFile(file, 'utf8'));
 
@@ -42,7 +42,7 @@ const ensureWritableRoot = async () => {
     const manifest = await readJson(path.join(outputRoot, '.factory-plugin', 'plugin.json')).catch(
       () => null,
     );
-    if (manifest?.name !== 'oh-my-droid') {
+    if (manifest?.name !== 'droidkit') {
       throw new Error(
         `refusing to overwrite non-generated plugin content at ${outputRoot}; remove it or use a clean checkout`,
       );

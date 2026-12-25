@@ -11,7 +11,7 @@ import {
   hookRuntimeStateSchema,
   hookSessionStatePath,
   type HookRuntimeState,
-} from '@omd/core';
+} from '@droidkit/core';
 
 const SESSION_ID = 'session-owner';
 const RUN_ID = '11111111-1111-4111-8111-111111111111';
@@ -108,8 +108,8 @@ describe('generated hook runtime', () => {
   };
 
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd hook runtime '));
-    hookPath = path.join(workspace, 'omd-hook.mjs');
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk hook runtime '));
+    hookPath = path.join(workspace, 'dk-hook.mjs');
     await writeFile(hookPath, HOOK_RUNTIME_SOURCE, 'utf8');
   });
 

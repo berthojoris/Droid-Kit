@@ -87,7 +87,7 @@ export const runHook = async (
 
   const candidate = context.bindings.find((binding) => binding.sessionId === input.session_id);
   if (candidate === undefined) {
-    return empty([diagnostic('unowned-session', 'hook session does not belong to an OMD run')]);
+    return empty([diagnostic('unowned-session', 'hook session does not belong to an DroidKit run')]);
   }
   const parsedBinding = parseBinding(candidate);
   if ('result' in parsedBinding) return parsedBinding.result;
@@ -173,7 +173,7 @@ export const runHook = async (
   }
 
   const reason =
-    `Continue the active Oh My Droid run ${binding.runId}; ` +
+    `Continue the active DroidKit run ${binding.runId}; ` +
     `${String(binding.pendingTasks)} task(s) remain. Keep the same scope and do not start ` +
     'unrelated work.';
   return {

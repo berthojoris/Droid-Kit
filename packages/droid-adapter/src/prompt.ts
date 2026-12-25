@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { PortError, realPathInside, type AgentSpec } from '@omd/core';
+import { PortError, realPathInside, type AgentSpec } from '@droidkit/core';
 
 export const DEFAULT_EXEC_PROMPT_FILE_MAX_BYTES = 1_048_576;
 

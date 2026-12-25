@@ -204,7 +204,7 @@ const escapeMarkdown = (text: string): string =>
 
 const renderPullRequestBody = (result: Omit<ReviewResult, 'pullRequestDraft'>): string => {
   const lines = [
-    '## Oh My Droid code review',
+    '## DroidKit code review',
     '',
     `Source: \`${escapeMarkdown(result.source.base)}..${escapeMarkdown(result.source.result)}\``,
     `Diff SHA-256: \`${result.source.sha256}\``,

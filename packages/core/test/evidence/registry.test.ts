@@ -98,7 +98,7 @@ const errorCode = async (run: () => unknown): Promise<string> => {
 };
 
 beforeEach(async () => {
-  workspace = await mkdtemp(path.join(tmpdir(), 'omd evidence '));
+  workspace = await mkdtemp(path.join(tmpdir(), 'dk evidence '));
   projectRoot = path.join(workspace, 'project');
   runRoot = path.join(workspace, 'run');
   await mkdir(path.join(projectRoot, 'reports'), { recursive: true });

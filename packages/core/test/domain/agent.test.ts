@@ -21,7 +21,7 @@ describe('agentSpecSchema', () => {
     expect(
       agentSpecSchema.safeParse({
         role: 'explore',
-        cwd: '/work/omd-project',
+        cwd: '/work/dk-project',
         allowedTools: ['Read'],
         timeoutMs: 300_000,
         taskId: 'T008-journal',

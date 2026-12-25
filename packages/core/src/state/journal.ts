@@ -28,7 +28,7 @@ import { projectEvents, type RunProjection } from './projection.js';
 export const JOURNAL_FILE_NAME = 'events.jsonl';
 
 export interface JournalOptions {
-  /** Absolute directory holding `events.jsonl`, normally `.omd/runs/<runId>`. */
+  /** Absolute directory holding `events.jsonl`, normally `.dk/runs/<runId>`. */
   readonly root: string;
   readonly fs: JournalFs;
   readonly clock?: Clock;

@@ -7,9 +7,9 @@
   "actor": "system",
   "type": "run.created",
   "payload": {
-    "projectRoot": "/work/omd-project",
-    "gitCommonDir": "/work/omd-project/.git",
-    "worktreePath": "/work/omd-project",
-    "stateRoot": "/work/omd-project/.omd"
+    "projectRoot": "/work/dk-project",
+    "gitCommonDir": "/work/dk-project/.git",
+    "worktreePath": "/work/dk-project",
+    "stateRoot": "/work/dk-project/.omd"
   }
 }

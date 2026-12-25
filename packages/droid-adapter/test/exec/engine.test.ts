@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { DEFAULT_ENV_ALLOWLIST, type AgentSpec, type EngineEvent } from '@omd/core';
+import { DEFAULT_ENV_ALLOWLIST, type AgentSpec, type EngineEvent } from '@droidkit/core';
 
 import { DroidExecEngine } from '../../src/exec/engine.js';
 
@@ -22,7 +22,7 @@ afterEach(async () => {
 const setup = async (
   scenario = 'happy',
 ): Promise<{ engine: DroidExecEngine; spec: AgentSpec; directory: string }> => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'omd-adapter-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'dk-adapter-'));
   temporaryDirectories.push(directory);
   await writeFile(path.join(directory, 'prompt.md'), `scenario:${scenario}`, 'utf8');
   return {
@@ -202,8 +202,8 @@ describe('DroidExecEngine', () => {
       command: process.execPath,
       commandPrefixArgs: [fixture],
       requestTimeoutMs: 100,
-      env: { ...process.env, OMD_FIXTURE_MODE: 'initialize-hold' },
-      envAllowlist: [...DEFAULT_ENV_ALLOWLIST, 'OMD_FIXTURE_MODE'],
+      env: { ...process.env, DK_FIXTURE_MODE: 'initialize-hold' },
+      envAllowlist: [...DEFAULT_ENV_ALLOWLIST, 'DK_FIXTURE_MODE'],
     });
 
     let caught: unknown;
@@ -228,7 +228,7 @@ describe('DroidExecEngine', () => {
     expect(report.supported).toContain('interrupt');
 
     const missing = new DroidExecEngine({
-      command: path.join(tmpdir(), 'omd-missing-droid-binary-016'),
+      command: path.join(tmpdir(), 'dk-missing-droid-binary-016'),
       discoverTimeoutMs: 5_000,
     });
     await expect(missing.discover()).rejects.toMatchObject({ code: 'capability-unavailable' });

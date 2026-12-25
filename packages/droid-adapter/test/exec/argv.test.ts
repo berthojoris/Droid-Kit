@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import type { AgentSpec } from '@omd/core';
+import type { AgentSpec } from '@droidkit/core';
 
 import { buildExecArgv } from '../../src/exec/argv.js';
 

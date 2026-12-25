@@ -5,8 +5,8 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@omd/core": ["./packages/core/src/index.ts"],
-      "@omd/droid-adapter": ["./packages/droid-adapter/src/index.ts"]
+      "@droidkit/core": ["./packages/core/src/index.ts"],
+      "@droidkit/droid-adapter": ["./packages/droid-adapter/src/index.ts"]
     }
   },
   "include": [

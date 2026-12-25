@@ -26,7 +26,7 @@ import { FakeEngine, FakeNativeTask, ManualClock } from '../../src/testing/index
 const RUN_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const AT = '2024-05-01T10:00:00.000Z';
 
-const root = (): Promise<string> => mkdtemp(join(tmpdir(), 'omd-recovery-'));
+const root = (): Promise<string> => mkdtemp(join(tmpdir(), 'dk-recovery-'));
 
 const task = (id: string, status: Task['status'] = 'pending'): Task =>
   taskSchema.parse({

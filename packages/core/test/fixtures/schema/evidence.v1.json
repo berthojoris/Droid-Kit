@@ -15,7 +15,7 @@
   "status": "pass",
   "artifacts": [
     {
-      "path": "/work/omd-project/.omd/runs/5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d/evidence/vitest.log",
+      "path": "/work/dk-project/.dk/runs/5f0f8f6a-6a0c-4a3a-9d3f-5b7c1a2b3c4d/evidence/vitest.log",
       "sha256": "0ac1b240f2ef590d6a144366f398b12fefc0a7d5b0c7066be75b0dc06601dcbf",
       "sizeBytes": 4096
     }

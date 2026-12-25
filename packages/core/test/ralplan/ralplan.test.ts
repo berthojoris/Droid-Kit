@@ -34,7 +34,7 @@ let tick = 0;
 const at = (): Date => new Date(Date.UTC(2026, 0, 1, 0, 0, tick++));
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-ralplan-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-ralplan-'));
   roots.push(root);
   return root;
 };
@@ -185,7 +185,7 @@ describe('ralplan', () => {
     const loaded = await store.load(PLAN_ID);
     expect(loaded).toEqual(current);
     const files = await readdir(
-      path.join(root, '.omd', 'plans', PLAN_ID, 'ralplan', 'iterations', '001'),
+      path.join(root, '.dk', 'plans', PLAN_ID, 'ralplan', 'iterations', '001'),
     );
     expect(files.sort()).toEqual(['architect.json', 'critic.json', 'plan.json', 'plan.md']);
   });
@@ -219,7 +219,7 @@ describe('ralplan', () => {
     expect(current.currentIteration).toBe(2);
     expect(current.iterations).toHaveLength(2);
     expect(
-      (await readdir(path.join(root, '.omd', 'plans', PLAN_ID, 'ralplan', 'iterations'))).sort(),
+      (await readdir(path.join(root, '.dk', 'plans', PLAN_ID, 'ralplan', 'iterations'))).sort(),
     ).toEqual(['001', '002']);
   });
 
@@ -371,7 +371,7 @@ describe('ralplan', () => {
     await record(first.store, session, 'critic', 'approve', critic);
     const receiptPath = path.join(
       root,
-      '.omd',
+      '.dk',
       'plans',
       PLAN_ID,
       'ralplan',
@@ -386,7 +386,7 @@ describe('ralplan', () => {
     const second = await start(snapshotRoot, 'advisory');
     const snapshotPath = path.join(
       snapshotRoot,
-      '.omd',
+      '.dk',
       'plans',
       PLAN_ID,
       'ralplan',
@@ -400,7 +400,7 @@ describe('ralplan', () => {
     const sessionRoot = await tempRoot();
     const third = await start(sessionRoot, 'interactive');
     expect(third.session.status).toBe('draft-review');
-    const sessionPath = path.join(sessionRoot, '.omd', 'plans', PLAN_ID, 'ralplan', 'session.json');
+    const sessionPath = path.join(sessionRoot, '.dk', 'plans', PLAN_ID, 'ralplan', 'session.json');
     const raw = JSON.parse(await readFile(sessionPath, 'utf8')) as {
       status: string;
       iterations: { status: string }[];
@@ -417,7 +417,7 @@ describe('ralplan', () => {
     const root = await tempRoot();
     const outside = await tempRoot();
     await seedPlan(root);
-    const planDirectory = path.join(root, '.omd', 'plans', PLAN_ID);
+    const planDirectory = path.join(root, '.dk', 'plans', PLAN_ID);
     await symlink(
       outside,
       path.join(planDirectory, 'ralplan'),

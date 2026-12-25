@@ -1,5 +1,5 @@
 export const performanceSkillMarkdown = (): string => `---
-name: omd-performance-evaluator
+name: dk-performance-evaluator
 description: Define and evaluate a measurable performance goal with repeated trials, a noise limit and a regression contract. Use when the user asks to improve latency, throughput, memory or another measurable runtime metric.
 user-invocable: true
 allowed-tools:
@@ -12,7 +12,7 @@ allowed-tools:
   - Edit
 ---
 
-# Oh My Droid performance evaluator
+# DroidKit performance evaluator
 
 A performance goal is a measurement contract, not a claim that the code feels faster. Establish the
 contract before changing source, then evaluate the candidate against the same baseline.
@@ -65,7 +65,7 @@ export const PERFORMANCE_COMMAND_MARKDOWN = `---
 description: Define and evaluate a measurable performance goal
 ---
 
-Load the \`omd-performance-evaluator\` skill. Establish the measurement contract before editing,
+Load the \`dk-performance-evaluator\` skill. Establish the measurement contract before editing,
 measure a baseline and candidate with identical workloads, and report the artifact digest,
 samples, noise and regression verdict. Use $ARGUMENTS as the objective.
 `;

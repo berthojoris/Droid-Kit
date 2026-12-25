@@ -20,10 +20,10 @@ const transitionEvent = runTransitionedEventSchema.parse(
 
 const MINIMAL_PAYLOADS: Record<WorkflowEventType, Record<string, unknown>> = {
   'run.created': {
-    projectRoot: '/work/omd-project',
-    gitCommonDir: '/work/omd-project/.git',
-    worktreePath: '/work/omd-project',
-    stateRoot: '/work/omd-project/.omd',
+    projectRoot: '/work/dk-project',
+    gitCommonDir: '/work/dk-project/.git',
+    worktreePath: '/work/dk-project',
+    stateRoot: '/work/dk-project/.omd',
   },
   'run.transitioned': { from: 'created', to: 'clarifying' },
   'plan.updated': { planId: 'plan-0002', planRevision: 2, planSha256: SHA256_HEX },
@@ -67,7 +67,7 @@ const eventFor = (type: WorkflowEventType): Record<string, unknown> => ({
 describe('workflowEventSchema', () => {
   it('accepts the run.created fixture', () => {
     expect(createdEvent.type).toBe('run.created');
-    expect(createdEvent.payload.stateRoot).toBe('/work/omd-project/.omd');
+    expect(createdEvent.payload.stateRoot).toBe('/work/dk-project/.omd');
   });
 
   it('accepts the run.transitioned fixture', () => {

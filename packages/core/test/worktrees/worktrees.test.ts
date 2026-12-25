@@ -28,7 +28,7 @@ const fixtures: Fixture[] = [];
 const createFixture = async (
   options: Partial<WorktreeManagerOptions> & { id?: string } = {},
 ): Promise<Fixture> => {
-  const workspace = await mkdtemp(path.join(tmpdir(), 'omd-worktrees-'));
+  const workspace = await mkdtemp(path.join(tmpdir(), 'dk-worktrees-'));
   const project = path.join(workspace, 'project');
   await mkdir(project);
   const git = new FakeGit({
@@ -69,7 +69,7 @@ describe('WorktreeManager', () => {
       status: 'ready',
       base: BASE,
       head: BASE,
-      path: path.join(record.repositoryRoot, '.omd', 'worktrees', 'w-abcdef12', 'repo'),
+      path: path.join(record.repositoryRoot, '.dk', 'worktrees', 'w-abcdef12', 'repo'),
     });
     expect(record.branch).toMatch(/^omd\/t030-worktrees-[a-z0-9]+$/);
     expect(record.writePaths).toEqual(['src']);
@@ -120,7 +120,7 @@ describe('WorktreeManager', () => {
         base: 'b'.repeat(40),
       }),
     ).rejects.toMatchObject({ code: 'base-mismatch' });
-    await expect(stat(path.join(project, '.omd'))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(stat(path.join(project, '.dk'))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('refuses to create from a dirty base without changing the checkout', async () => {
@@ -132,7 +132,7 @@ describe('WorktreeManager', () => {
       manager.create({ runId: RUN_ID, taskId: TASK_ID, writePaths: ['src'] }),
     ).rejects.toMatchObject({ code: 'dirty-base' });
     await expect(stat(path.join(project, 'README.md'))).resolves.toBeDefined();
-    await expect(stat(path.join(project, '.omd'))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(stat(path.join(project, '.dk'))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('reports a Git branch conflict and records the failed attempt', async () => {
@@ -161,7 +161,7 @@ describe('WorktreeManager', () => {
     const failed = worktreeRecordSchema.parse(
       JSON.parse(
         await readFile(
-          path.join(project, '.omd', 'worktrees', 'w-abcdef13', 'worktree.json'),
+          path.join(project, '.dk', 'worktrees', 'w-abcdef13', 'worktree.json'),
           'utf8',
         ),
       ) as unknown,
@@ -194,8 +194,8 @@ describe('WorktreeManager', () => {
     const { workspace, project, manager } = await createFixture();
     const outside = path.join(workspace, 'outside');
     await mkdir(outside);
-    await mkdir(path.join(project, '.omd'));
-    await symlink(outside, path.join(project, '.omd', 'worktrees'), 'junction');
+    await mkdir(path.join(project, '.dk'));
+    await symlink(outside, path.join(project, '.dk', 'worktrees'), 'junction');
 
     await expect(
       manager.create({ runId: RUN_ID, taskId: TASK_ID, writePaths: ['src'] }),

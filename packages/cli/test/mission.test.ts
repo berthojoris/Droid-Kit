@@ -9,7 +9,7 @@ import { run, type CliIo } from '../src/index.js';
 const roots: string[] = [];
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-cli-mission-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-cli-mission-'));
   roots.push(root);
   return root;
 };
@@ -97,15 +97,18 @@ describe('mission cli', () => {
       executedTaskIds: ['T001', 'T002'],
     });
 
+    const unapproved = capture();
+    const unapprovedPlan = await plan(root, await writeMission(root, MD));
+    expect(
+      await run(['mission', 'run', unapprovedPlan.record.missionId, '--project', root, '--json'], unapproved.io),
+    ).toBe(3);
+    expect(JSON.parse(unapproved.stderr())).toMatchObject({
+      error: { code: 'blocked' },
+    });
+
     const approve = capture();
     expect(await run(['mission', 'approve', id, '--project', root, '--json'], approve.io)).toBe(0);
     expect(JSON.parse(approve.stdout())).toMatchObject({ approved: true });
-
-    const blocked = capture();
-    expect(await run(['mission', 'run', id, '--project', root, '--json'], blocked.io)).toBe(3);
-    expect(JSON.parse(blocked.stderr())).toMatchObject({
-      error: { code: 'blocked' },
-    });
   });
 
   it('marks and reruns with explicit state guards', async () => {
@@ -184,7 +187,7 @@ describe('mission cli', () => {
     const missing = capture();
     expect(await run(['mission', 'status', '--project', root, '--json'], missing.io)).toBe(3);
     expect(JSON.parse(missing.stderr())).toMatchObject({ error: { code: 'not-found' } });
-    await expect(readFile(path.join(root, '.omd'), 'utf8')).rejects.toMatchObject({
+    await expect(readFile(path.join(root, '.dk'), 'utf8')).rejects.toMatchObject({
       code: 'ENOENT',
     });
 
@@ -217,7 +220,7 @@ describe('mission cli', () => {
       await run(['mission', 'plan', '--project', root, '--file', file, '--json'], result.io),
     ).toBe(2);
     expect(JSON.parse(result.stderr())).toMatchObject({ error: { code: 'invalid-input' } });
-    await expect(readFile(path.join(root, '.omd', 'missions'), 'utf8')).rejects.toMatchObject({
+    await expect(readFile(path.join(root, '.dk', 'missions'), 'utf8')).rejects.toMatchObject({
       code: 'ENOENT',
     });
   });
@@ -252,7 +255,7 @@ describe('mission cli', () => {
     const file = await writeMission(root);
     const help = capture();
     expect(await run(['mission', '--help'], help.io)).toBe(0);
-    expect(help.stdout()).toContain('omd mission plan');
+    expect(help.stdout()).toContain('dk mission plan');
 
     const planned = await plan(root, file, ['--approve']);
     expect(planned.record.approved).toBe(true);
@@ -267,13 +270,21 @@ describe('mission cli', () => {
       dryRun: true,
       executedTaskIds: ['T001', 'T002'],
     });
-    const live = capture();
-    expect(
-      await run(
-        ['mission', 'resume', planned.record.missionId, '--project', root, '--json'],
-        live.io,
-      ),
-    ).toBe(3);
+    const prevCmd = process.env['DK_MISSION_EXEC_COMMAND'];
+    process.env['DK_MISSION_EXEC_COMMAND'] = 'dk-nonexistent-droid-binary-test';
+    try {
+      const live = capture();
+      expect(
+        await run(
+          ['mission', 'resume', planned.record.missionId, '--project', root, '--json'],
+          live.io,
+        ),
+      ).toBe(1);
+      expect(JSON.parse(live.stdout())).toMatchObject({ status: 'blocked' });
+    } finally {
+      if (prevCmd === undefined) delete process.env['DK_MISSION_EXEC_COMMAND'];
+      else process.env['DK_MISSION_EXEC_COMMAND'] = prevCmd;
+    }
   });
 
   it('reports malformed input without creating mission state', async () => {
@@ -286,7 +297,7 @@ describe('mission cli', () => {
       await run(['mission', 'plan', '--project', root, '--file', file, '--json'], result.io),
     ).toBe(2);
     expect(JSON.parse(result.stderr())).toMatchObject({ error: { code: 'invalid-input' } });
-    await expect(readFile(path.join(root, '.omd', 'missions'), 'utf8')).rejects.toMatchObject({
+    await expect(readFile(path.join(root, '.dk', 'missions'), 'utf8')).rejects.toMatchObject({
       code: 'ENOENT',
     });
   });

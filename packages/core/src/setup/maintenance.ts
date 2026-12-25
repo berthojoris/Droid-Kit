@@ -315,7 +315,7 @@ export const planUninstall = async (options: UninstallOptions): Promise<Uninstal
       if (managedBlockHash(inspection.span.block) !== manifest.agents.blockHash) {
         throw new SetupError(
           'conflict',
-          `${paths.agentsPath}: the Oh My Droid managed block was edited outside setup`,
+          `${paths.agentsPath}: the DroidKit managed block was edited outside setup`,
           { path: paths.agentsPath, reason: 'managed-block-modified' },
         );
       }
@@ -356,7 +356,7 @@ export const planUninstall = async (options: UninstallOptions): Promise<Uninstal
         : {
             kind: 'remove-agents-block',
             path: paths.agentsPath,
-            summary: 'remove only the owned Oh My Droid managed block',
+            summary: 'remove only the owned DroidKit managed block',
           },
     removeSettings
       ? {

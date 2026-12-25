@@ -26,7 +26,7 @@ const iterationName = (iteration: number): string => String(iteration).padStart(
 const parsePlanId = (planId: string): string => {
   const parsed = planIdSchema.safeParse(planId);
   if (!parsed.success) {
-    throw new RalplanError('invalid-input', 'plan id must be an opaque OMD id');
+    throw new RalplanError('invalid-input', 'plan id must be an opaque DroidKit id');
   }
   return parsed.data;
 };
@@ -44,7 +44,7 @@ export const ralplanArtifacts = (projectRoot: string, planId: string): RalplanAr
     throw new RalplanError('invalid-input', 'projectRoot must be an absolute path');
   }
   const root = path.normalize(projectRoot);
-  const directory = path.join(root, '.omd', 'plans', parsePlanId(planId), 'ralplan');
+  const directory = path.join(root, '.dk', 'plans', parsePlanId(planId), 'ralplan');
   const artifacts = {
     directory,
     sessionPath: path.join(directory, 'session.json'),

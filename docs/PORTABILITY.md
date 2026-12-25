@@ -35,7 +35,7 @@ pnpm test -- --maxWorkers=4
 pnpm build
 pnpm check:plugin
 pnpm verify:plugin
-$env:OMD_TEST_GIT='1'; pnpm exec vitest run packages/core/test/worktrees/node-git.test.ts
+$env:DK_TEST_GIT='1'; pnpm exec vitest run packages/core/test/worktrees/node-git.test.ts
 ```
 
 Linux (from a clone on the Linux filesystem, not `/mnt/c` node_modules):
@@ -51,10 +51,10 @@ pnpm test -- --maxWorkers=4
 pnpm build
 pnpm check:plugin
 pnpm verify:plugin
-OMD_TEST_GIT=1 pnpm exec vitest run packages/core/test/worktrees/node-git.test.ts
+DK_TEST_GIT=1 pnpm exec vitest run packages/core/test/worktrees/node-git.test.ts
 ```
 
-The WSL run used a fresh clone at `~/omd-t059` with Linux `node_modules`; Windows `node_modules` must not be reused. The full suite passed with the same 847 tests and 7 opt-in skips as Windows.
+The WSL run used a fresh clone at `~/dk-t059` with Linux `node_modules`; Windows `node_modules` must not be reused. The full suite passed with the same 847 tests and 7 opt-in skips as Windows.
 
 ## CI
 
@@ -64,6 +64,6 @@ The WSL run used a fresh clone at `~/omd-t059` with Linux `node_modules`; Window
 
 - macOS has not run locally or in an authorized CI run. Case-insensitive APFS behavior, `launchd`-free child handling and the macOS Git build remain unverified.
 - The Linux run was WSL2 Ubuntu, not a bare-metal Ubuntu runner. Kernel process behavior is the WSL2 kernel.
-- The real-Git suite is opt-in through `OMD_TEST_GIT=1`; the regular CI command skips those seven cases. A release gate should run that suite on at least one host per OS.
+- The real-Git suite is opt-in through `DK_TEST_GIT=1`; the regular CI command skips those seven cases. A release gate should run that suite on at least one host per OS.
 - The Windows real-Git run took about 4.5 minutes and had highly variable individual durations; timing is not a performance claim.
 - Path checks are lexical plus a separate real-path check. The `lstat`/read sequence is not atomic against a concurrent local attacker.

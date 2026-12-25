@@ -1,4 +1,4 @@
-# PRD — Oh My Droid
+# PRD — DroidKit
 Version: 1.0 proposal | Target: Droid-native plugin, not replacement coding agent.
 
 ## Problem and outcome
@@ -15,10 +15,10 @@ Large coding jobs lose intent after context compaction, run with ambiguous scope
 No private Droid API reverse engineering, no credential copying, no reproduction of Codex TUI or proprietary interfaces, no guaranteed model availability or exact API parity. No new model training/provider, no default production deployment, no automatic issue publication. No Missions dependency (deprecated), optional Workstreams behind capability gating. Native Codex goal, native tmux HUD, OpenAI-specific tool IDs and prompts replaced with independent equivalents. Deprecated OMX skills retain migration message only; not silently revive unsafe legacy behavior. Cross-provider advisors optional.
 
 ## User journeys
-1. Install marketplace plugin and run /omd-doctor. Check engine/auth, actual skills, permissions, state access and basic real request with permission; no destructive changes.
-2. Clear task: use Droid directly or /omd-plan. Vague task: /omd-deep-interview, reply to user questions, /omd-ralplan for reviewed plan; /omd-ultragoal executes accepted objective and checkpoints. /omd-autopilot orchestrates stages without routine pauses where safe.
-3. Parallel independent work: /omd-team; leader plans DAG, workers have disjoint files/worktrees, report results, leader integrates. Failed worker retried within limits. Cancel/resume preserves artifacts and stops own processes.
-4. Quality: /omd-ultraqa tests adversarial paths; /omd-code-review independent review; /omd-visual-ralph uses approved reference and visual evidence; /omd-performance-goal validates explicit benchmark contract.
+1. Install marketplace plugin and run /dk-doctor. Check engine/auth, actual skills, permissions, state access and basic real request with permission; no destructive changes.
+2. Clear task: use Droid directly or /dk-plan. Vague task: /dk-deep-interview, reply to user questions, /dk-ralplan for reviewed plan; /dk-ultragoal executes accepted objective and checkpoints. /dk-autopilot orchestrates stages without routine pauses where safe.
+3. Parallel independent work: /dk-team; leader plans DAG, workers have disjoint files/worktrees, report results, leader integrates. Failed worker retried within limits. Cancel/resume preserves artifacts and stops own processes.
+4. Quality: /dk-ultraqa tests adversarial paths; /dk-code-review independent review; /dk-visual-ralph uses approved reference and visual evidence; /dk-performance-goal validates explicit benchmark contract.
 5. Operator checks status, timeline, cost data, logs, wiki, notifications; no externally visible effects by default.
 
 ## Functional requirements

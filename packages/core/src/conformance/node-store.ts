@@ -86,7 +86,7 @@ export class NodePlanCardStore {
   async build(planId: string, options: PlanCardBuildOptions): Promise<PlanCard> {
     const parsedId = planIdSchema.safeParse(planId);
     if (!parsedId.success) {
-      throw new PlanningConformanceError('invalid-input', 'plan id must be an opaque OMD id');
+      throw new PlanningConformanceError('invalid-input', 'plan id must be an opaque DroidKit id');
     }
     let document: Awaited<ReturnType<NodePlanStore['loadDocument']>>;
     try {

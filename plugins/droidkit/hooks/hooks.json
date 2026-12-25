@@ -1,0 +1,128 @@
+{
+  "PreToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Notification": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "SubagentStop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "PreCompact": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "SessionEnd": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node",
+          "args": [
+            "${DROID_PLUGIN_ROOT}/hooks/dk-hook.mjs"
+          ],
+          "timeout": 5
+        }
+      ]
+    }
+  ]
+}

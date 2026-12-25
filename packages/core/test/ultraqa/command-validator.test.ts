@@ -24,7 +24,7 @@ describe('CommandValidator', () => {
   let workspace: string;
 
   beforeEach(async () => {
-    workspace = await mkdtemp(path.join(tmpdir(), 'omd command validator '));
+    workspace = await mkdtemp(path.join(tmpdir(), 'dk command validator '));
   });
 
   afterEach(async () => {
@@ -169,7 +169,7 @@ describe('CommandValidator', () => {
 
   it('reports a command that cannot start as unknown', async () => {
     const result = await validator().evaluate(
-      spec(['omd-command-that-does-not-exist-xyz'], { timeoutMs: 500 }),
+      spec(['dk-command-that-does-not-exist-xyz'], { timeoutMs: 500 }),
       context(),
       new AbortController().signal,
     );
@@ -186,7 +186,7 @@ describe('CommandValidator', () => {
     ).rejects.toMatchObject({ code: 'aborted' });
 
     const root = path.resolve(workspace);
-    const escaping = path.resolve(root, '..', 'omd-outside');
+    const escaping = path.resolve(root, '..', 'dk-outside');
     const escapingValidator = new CommandValidator({
       clock: new ManualClock(AT),
       pathFs: {

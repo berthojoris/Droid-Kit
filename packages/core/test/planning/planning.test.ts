@@ -42,7 +42,7 @@ const dates = (): (() => Date) => {
 };
 
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-plan-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-plan-'));
   roots.push(root);
   return root;
 };
@@ -210,7 +210,7 @@ describe('planning', () => {
     const loaded = await store.load(PLAN_ID);
     expect(loaded).toEqual(created.artifact);
     expect(await readFile(source, 'utf8')).toBe('export const value = 1;\n');
-    expect((await readdir(path.join(root, '.omd', 'plans', PLAN_ID))).sort()).toEqual([
+    expect((await readdir(path.join(root, '.dk', 'plans', PLAN_ID))).sort()).toEqual([
       'plan.json',
       'plan.md',
     ]);
@@ -410,7 +410,7 @@ describe('planning', () => {
     const outside = await tempRoot();
     await symlink(
       outside,
-      path.join(root, '.omd'),
+      path.join(root, '.dk'),
       process.platform === 'win32' ? 'junction' : 'dir',
     );
     await expectPlanErrorAsync(
@@ -425,7 +425,7 @@ describe('planning', () => {
     const outside = await tempRoot();
     await symlink(
       outside,
-      path.join(root, '.omd'),
+      path.join(root, '.dk'),
       process.platform === 'win32' ? 'junction' : 'dir',
     );
     const created = create(root);

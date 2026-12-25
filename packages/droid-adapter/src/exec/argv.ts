@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { PortError, type AgentSpec } from '@omd/core';
+import { PortError, type AgentSpec } from '@droidkit/core';
 
 export type ExecOutputFormat = 'json' | 'stream-json' | 'stream-jsonrpc';
 

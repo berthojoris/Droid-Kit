@@ -16,7 +16,7 @@ const config = omdConfigSchema.parse(loadValidFixture('config.v1.json'));
 describe('omdConfigSchema', () => {
   it('accepts the v1 fixture', () => {
     expect(config.schemaVersion).toBe(1);
-    expect(config.stateRoot).toBe('/work/omd-state');
+    expect(config.stateRoot).toBe('/work/dk-state');
     expect(config.models.tiers.heavy).toBe('gpt-6.2-sol');
     expect(config.models.roles['team-executor']).toBe('gpt-6.2-sol');
   });
@@ -219,7 +219,7 @@ describe('omdConfigSchema', () => {
   });
 
   it('rejects a relative stateRoot', () => {
-    expect(omdConfigSchema.safeParse({ ...config, stateRoot: '.omd-state' }).success).toBe(false);
+    expect(omdConfigSchema.safeParse({ ...config, stateRoot: '.dk-state' }).success).toBe(false);
   });
 
   it('rejects an unsupported config version', () => {

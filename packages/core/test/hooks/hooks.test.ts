@@ -145,7 +145,7 @@ describe('hook input boundary', () => {
 describe('hook state boundary', () => {
   it('hashes the session id into a contained project path', () => {
     const statePath = hookSessionStatePath(process.cwd(), '../../outside');
-    expect(statePath).toContain(`${path.sep}.omd${path.sep}hooks${path.sep}sessions`);
+    expect(statePath).toContain(`${path.sep}.dk${path.sep}hooks${path.sep}sessions`);
     expect(statePath).not.toContain('outside');
     expect(statePath.startsWith(`${path.resolve(process.cwd())}${path.sep}`)).toBe(true);
     expect(statePath.endsWith('.json')).toBe(true);

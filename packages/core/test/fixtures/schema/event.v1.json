@@ -7,10 +7,10 @@
   "actor": "leader",
   "type": "run.created",
   "payload": {
-    "projectRoot": "/work/omd-project",
-    "gitCommonDir": "/work/omd-project/.git",
-    "worktreePath": "/work/omd-project",
-    "stateRoot": "/work/omd-project/.omd"
+    "projectRoot": "/work/dk-project",
+    "gitCommonDir": "/work/dk-project/.git",
+    "worktreePath": "/work/dk-project",
+    "stateRoot": "/work/dk-project/.omd"
   },
   "prevHash": "40cb64f13a2a287084953ee12ae3826294b3335ad2e0b541e5c85531c59c275e"
 }

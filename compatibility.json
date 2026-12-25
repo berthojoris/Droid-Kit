@@ -4,7 +4,7 @@
   "baseline": {
     "gitBranch": "master",
     "gitCommit": "ab6cec072a79b898fcdfdb52cf1c04511b690bb3",
-    "workspace": "C:\\DEKSTOP\\TYPESCRIPT\\oh-my-droid"
+    "workspace": "C:\\DEKSTOP\\TYPESCRIPT\\droidkit"
   },
   "runtime": {
     "os": "Microsoft Windows 10.0.26200",
@@ -73,7 +73,7 @@
     "policyPreferredAcceptedByListTools": true,
     "invalidModelProbe": "rejected: Invalid model: not-a-real-model",
     "liveInferenceVerified": true,
-    "liveInferenceEvidence": "docs/evidence/T002/exec-skill.json (gpt-6.2-sol, result OMD_PLUGIN_POC_OK, exit 0)",
+    "liveInferenceEvidence": "docs/evidence/T002/exec-skill.json (gpt-6.2-sol, result DK_PLUGIN_POC_OK, exit 0)",
     "solModelsListedInExecHelp": [
       "gpt-5.6-sol",
       "gpt-5.6-sol-fast",

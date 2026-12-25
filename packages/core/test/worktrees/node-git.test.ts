@@ -23,7 +23,7 @@ interface RepoFixture {
 
 const fixtures: RepoFixture[] = [];
 let gitAvailable = false;
-const realGitEnabled = process.env['OMD_TEST_GIT'] === '1';
+const realGitEnabled = process.env['DK_TEST_GIT'] === '1';
 const describeRealGit = realGitEnabled ? describe : describe.skip;
 
 const git = async (cwd: string, args: readonly string[]): Promise<string> => {
@@ -53,12 +53,12 @@ afterAll(async () => {
 });
 
 const createRepo = async (): Promise<RepoFixture> => {
-  const workspace = await mkdtemp(path.join(tmpdir(), 'omd-node-git-'));
+  const workspace = await mkdtemp(path.join(tmpdir(), 'dk-node-git-'));
   const repo = path.join(workspace, 'repo');
   await mkdir(repo);
   await git(repo, ['init', '-q']);
-  await git(repo, ['config', 'user.email', 'omd-test@example.invalid']);
-  await git(repo, ['config', 'user.name', 'OMD Test']);
+  await git(repo, ['config', 'user.email', 'dk-test@example.invalid']);
+  await git(repo, ['config', 'user.name', 'DroidKit Test']);
   await git(repo, ['config', 'core.autocrlf', 'false']);
   await git(repo, ['config', 'commit.gpgsign', 'false']);
   await writeFile(path.join(repo, 'README.md'), '# fixture\n');
@@ -126,7 +126,7 @@ describeRealGit('NodeGitPort with a real repository', () => {
     expect(scope.files).toEqual(['src/app.ts']);
     expect(scope.head).toBe(commit.commit);
 
-    // `.omd/` is deliberately not ignored: OMD-owned state must not freeze parallel creation.
+    // `.dk/` is deliberately not ignored: OMD-owned state must not freeze parallel creation.
     const secondManager = new WorktreeManager(repo, {
       git: port,
       clock: new ManualClock('2026-01-02T00:00:00.000Z'),
@@ -163,7 +163,7 @@ describeRealGit('NodeGitPort with a real repository', () => {
     expect(await git(repo, ['stash', 'list'])).toBe('');
     expect(await git(repo, ['rev-parse', 'HEAD'])).toBe(head);
     expect(await git(repo, ['status', '--porcelain'])).toContain('README.md');
-    await expect(stat(path.join(repo, '.omd'))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(stat(path.join(repo, '.dk'))).rejects.toMatchObject({ code: 'ENOENT' });
   }, 180_000);
 
   it('requires explicit force to remove a dirty worktree', async (context) => {
@@ -282,7 +282,7 @@ describeRealGit('NodeGitPort with a real repository', () => {
     if (!gitAvailable) context.skip();
     const { repo, head, port } = await createRepo();
     const workspace = new NodeIntegrationWorkspace(port);
-    const integrationPath = path.join(repo, '.omd', 'integration', `run-${RUN_ID}`);
+    const integrationPath = path.join(repo, '.dk', 'integration', `run-${RUN_ID}`);
     const spec = {
       schemaVersion: 1 as const,
       runId: RUN_ID,
@@ -315,8 +315,8 @@ describeRealGit('NodeGitPort with a real repository', () => {
     const { workspace, repo, manager } = await createRepo();
     const outside = path.join(workspace, 'outside');
     await mkdir(outside);
-    await mkdir(path.join(repo, '.omd'));
-    await symlink(outside, path.join(repo, '.omd', 'worktrees'), 'junction');
+    await mkdir(path.join(repo, '.dk'));
+    await symlink(outside, path.join(repo, '.dk', 'worktrees'), 'junction');
 
     await expect(
       manager.create({ runId: RUN_ID, taskId: TASK_ID, writePaths: ['src'] }),

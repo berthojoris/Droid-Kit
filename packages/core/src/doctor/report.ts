@@ -77,7 +77,7 @@ const pluginCheck = (input: DoctorInput): DoctorCheck => {
     return check('plugin-scope', 'Plugin install', 'fail', 'plugin manifest is invalid');
   }
   if (input.plugin.installedScope === 'none') {
-    return check('plugin-scope', 'Plugin install', 'fail', 'Oh My Droid is not installed');
+    return check('plugin-scope', 'Plugin install', 'fail', 'DroidKit is not installed');
   }
   if (input.plugin.installedScope !== input.expectedScope) {
     return check(
@@ -173,8 +173,8 @@ export const runDoctor = (rawInput: unknown, now: Date = new Date()): DoctorRepo
     hooksCheck(input),
     pluginCheck(input),
     input.settings.valid
-      ? check('settings', 'Settings', 'pass', 'settings match the OMD schema')
-      : check('settings', 'Settings', 'fail', 'settings do not match the OMD schema'),
+      ? check('settings', 'Settings', 'pass', 'settings match the DroidKit schema')
+      : check('settings', 'Settings', 'fail', 'settings do not match the DroidKit schema'),
     stateCheck(input),
   ];
 

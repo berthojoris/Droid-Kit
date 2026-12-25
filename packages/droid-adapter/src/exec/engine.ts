@@ -17,7 +17,7 @@ import {
   type EnginePort,
   type LineProcessExit,
   type SessionRef,
-} from '@omd/core';
+} from '@droidkit/core';
 
 import { readAgentPrompt } from '../prompt.js';
 import { buildExecArgv } from './argv.js';

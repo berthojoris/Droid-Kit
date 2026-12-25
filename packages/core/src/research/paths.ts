@@ -14,7 +14,7 @@ export interface ResearchArtifacts {
 const researchIdSchema = z.uuid();
 
 /**
- * Research artifacts live only under `<projectRoot>/.omd/research/<researchId>/`. The UUID has
+ * Research artifacts live only under `<projectRoot>/.dk/research/<researchId>/`. The UUID has
  * no path separators; the lexical containment check is a second fence.
  */
 export const researchArtifacts = (projectRoot: string, researchId: string): ResearchArtifacts => {
@@ -26,7 +26,7 @@ export const researchArtifacts = (projectRoot: string, researchId: string): Rese
     throw new ResearchError('invalid-input', 'research id must be a UUID');
   }
   const root = path.normalize(projectRoot);
-  const directory = path.join(root, '.omd', 'research', parsedId.data);
+  const directory = path.join(root, '.dk', 'research', parsedId.data);
   const recordPath = path.join(directory, 'research.json');
   const markdownPath = path.join(directory, 'research.md');
   assertPathInside(root, directory);

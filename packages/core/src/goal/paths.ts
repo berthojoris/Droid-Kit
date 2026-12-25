@@ -27,7 +27,7 @@ export const goalArtifacts = (projectRoot: string, goalId: string): GoalArtifact
   const parsed = goalIdSchema.safeParse(goalId);
   if (!parsed.success) throw new GoalError('invalid-input', 'goal id is not valid');
   const root = path.normalize(projectRoot);
-  const directory = path.join(root, '.omd', 'goals', parsed.data);
+  const directory = path.join(root, '.dk', 'goals', parsed.data);
   const revisionsDirectory = path.join(directory, 'revisions');
   const recordPath = path.join(directory, 'goal.json');
   const ledgerPath = path.join(directory, 'ledger.jsonl');

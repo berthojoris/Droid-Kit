@@ -114,7 +114,7 @@ interface LoadedGoal {
 /**
  * A goal is a leader-owned, append-only ledger with an immutable revision snapshot per mutation.
  * The root `goal.json` is a convenience projection of the latest snapshot, never an authority over
- * it. The store writes only under `.omd/goals/<goalId>/`; evidence and source files are read-only.
+ * it. The store writes only under `.dk/goals/<goalId>/`; evidence and source files are read-only.
  */
 export class NodeGoalStore implements GoalStore {
   readonly projectRoot: string;

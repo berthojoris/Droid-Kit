@@ -21,7 +21,7 @@ export const AT = '2024-05-01T10:00:00.000Z';
 export class TempRoots {
   private readonly roots: string[] = [];
 
-  async create(prefix = 'omd-state-'): Promise<string> {
+  async create(prefix = 'dk-state-'): Promise<string> {
     const root = await mkdtemp(join(tmpdir(), prefix));
     this.roots.push(root);
     return root;

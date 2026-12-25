@@ -57,9 +57,9 @@ describe('role catalog parity', () => {
         expect(target.status === 'internal').toBe(record.status === 'internal');
       }
     }
-    expect(resolveOmxRoleName('product-manager')).toBe('omd-analyst');
-    expect(resolveOmxRoleName('style-reviewer')).toBe('omd-code-reviewer');
-    expect(resolveOmxRoleName('build-fixer')).toBe('omd-debugger');
+    expect(resolveOmxRoleName('product-manager')).toBe('dk-analyst');
+    expect(resolveOmxRoleName('style-reviewer')).toBe('dk-code-reviewer');
+    expect(resolveOmxRoleName('build-fixer')).toBe('dk-debugger');
   });
 
   it('keeps every read-only role unable to receive a write tool', () => {
@@ -87,7 +87,7 @@ describe('role catalog parity', () => {
   });
 
   it('fails closed for unknown names and an incomplete parity inventory', () => {
-    expectRoleError(() => findDroidRole('omd-missing'), 'unknown-role');
+    expectRoleError(() => findDroidRole('dk-missing'), 'unknown-role');
     expectRoleError(() => resolveOmxRoleName('missing'), 'unknown-role');
     expectRoleError(() => {
       assertRoleCatalogParity(
@@ -98,7 +98,7 @@ describe('role catalog parity', () => {
     expectRoleError(() => {
       assertRoleCatalogParity(
         ROLE_CATALOG,
-        OMX_ROLE_RECORDS.map((r) => (r.name === 'vision' ? { ...r, target: 'omd-missing' } : r)),
+        OMX_ROLE_RECORDS.map((r) => (r.name === 'vision' ? { ...r, target: 'dk-missing' } : r)),
       );
     }, 'catalog-invalid');
   });
@@ -111,12 +111,12 @@ describe('droid markdown generation', () => {
     const parsed = parseDroidMarkdown(markdown);
 
     expect(parsed.frontmatter).toEqual({
-      name: 'omd-executor',
+      name: 'dk-executor',
       description: executor.description,
       model: 'inherit',
       tools: [...executor.allowedTools],
     });
-    expect(parsed.body).toContain('Oh My Droid');
+    expect(parsed.body).toContain('DroidKit');
     expect(parsed.body).toContain('Modify only task-scoped files');
     expect(parsed.body).toContain('BLOCKED');
     expect(markdown.endsWith('\n')).toBe(true);
@@ -180,21 +180,21 @@ describe('droid markdown generation', () => {
     expectRoleError(
       () =>
         parseDroidMarkdown(
-          '---\nname: omd-executor\ndescription: "x"\nmodel: inherit\ntools: ["Read"]\nunknown: true\n---\n\nbody\n',
+          '---\nname: dk-executor\ndescription: "x"\nmodel: inherit\ntools: ["Read"]\nunknown: true\n---\n\nbody\n',
         ),
       'catalog-invalid',
     );
     expectRoleError(
       () =>
         parseDroidMarkdown(
-          '---\nname: omd-executor\ndescription: "x"\nmodel: inherit\nreasoningEffort: "high"\ntools: ["Read"]\n---\n\nbody\n',
+          '---\nname: dk-executor\ndescription: "x"\nmodel: inherit\nreasoningEffort: "high"\ntools: ["Read"]\n---\n\nbody\n',
         ),
       'catalog-invalid',
     );
     expectRoleError(
       () =>
         parseDroidMarkdown(
-          '---\nname: omd-executor\ndescription: "x"\nmodel: inherit\ntools: not-json\n---\n\nbody\n',
+          '---\nname: dk-executor\ndescription: "x"\nmodel: inherit\ntools: not-json\n---\n\nbody\n',
         ),
       'catalog-invalid',
     );

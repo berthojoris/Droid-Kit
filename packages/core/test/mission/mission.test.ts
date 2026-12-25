@@ -14,7 +14,7 @@ import {
 
 const roots: string[] = [];
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-mission-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-mission-'));
   roots.push(root);
   return root;
 };
@@ -137,7 +137,7 @@ describe('NodeMissionStore', () => {
     const root = await tempRoot();
     const store = createStore(root);
     const record = await store.create({ name: 'mission.md', text: MD, format: 'markdown' });
-    const file = path.join(root, '.omd', 'missions', record.missionId, 'mission.json');
+    const file = path.join(root, '.dk', 'missions', record.missionId, 'mission.json');
     const raw = JSON.parse(await readFile(file, 'utf8')) as {
       input: { text: string };
     };
@@ -318,7 +318,7 @@ describe('MissionRunner', () => {
     await store.approve(record.missionId, 'operator');
     const runner = new MissionRunner(store, { execute: () => Promise.resolve(completed()) });
     await runner.run(record.missionId);
-    const evidenceDirectory = path.join(root, '.omd', 'missions', record.missionId, 'evidence');
+    const evidenceDirectory = path.join(root, '.dk', 'missions', record.missionId, 'evidence');
     expect((await readdir(evidenceDirectory)).sort()).toEqual(['T001-1.json', 'T002-1.json']);
     const evidence = JSON.parse(
       await readFile(path.join(evidenceDirectory, 'T001-1.json'), 'utf8'),

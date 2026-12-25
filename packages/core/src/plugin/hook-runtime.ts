@@ -141,7 +141,7 @@ const readState = async (statePath) => {
 
 const blockReason = (state) => {
   return (
-    'Continue the active Oh My Droid run ' +
+    'Continue the active DroidKit run ' +
     state.runId +
     '; ' +
     String(state.pendingTasks) +
@@ -199,7 +199,7 @@ const main = async () => {
   if (typeof projectRoot !== 'string' || projectRoot.length === 0) return;
 
   const sessionHash = hash(input.session_id);
-  const sessionsDirectory = join(projectRoot, '.omd', 'hooks', 'sessions');
+  const sessionsDirectory = join(projectRoot, '.dk', 'hooks', 'sessions');
   const statePath = join(sessionsDirectory, sessionHash + '.json');
   const initial = await readState(statePath);
   if (initial === null || initial.sessionId !== input.session_id) return;

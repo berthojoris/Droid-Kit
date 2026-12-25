@@ -185,7 +185,7 @@ describe('DESIGN.md contract', () => {
     for (const section of DESIGN_SECTION_DEFINITIONS) {
       expect(skill).toContain(`- **${section.title}**`);
     }
-    expect(skill).toContain('name: omd-design-contract');
+    expect(skill).toContain('name: dk-design-contract');
     expect(skill).toContain('WCAG 2.2 AA');
     expect(skill).toContain('Status: Draft');
     expect(skill).toContain('Task: $ARGUMENTS');
@@ -193,7 +193,7 @@ describe('DESIGN.md contract', () => {
     expect(skill).not.toContain('Canonical repo-local DESIGN.md workflow');
     expect(DESIGN_COMMAND_MARKDOWN).toContain('$ARGUMENTS');
     expect(DESIGN_COMMAND_MARKDOWN).toContain('DESIGN.md');
-    expect(DESIGN_COMMAND_MARKDOWN).toContain('omd-design-contract');
+    expect(DESIGN_COMMAND_MARKDOWN).toContain('dk-design-contract');
   });
 
   it('does not expose prose while parsing headings for structural checks', () => {

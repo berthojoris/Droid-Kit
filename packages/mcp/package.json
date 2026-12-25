@@ -1,5 +1,5 @@
 {
-  "name": "@omd/mcp",
+  "name": "@droidkit/mcp",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "dist"
   ],
   "dependencies": {
-    "@omd/core": "workspace:*"
+    "@droidkit/core": "workspace:*"
   },
   "scripts": {
     "build": "tsc -b"

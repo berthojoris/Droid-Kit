@@ -32,7 +32,7 @@ import {
   type MissionTaskStatus,
 } from './types.js';
 
-const STATE_DIRECTORY = '.omd';
+const STATE_DIRECTORY = '.dk';
 const MISSIONS_DIRECTORY = 'missions';
 const RECORD_FILE = 'mission.json';
 const EVIDENCE_DIRECTORY = 'evidence';

@@ -28,7 +28,7 @@ const NOW = new Date('2026-03-01T00:00:00.000Z');
 
 const roots: string[] = [];
 const tempRoot = async (): Promise<string> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'omd-research-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'dk-research-'));
   roots.push(root);
   return root;
 };
@@ -337,8 +337,8 @@ describe('best-practice research', () => {
 
     const root = await tempRoot();
     const outside = await tempRoot();
-    await mkdir(path.join(root, '.omd'));
-    await symlink(outside, path.join(root, '.omd', 'research'), 'junction');
+    await mkdir(path.join(root, '.dk'));
+    await symlink(outside, path.join(root, '.dk', 'research'), 'junction');
     const created = create();
     await expectResearchError(
       () => new NodeResearchStore(root).save(created.artifact, created.markdown),

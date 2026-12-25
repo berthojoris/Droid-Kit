@@ -91,7 +91,7 @@ describe('absolutePathSchema', () => {
 });
 
 describe('repoRelativePathSchema', () => {
-  it.each(['packages/core', 'packages\\core', 'AGENTS.md', '.omd/settings.json'])(
+  it.each(['packages/core', 'packages\\core', 'AGENTS.md', '.dk/settings.json'])(
     'accepts %s',
     (value) => {
       expect(repoRelativePathSchema.parse(value)).toBe(value);

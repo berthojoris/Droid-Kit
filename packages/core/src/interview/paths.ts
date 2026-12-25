@@ -15,7 +15,7 @@ export interface InterviewArtifacts {
 const interviewIdSchema = z.uuid();
 
 /**
- * Interview artifacts live only under `<projectRoot>/.omd/interviews/<uuid>/`. The UUID is parsed
+ * Interview artifacts live only under `<projectRoot>/.dk/interviews/<uuid>/`. The UUID is parsed
  * before it becomes a path segment, so a persisted or user-supplied id cannot traverse.
  */
 export const interviewArtifacts = (
@@ -30,7 +30,7 @@ export const interviewArtifacts = (
     throw new InterviewError('invalid-input', 'interview id must be a UUID');
   }
   const root = path.normalize(projectRoot);
-  const directory = path.join(root, '.omd', 'interviews', parsedId.data);
+  const directory = path.join(root, '.dk', 'interviews', parsedId.data);
   const sessionPath = path.join(directory, 'session.json');
   const specPath = path.join(directory, 'spec.md');
   assertPathInside(root, directory);

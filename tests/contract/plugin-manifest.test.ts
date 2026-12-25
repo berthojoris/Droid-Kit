@@ -12,7 +12,7 @@ describe('plugin example contract', () => {
     const raw = await readFile('examples/plugin.example.json', 'utf8');
     const manifest = JSON.parse(raw) as PluginManifest;
 
-    expect(manifest.name).toBe('oh-my-droid');
+    expect(manifest.name).toBe('droidkit');
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/);
     expect(typeof manifest.description).toBe('string');
   });

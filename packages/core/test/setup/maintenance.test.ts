@@ -66,7 +66,7 @@ describe('setup update and uninstall', () => {
   let workspace: Workspace;
 
   beforeEach(async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'omd maintenance '));
+    const root = await mkdtemp(path.join(tmpdir(), 'dk maintenance '));
     const projectRoot = path.join(root, 'project');
     const homeDir = path.join(root, 'home');
     await mkdir(projectRoot, { recursive: true });
@@ -84,7 +84,7 @@ describe('setup update and uninstall', () => {
     const plan = await planUpdate(updateOptions(workspace, '0.2.0'));
     expect(plan.kind).toBe('upgrade');
     expect(plan.changed).toBe(true);
-    expect(plan.setup.nextAgents).toContain('Oh My Droid 0.2.0');
+    expect(plan.setup.nextAgents).toContain('DroidKit 0.2.0');
 
     const result = await applyUpdate(plan, { fs, now: () => NOW });
     expect(result.changed).toBe(true);
@@ -97,7 +97,7 @@ describe('setup update and uninstall', () => {
     };
     expect(manifest.pluginVersion).toBe('0.2.0');
     const agents = await readFile(plan.paths.agentsPath, 'utf8');
-    expect(agents).toContain('Oh My Droid 0.2.0');
+    expect(agents).toContain('DroidKit 0.2.0');
     expect(agents.startsWith('# Mine\n\nKeep me.\n')).toBe(true);
 
     const metadataPath = path.join(result.transactionDirectory ?? '', 'snapshot.json');
@@ -180,7 +180,7 @@ describe('setup update and uninstall', () => {
   });
 
   it('removes an AGENTS.md file that setup created and left otherwise empty', async () => {
-    const createdRoot = await mkdtemp(path.join(tmpdir(), 'omd created agents '));
+    const createdRoot = await mkdtemp(path.join(tmpdir(), 'dk created agents '));
     try {
       const projectRoot = path.join(createdRoot, 'project');
       const homeDir = path.join(createdRoot, 'home');
@@ -208,7 +208,7 @@ describe('setup update and uninstall', () => {
       const result = await applyUninstall(plan, { fs, now: () => NOW });
       expect(result.removedAgentsFile).toBe(true);
       expect(await exists(path.join(projectRoot, 'AGENTS.md'))).toBe(false);
-      expect(await exists(path.join(projectRoot, '.omd', 'install.json'))).toBe(false);
+      expect(await exists(path.join(projectRoot, '.dk', 'install.json'))).toBe(false);
     } finally {
       await rm(createdRoot, { recursive: true, force: true });
     }
@@ -250,8 +250,8 @@ describe('setup update and uninstall', () => {
   it('uninstalls only owned artifacts and preserves user files', async () => {
     await setup(workspace, '0.1.0');
     const agentsPath = path.join(workspace.projectRoot, 'AGENTS.md');
-    const settingsPath = path.join(workspace.projectRoot, '.omd', 'settings.json');
-    const manifestPath = path.join(workspace.projectRoot, '.omd', 'install.json');
+    const settingsPath = path.join(workspace.projectRoot, '.dk', 'settings.json');
+    const manifestPath = path.join(workspace.projectRoot, '.dk', 'install.json');
     const agentsWithBlock = await readFile(agentsPath, 'utf8');
 
     const plan = await planUninstall(uninstallOptions(workspace));
@@ -270,7 +270,7 @@ describe('setup update and uninstall', () => {
     expect(await readFile(agentsPath, 'utf8')).toBe('# Mine\n\nKeep me.\n');
     expect(await exists(settingsPath)).toBe(false);
     expect(await exists(manifestPath)).toBe(false);
-    expect(agentsWithBlock).toContain('Oh My Droid 0.1.0');
+    expect(agentsWithBlock).toContain('DroidKit 0.1.0');
 
     const second = await planUninstall(uninstallOptions(workspace));
     expect(second.changed).toBe(false);
@@ -281,7 +281,7 @@ describe('setup update and uninstall', () => {
 
   it('preserves modified settings and user-owned settings during uninstall', async () => {
     await setup(workspace, '0.1.0');
-    const settingsPath = path.join(workspace.projectRoot, '.omd', 'settings.json');
+    const settingsPath = path.join(workspace.projectRoot, '.dk', 'settings.json');
     const modified = `${await readFile(settingsPath, 'utf8')}\n`;
     await writeFile(settingsPath, modified, 'utf8');
 
@@ -293,14 +293,14 @@ describe('setup update and uninstall', () => {
     await applyUninstall(plan, { fs, now: () => NOW });
     expect(await readFile(settingsPath, 'utf8')).toBe(modified);
 
-    const otherRoot = await mkdtemp(path.join(tmpdir(), 'omd user settings '));
+    const otherRoot = await mkdtemp(path.join(tmpdir(), 'dk user settings '));
     try {
       const otherProject = path.join(otherRoot, 'project');
       const otherHome = path.join(otherRoot, 'home');
       await mkdir(otherProject, { recursive: true });
       await mkdir(otherHome, { recursive: true });
       await writeFile(path.join(otherProject, 'AGENTS.md'), '# User\n', 'utf8');
-      const existingSettings = path.join(otherProject, '.omd', 'settings.json');
+      const existingSettings = path.join(otherProject, '.dk', 'settings.json');
       await mkdir(path.dirname(existingSettings), { recursive: true });
       const userSettings = `${JSON.stringify(DEFAULT_CONFIG, null, 2)}\n`;
       await writeFile(existingSettings, userSettings, 'utf8');
@@ -341,7 +341,7 @@ describe('setup update and uninstall', () => {
     });
     expect(await readFile(agentsPath, 'utf8')).toBe(dirty);
 
-    const unmanagedRoot = await mkdtemp(path.join(tmpdir(), 'omd unmanaged '));
+    const unmanagedRoot = await mkdtemp(path.join(tmpdir(), 'dk unmanaged '));
     try {
       await writeFile(path.join(unmanagedRoot, 'AGENTS.md'), '# Unmanaged\n', 'utf8');
       const plan = await planUninstall({

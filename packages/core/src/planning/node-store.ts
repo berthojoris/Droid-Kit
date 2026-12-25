@@ -36,7 +36,7 @@ export interface PlanStore {
 }
 
 /**
- * Persists one plan revision and its Markdown under `.omd/plans/<planId>/`. A source-interview
+ * Persists one plan revision and its Markdown under `.dk/plans/<planId>/`. A source-interview
  * reference must resolve to a complete interview spec with the exact recorded digest. Plan
  * Markdown is written before the record so a crash cannot expose a record without its artifact.
  */
