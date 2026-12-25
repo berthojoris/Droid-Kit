@@ -228,7 +228,7 @@ const pluginScenario = async (roots) => {
     const promptFile = path.join(root, '.git', 'prompt.md');
     await writeFile(
       promptFile,
-      'Load the dk-deep-interview-workflow skill. Perform only its step 1: start one run with your ' +
+      'Load the dk-grill-me-workflow skill. Perform only its step 1: start one run with your ' +
         'DroidKit session id. Then stop and reply with the runId only.\n',
     );
     const stdout = await must(

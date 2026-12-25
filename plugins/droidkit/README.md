@@ -20,7 +20,7 @@ TypeScript or build step.
 - `commands/dk-skill.md`: `/dk-skill` command
 - `commands/dk-configure-notifications.md`: `/dk-configure-notifications` command
 - `commands/dk-migrate.md`: `/dk-migrate` command
-- `commands/dk-deep-interview.md`: `/dk-deep-interview` command
+- `commands/dk-grill-me.md`: `/dk-grill-me` command
 - `commands/dk-plan.md`: `/dk-plan` command
 - `commands/dk-ralplan.md`: `/dk-ralplan` command
 - `commands/dk-best-practice-research.md`: `/dk-best-practice-research` command

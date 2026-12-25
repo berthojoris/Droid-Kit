@@ -12,7 +12,19 @@ const questionBlock = (question: InterviewQuestion, index: number): string => {
   return [
     `### ${String(index)}. [${question.dimension}]${revisit} ${question.prompt}`,
     '',
-    `Answer: ${question.answer ?? '(unanswered)'}`,
+    ...(question.options === undefined
+      ? []
+      : [
+          ...question.options.map(
+            (option, i) => `${String(i + 1)}. ${option}${i === 0 ? ' (Recommended)' : ''}`,
+          ),
+          '',
+          question.rationale,
+          '',
+        ]),
+    question.skippedAt === undefined
+      ? `Answer: ${question.answer ?? '(unanswered)'}`
+      : 'Skipped without a decision.',
     '',
     `Clarity updates: ${updates}`,
   ].join('\n');
@@ -23,7 +35,9 @@ const questionBlock = (question: InterviewQuestion, index: number): string => {
  * the bytes are hashed after rendering, and a self-referential hash could not be verified.
  */
 export const renderInterviewSpec = (session: InterviewSession): string => {
-  const answered = session.questions.filter((question) => question.answer !== undefined);
+  const answered = session.questions.filter(
+    (question) => question.answer !== undefined || question.skippedAt !== undefined,
+  );
   const weights = INTERVIEW_DIMENSIONS.map(
     (dimension) =>
       `| ${dimension} | ${session.scoring.weights[dimension].toFixed(2)} | ${session.clarity[
@@ -62,7 +76,7 @@ export const renderInterviewSpec = (session: InterviewSession): string => {
           .join('\n');
   const extras = [cap, autoresearch].filter((section) => section.length > 0);
   return [
-    '# Deep Interview Specification',
+    '# Grill Me Specification',
     '',
     `Status: ${session.status}`,
     `Profile: ${session.profile}`,

@@ -23,7 +23,7 @@ import {
   AUTOPILOT_BODY,
   CANCEL_BODY,
   CODE_REVIEW_BODY,
-  DEEP_INTERVIEW_BODY,
+  GRILL_ME_BODY,
   DOCTOR_BODY,
   PLAN_BODY,
   RALPLAN_BODY,
@@ -218,12 +218,13 @@ export const WORKFLOW_PLUGIN_SURFACES: readonly PluginSurfaceEntry[] = [
     commandMarkdown: `---\ndescription: Show guidance for deprecated or retired workflow surfaces\n---\n\nLoad the \`dk-migration-guide\` skill for: $ARGUMENTS\n`,
   },
   makeWorkflowSurface({
-    skillDir: 'dk-deep-interview-workflow',
-    commandName: 'dk-deep-interview',
-    description: 'Clarify an ambiguous brief one parent question at a time and persist a spec.',
+    skillDir: 'dk-grill-me-workflow',
+    commandName: 'dk-grill-me',
+    description:
+      'Resolve open decisions one question at a time with code-informed recommendations.',
     allowedTools: PLANNING_TOOLS,
-    title: 'DroidKit Deep Interview',
-    body: withRuntime(DEEP_INTERVIEW_BODY),
+    title: 'DroidKit Grill Me',
+    body: withRuntime(GRILL_ME_BODY),
   }),
   makeWorkflowSurface({
     skillDir: 'dk-plan-workflow',
@@ -272,7 +273,7 @@ export const WORKFLOW_PLUGIN_SURFACES: readonly PluginSurfaceEntry[] = [
   makeWorkflowSurface({
     skillDir: 'dk-autopilot-workflow',
     commandName: 'dk-autopilot',
-    description: 'Orchestrate Deep Interview -> Ralplan -> Ultragoal -> QA with bounded replans.',
+    description: 'Orchestrate Grill Me -> Ralplan -> Ultragoal -> QA with bounded replans.',
     allowedTools: PLANNING_TOOLS,
     title: 'DroidKit Autopilot',
     body: withRuntime(AUTOPILOT_BODY),

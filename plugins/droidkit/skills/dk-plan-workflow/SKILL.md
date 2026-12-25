@@ -29,7 +29,8 @@ Write a plan another engineer can execute. Do not edit project files.
 1. If there is no run yet, start one and keep its `runId`:
 `dk run start --session <id>`. The id is the "DroidKit session id" in your context. If you do not
 see one, leave `--session` out; the run works, but the Stop hook will not continue it for you.
-2. Read the code the plan touches. Every path must be real or clearly new.
+2. If the request includes /dk-grill-me, run dk-grill-me-workflow first unless its spec is already finalized. Wait for explicit approval of the resulting plan before edits.
+   Read the code the plan touches. Every path must be real or clearly new.
 3. Write the plan as JSON:
 ```json
 {"title":"...","summary":"...","affectedPaths":[{"path":"src/x.ts","change":"..."}],

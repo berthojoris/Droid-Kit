@@ -19,6 +19,7 @@ import {
   createInterviewInputSchema,
   finalizeInterviewInputSchema,
   interviewSessionSchema,
+  isDimensionCovered,
   pauseInterviewInputSchema,
   resolveCapInputSchema,
   revisitInterviewInputSchema,
@@ -85,7 +86,9 @@ const parseSession = (raw: unknown): InterviewSession => {
     throw new InterviewError('state-invalid', 'question ids must be unique');
   }
   const accepted =
-    session.ambiguity <= session.scoring.threshold || session.capDecision === 'accept-assumptions';
+    (session.ambiguity <= session.scoring.threshold &&
+      INTERVIEW_DIMENSIONS.every((dimension) => isDimensionCovered(session, dimension))) ||
+    session.capDecision === 'accept-assumptions';
   if ((session.status === 'ready' || session.status === 'complete') && !accepted) {
     throw new InterviewError(
       'state-invalid',
@@ -133,20 +136,15 @@ const withoutBlocker = (session: InterviewSession): InterviewSession => {
   return next;
 };
 
-const coveredDimensions = (session: InterviewSession): ReadonlySet<string> =>
-  new Set(
-    session.questions
-      .filter((question) => question.answer !== undefined)
-      .map((question) => question.dimension),
-  );
-
 const askNext = (session: InterviewSession, at: string): InterviewSession => {
   if (session.rounds >= session.maxRounds) {
     throw new InterviewError('state-invalid', 'cannot ask beyond the profile round cap');
   }
-  const covered = coveredDimensions(session);
-  const uncovered = INTERVIEW_DIMENSIONS.find((dimension) => !covered.has(dimension));
-  const dimension = uncovered ?? nextAmbiguousDimension(session.scoring, session.clarity);
+  const open = INTERVIEW_DIMENSIONS.filter((dimension) => !isDimensionCovered(session, dimension));
+  const unasked = open.find(
+    (dimension) => !session.questions.some((q) => q.dimension === dimension),
+  );
+  const dimension = unasked ?? open[0] ?? nextAmbiguousDimension(session.scoring, session.clarity);
   const priorCount = session.questions.filter(
     (question) => question.dimension === dimension,
   ).length;
@@ -168,8 +166,9 @@ const askNext = (session: InterviewSession, at: string): InterviewSession => {
 
 const settle = (session: InterviewSession, at: string): InterviewSession => {
   const ambiguity = scoreClarity(session.scoring, session.clarity);
-  const covered = coveredDimensions(session);
-  const allDimensionsCovered = INTERVIEW_DIMENSIONS.every((dimension) => covered.has(dimension));
+  const allDimensionsCovered = INTERVIEW_DIMENSIONS.every((dimension) =>
+    isDimensionCovered(session, dimension),
+  );
   const base = {
     ...session,
     ambiguity,
@@ -203,7 +202,7 @@ const settle = (session: InterviewSession, at: string): InterviewSession => {
         decision(
           at,
           'ambiguity cap reached',
-          `Score ${String(ambiguity)} is above ${String(session.scoring.threshold)} after ${String(session.rounds)} rounds.`,
+          `Score ${String(ambiguity)} with unresolved decisions after ${String(session.rounds)} rounds.`,
         ),
       ],
     });
@@ -231,6 +230,8 @@ export const createInterview = (
     weights: CLARITY_WEIGHTS,
     threshold: limits.threshold,
   } as const;
+  const clarity = { ...ZERO_CLARITY };
+  for (const dimension of input.knownDimensions ?? []) clarity[dimension] = 1;
   const base: InterviewSession = {
     schemaVersion: 1,
     interviewId: id.data,
@@ -243,8 +244,8 @@ export const createInterview = (
     repository: { facts: input.repoFacts, inspectedAt: at },
     ...(input.autoresearch === undefined ? {} : { autoresearch: input.autoresearch }),
     scoring,
-    clarity: ZERO_CLARITY,
-    ambiguity: 1,
+    clarity,
+    ambiguity: scoreClarity(scoring, clarity),
     rounds: 0,
     maxRounds: limits.maxRounds,
     questions: [],
@@ -263,8 +264,7 @@ export const createInterview = (
     createdAt: at,
     updatedAt: at,
   };
-  const withQuestion = askNext(base, at);
-  return parseSession({ ...withQuestion, ambiguity: scoreClarity(scoring, ZERO_CLARITY) });
+  return settle(base, at);
 };
 
 export const recordInterviewAnswer = (
@@ -286,6 +286,20 @@ export const recordInterviewAnswer = (
   if (question === undefined || question.answer !== undefined) {
     throw new InterviewError('invalid-transition', 'pending question is not answerable');
   }
+  if ('skipped' in input) {
+    return settle(
+      {
+        ...session,
+        rounds: session.rounds + 1,
+        questions: session.questions.map((candidate) =>
+          candidate.id === question.id
+            ? { ...candidate, ...input.presentation, skippedAt: at }
+            : candidate,
+        ),
+      },
+      at,
+    );
+  }
   const seen = new Set<string>();
   const allowDecrease = question.revisitOf !== undefined;
   for (const update of input.clarityUpdates) {
@@ -301,6 +315,7 @@ export const recordInterviewAnswer = (
   const clarity = applyUpdates(session.clarity, input.clarityUpdates, allowDecrease);
   const answered: InterviewQuestion = {
     ...question,
+    ...input.presentation,
     answer: input.answer,
     clarityUpdates: input.clarityUpdates,
     answeredAt: at,

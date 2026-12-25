@@ -1,6 +1,6 @@
 ---
 name: dk-autopilot-workflow
-description: Orchestrate Deep Interview -> Ralplan -> Ultragoal -> QA with bounded replans.
+description: Orchestrate Grill Me -> Ralplan -> Ultragoal -> QA with bounded replans.
 user-invocable: true
 allowed-tools:
   - Read
@@ -26,7 +26,7 @@ the JSON to a file such as `.dk/input.json` first and pass the path.
 
 Take a clarified request through plan, review, execution and QA without further questions.
 
-1. Do the interview first with the `dk-deep-interview-workflow` steps. Autopilot never invents the
+1. Do the interview first with the `dk-grill-me-workflow` steps. Autopilot never invents the
    user's answers.
 2. Agree with the user on the check commands, for example `{"final":[["node","--run","test"]]}`, and
    write them to a file. The planner cannot choose commands itself.

@@ -19,23 +19,42 @@ const RUN_START = `If there is no run yet, start one and keep its \`runId\`:
 \`dk run start --session <id>\`. The id is the "DroidKit session id" in your context. If you do not
 see one, leave \`--session\` out; the run works, but the Stop hook will not continue it for you.`;
 
-export const DEEP_INTERVIEW_BODY = `Turn an unclear request into a specification the user agreed to. Do not edit project files.
+export const GRILL_ME_BODY = `Clarify the requested outcome before work begins. Keep the interview in the parent session.
+Only write DroidKit artifacts during the interview. Existing permissions and review gates apply.
 
 1. ${RUN_START}
-2. Read the repository until you know which facts matter. Never ask what the code can answer.
-3. Write \`{"profile":"quick|standard|deep","brief":"<the request>","repoFacts":["<fact with path>"]}\`
-   and run \`dk interview start --run <runId> --input <file>\`.
-4. While \`status\` is \`asking\`: put the returned question to the user in the words of this project,
-   one question at a time, and wait. Never answer for the user. Then write
-   \`{"answer":"<their answer>","clarityUpdates":[{"dimension":"<question.dimension>","clarity":0.0-1.0}]}\`
-   and run \`dk interview answer --run <runId> --interview <id> --input <file>\`. Score clarity
-   honestly: 0.9 means an engineer could act on it without another question.
-5. If \`status\` is \`blocked\`, ask the user to narrow the scope or accept named assumptions. Record it
-   with \`dk interview cap\` and \`{"decision":"narrow"}\` or
-   \`{"decision":"accept-assumptions","assumptions":["..."]}\`.
-6. When \`status\` is \`ready\`, write \`{"acceptanceCriteria":["<testable>"],"nonGoals":[],"assumptions":[],"decisions":[]}\`
-   and run \`dk interview finalize --run <runId> --interview <id> --input <file>\`.
-7. Show the user the path in \`spec\`. Continue with \`dk-ralplan\` only when they want a plan.`;
+2. Inspect relevant code, tests and docs first. Never ask what the code can answer. If the task
+   is missing, ask what outcome the user wants, offering plausible starting points from the repo.
+   Wait for a task before starting the interview. If resuming, use \`dk interview show --run <runId> --interview <id>\`.
+3. Start with \`dk interview start --run <runId> --input <file>\`. Keep the returned \`interviewId\`.
+   Example input: \`{"profile":"standard","brief":"<request>","repoFacts":["<path and finding>"],"knownDimensions":["dependencies"]}\`.
+   Choose quick, standard or deep as requested. Mark only fully settled dimensions from the brief
+   or evidence as known (intent, scope, constraints, acceptance, dependencies). Use [] if unsure.
+4. While \`asking\`, use the pending dimension as guidance. Follow dependencies between decisions,
+   test assumptions against concrete edge cases and adapt after each reply. Recheck the code
+   before asking. Ask one question at a time in the user's language and wait for their reply.
+   Use the host's question picker when available, otherwise a numbered list. Give 2-5 distinct
+   choices with the recommended answer first, labeled (Recommended), and a short reason.
+   Allow a number, a write-in answer or Skip. Never treat silence, cancellation or a skipped
+   question as agreement. On cancellation stop immediately. If no substantive choice remains
+   except a skipped issue, explain its impact and wait for direction instead of repeating it.
+5. Record the exact question, ordered options and reason, plus the actual choice text or write-in:
+   \`{"presentation":{"prompt":"<question>","options":["<recommended>","<alternative>"],"rationale":"<why>"},"answer":"<reply>","clarityUpdates":[{"dimension":"scope","clarity":0.9}]}\`.
+   For Skip keep the presentation and replace answer and clarityUpdates with \`"skipped":true\`.
+   Run \`dk interview answer --run <runId> --interview <id> --question <question.id> --input <file>\`.
+   Update every dimension the reply resolves. Use 1 for settled facts, 0.9 for actionable answers.
+   Keep material uncertainties open. Never invent answers. For a correction use
+   \`dk interview revisit --run <runId> --interview <id> --question <earlier-id>\` once.
+6. If \`blocked\` at the cap, ask whether to narrow scope or accept explicit assumptions.
+   Run \`dk interview cap --run <runId> --interview <id> --input <file>\` with \`{"decision":"narrow"}\`
+   or \`{"decision":"accept-assumptions","assumptions":["<agreed assumption>"]}\`. Restart with a
+   narrower brief only after the user supplies it.
+7. When \`ready\`, summarize decisions and unresolved risks. Only finalize when aligned. Use
+   \`dk interview finalize --run <runId> --interview <id> --input <file>\` with
+   \`{"acceptanceCriteria":["<testable>"],"nonGoals":[],"assumptions":[],"decisions":[]}\`.
+   Show the spec path. For discussion only, stop. For Autopilot return the id to its next step.
+   With \`/dk-plan\`, follow \`dk-plan-workflow\` with this interview id and wait for explicit plan
+   approval before any code changes. Otherwise continue the requested task within its permissions.`;
 
 const PLAN_SHAPE = `\`\`\`json
 {"title":"...","summary":"...","affectedPaths":[{"path":"src/x.ts","change":"..."}],
@@ -48,7 +67,8 @@ const PLAN_SHAPE = `\`\`\`json
 export const PLAN_BODY = `Write a plan another engineer can execute. Do not edit project files.
 
 1. ${RUN_START}
-2. Read the code the plan touches. Every path must be real or clearly new.
+2. If the request includes /dk-grill-me, run dk-grill-me-workflow first unless its spec is already finalized. Wait for explicit approval of the resulting plan before edits.
+   Read the code the plan touches. Every path must be real or clearly new.
 3. Write the plan as JSON:
 ${PLAN_SHAPE}
    \`affectedPaths\` is also the limit for later edits: a change outside it is rejected.
@@ -125,7 +145,7 @@ export const TEAM_BODY = `Run the open tasks of a goal with parallel Droid worke
 
 export const AUTOPILOT_BODY = `Take a clarified request through plan, review, execution and QA without further questions.
 
-1. Do the interview first with the \`dk-deep-interview-workflow\` steps. Autopilot never invents the
+1. Do the interview first with the \`dk-grill-me-workflow\` steps. Autopilot never invents the
    user's answers.
 2. Agree with the user on the check commands, for example \`{"final":[["node","--run","test"]]}\`, and
    write them to a file. The planner cannot choose commands itself.

@@ -121,25 +121,32 @@ Semua command memakai prefix `/dk-*` (ADR-006) agar tidak bentrok dengan perinta
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Kegunaan |
 | --- | --- |
-| `/dk-deep-interview` | Mengklarifikasi brief yang ambigu **satu pertanyaan per giliran** di parent session, menghitung skor kejelasan across 5 dimensi (`intent`, `scope`, `constraints`, `acceptance`, `dependencies`), berhenti pada batas profil (`quick` 5 / `standard` 12 / `deep` 20), dan menghasilkan `.dk/interviews/<id>/spec.md` tanpa mengedit source code. |
+| `/dk-grill-me` | Membaca kode lalu menanyakan satu keputusan yang masih terbuka per giliran. Pilihan pertama berisi rekomendasi dan alasannya. Pilih nomor, tulis jawaban sendiri, atau ketik `Skip`. Hasilnya tersimpan di `.dk/interviews/<id>/spec.md`. |
 | `/dk-plan` | Membuat rencana implementasi terstruktur (affected paths, urutan dependency, acceptance criteria, rollback, risiko) dalam mode direct, interview-backed, atau review di `.dk/plans/`. |
 | `/dk-ralplan` | Menjalankan review berurutan **Planner → Architect → Critic** yang terikat pada byte & SHA-256 rencana eksak. Receipt lama otomatis invalid jika rencana berubah. Mode advisory tidak mengotorisasi eksekusi. |
 | `/dk-best-practice-research` | Mengumpulkan bukti dari sumber primer resmi beserta tanggal akses, versi, dan digest konten. Menandai sumber usang/tanpa tanggal dan memperlakukan teks eksternal sebagai data tidak tepercaya. |
 | `/dk-analyze` | Analisis repositori **read-only** berperingkat (mulai dari #1), membedakan secara tegas antara `evidence` (file + nomor baris), `inference`, dan `unknown`. |
 | `/dk-autoresearch` | Riset iteratif berbasis validator (`script` dengan exit code `0` atau `architect` independen — dilarang self-certification), maksimal 5 putaran, dengan sitasi primer terverifikasi. |
 
+Contoh penggunaan Grill Me mengikuti [alur Antigravity CLI](https://antigravity.google/docs/commands/grill-me/).
+
+- `/dk-grill-me Tambahkan batas unduhan per akun` menggali keputusan yang belum jelas sebelum melanjutkan tugas. Tanpa deskripsi, Droid menanyakan tujuan setelah membaca proyek.
+- `/dk-grill-me Buat rencana untuk batas unduhan, tunggu persetujuan saya` meminta rencana dari hasil wawancara. Untuk menggabungkan kedua alur secara eksplisit, sertakan `/dk-plan` dalam permintaan.
+
+DroidKit memakai antarmuka tanya jawab yang tersedia di Droid atau daftar bernomor dalam percakapan. Pintasan keyboard Antigravity bergantung pada aplikasi host. Sesi yang sudah tersimpan tetap memakai perintah internal `dk interview`.
+
 ### B. Eksekusi & Orkestrasi
 
-| Command | Kegunaan |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Kegunaan |
 | --- | --- |
 | `/dk-ultragoal` | Mengeksekusi DAG goal milik DroidKit (`.dk/goals/`) dengan revisi immutable, checkpoint berbasis bukti lulus, dan final gate ketat (cleanup, verifikasi pasca-cleanup, review kode & arsitektur independen). |
-| `/dk-autopilot` | Mengorkestrasi rantai wajib **Deep Interview → Ralplan → Ultragoal → QA** dengan replan terbatas bila bukti QA membatalkan rencana. |
+| `/dk-autopilot` | Mengorkestrasi rantai wajib **Grill Me → Ralplan → Ultragoal → QA** dengan replan terbatas bila bukti QA membatalkan rencana. |
 | `/dk-team` | Mengoordinasikan worker paralel terbatas (default 3, maks 8) dengan write scope terpisah, Git worktree terisolasi, lease fencing, dan integrasi serial oleh leader. |
 | `/dk-cancel` | Mencatat stop intent permanen (`dk cancel <run-id>`) dan mencegah hook Stop me-relaunch workflow tanpa mematikan proses lain yang tidak dimiliki. |
 
 ### C. Kualitas, Review & Desain
 
-| Command | Kegunaan |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Kegunaan |
 | --- | --- |
 | `/dk-ultraqa` | Menjalankan loop validator adversarial berbasis argv (`shell: false`), maksimal 5 siklus, melacak cakupan skenario & tes flaky, dan selalu menjalankan cleanup satu kali. |
 | `/dk-code-review` | Review independen **read-only** dua jalur (kode & arsitektur) yang terikat pada snapshot SHA diff sebelum dan sesudah. Draft PR bersifat lokal; tidak pernah mempublikasi tanpa izin eksplisit. |
@@ -150,7 +157,7 @@ Semua command memakai prefix `/dk-*` (ADR-006) agar tidak bentrok dengan perinta
 
 ### D. Utilitas, Operator & Integrasi
 
-| Command | Kegunaan |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Command&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Kegunaan |
 | --- | --- |
 | `/dk-doctor` | Diagnostik read-only yang memisahkan kesiapan statis (`installedReady`), runtime (`runtimeReady`), dan produksi (`productionReady`) beserta backend aktif. |
 | `/dk-setup` | Pratinjau atau terapkan setup DroidKit ber-scope (`project`/`user`) dengan backup, blok terkelola `AGENTS.md`, dan pencatatan kepemilikan di `.dk/install.json`. |
@@ -359,8 +366,8 @@ Setiap fitur punya satu dari tiga status. Rincian, bukti, dan batasannya ada di 
 
 | Status | Arti | Fitur |
 | --- | --- | --- |
-| `LIVE` | Sudah dijalankan dengan Droid CLI asli | deep-interview, plan, ralplan, ultragoal, team, autopilot, ultraqa, code-review, cancel |
-| `WIRED` | Bisa dipanggil lewat `dk` dan diuji dengan Git serta file asli, tetapi belum dengan Droid asli | setup, doctor, status, hud, wiki, mission, session, git-master, ask, notifications, migrate |
+| `LIVE` | Sudah dijalankan dengan Droid CLI asli | plan, ralplan, ultragoal, team, autopilot, ultraqa, code-review, cancel |
+| `WIRED` | Bisa dipanggil lewat `dk` dan diuji dengan Git serta file asli, tetapi belum dengan Droid asli | grill-me, setup, doctor, status, hud, wiki, mission, session, git-master, ask, notifications, migrate |
 | `CORE` | Engine diuji, tetapi skill-nya baru berupa instruksi dan belum memanggil engine itu | autoresearch, best-practice-research, analyze, ai-slop-cleaner, design, visual-ralph, performance-goal, skill |
 
 - **Fitur baru dibekukan.** Yang diterima hanya perbaikan bug dan pekerjaan yang menaikkan status fitur yang sudah ada.

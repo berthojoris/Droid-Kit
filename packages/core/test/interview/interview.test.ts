@@ -126,7 +126,78 @@ const expectInterviewErrorAsync = async (
   throw new Error(`expected InterviewError ${code}`);
 };
 
-describe('deep interview', () => {
+describe('grill me', () => {
+  it('skips settled dimensions and records the real options and write-in', async () => {
+    const start = create(await tempRoot(), {
+      knownDimensions: ['intent', 'constraints', 'dependencies'],
+    });
+    expect(pending(start).dimension).toBe('scope');
+    const ready = recordInterviewAnswer(
+      {
+        parentSessionId: PARENT,
+        questionId: pending(start).id,
+        presentation: {
+          prompt: 'Which clients?',
+          options: ['Web', 'Mobile'],
+          rationale: 'Web already has tests.',
+        },
+        answer: 'Both, with a smoke test for each.',
+        clarityUpdates: [
+          { dimension: 'scope', clarity: 0.9 },
+          { dimension: 'acceptance', clarity: 1 },
+        ],
+      },
+      start,
+      new Date('2026-01-01T00:00:01Z'),
+    );
+    expect(ready.status).toBe('ready');
+    expect(ready.rounds).toBe(1);
+    const { markdown } = finalize(ready);
+    expect(markdown).toContain('Which clients?');
+    expect(markdown).toContain('1. Web (Recommended)');
+    expect(markdown).toContain('2. Mobile');
+    expect(markdown).toContain('Both, with a smoke test for each.');
+  });
+
+  it('does not fabricate answers for a fully specified brief', async () => {
+    const session = create(await tempRoot(), {
+      knownDimensions: ['intent', 'scope', 'constraints', 'acceptance', 'dependencies'],
+    });
+    expect(session.questions).toEqual([]);
+    expect(finalize(session).session.rounds).toBe(0);
+  });
+
+  it('defers skipped decisions without accepting them even below the threshold', async () => {
+    let current = create(await tempRoot(), {
+      profile: 'quick',
+      knownDimensions: ['intent', 'scope', 'constraints'],
+    });
+    const skip = () =>
+      recordInterviewAnswer(
+        { parentSessionId: PARENT, questionId: pending(current).id, skipped: true },
+        current,
+        new Date('2026-01-01T00:00:01Z'),
+      );
+    current = skip();
+    expect(pending(current).dimension).toBe('dependencies');
+    current = answer(current, 1);
+    expect(current.ambiguity).toBeLessThan(current.scoring.threshold);
+    expect(pending(current).dimension).toBe('acceptance');
+    for (let i = 0; i < 3; i++) current = skip();
+    expect(current.status).toBe('blocked');
+    expectInterviewError(() => finalize(current), 'not-ready');
+    const accepted = resolveInterviewCap(
+      {
+        parentSessionId: PARENT,
+        decision: 'accept-assumptions',
+        assumptions: ['Use existing tests.'],
+      },
+      current,
+      new Date('2026-01-01T00:00:02Z'),
+    );
+    expect(finalize(accepted).markdown).toContain('Skipped without a decision.');
+  });
+
   it('records the profile limits, weights and score version', async () => {
     const root = await tempRoot();
     for (const profile of ['quick', 'standard', 'deep'] as const) {
@@ -325,7 +396,7 @@ describe('deep interview', () => {
       path.join(root, '.dk', 'interviews', INTERVIEW_ID, 'spec.md'),
       'utf8',
     );
-    expect(spec).toContain('# Deep Interview Specification');
+    expect(spec).toContain('# Grill Me Specification');
     expect(spec).toContain('## Acceptance criteria');
     expect(spec).toContain('## Non-goals');
     expect(spec).toContain('## Decision log');

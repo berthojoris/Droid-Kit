@@ -2,7 +2,8 @@ import {
   NodeInterviewStore,
   NodePlanStore,
   NodeRalplanStore,
-  clarityUpdateSchema,
+  answerInterviewInputSchema,
+  createInterviewInputSchema,
   createInterview,
   createPlan,
   finalizeInterview,
@@ -41,11 +42,12 @@ const interviewStartSchema = z.strictObject({
   profile: interviewProfileSchema.default('standard'),
   brief: z.string().min(1).max(20_000),
   repoFacts: z.array(z.string().min(1).max(500)).min(1).max(20),
+  knownDimensions: createInterviewInputSchema.shape.knownDimensions,
 });
-const interviewAnswerSchema = z.strictObject({
-  answer: z.string().min(1).max(8192),
-  clarityUpdates: z.array(clarityUpdateSchema).min(1).max(5),
-});
+const interviewAnswerSchema = z.union([
+  answerInterviewInputSchema.options[0].omit({ parentSessionId: true, questionId: true }),
+  answerInterviewInputSchema.options[1].omit({ parentSessionId: true, questionId: true }),
+]);
 const interviewCapSchema = z.strictObject({
   decision: interviewCapDecisionSchema,
   assumptions: z.array(z.string().min(1).max(1000)).max(20).optional(),
@@ -69,7 +71,7 @@ export const interviewView = (session: InterviewSession): Record<string, unknown
   const pending = session.questions.find((question) => question.id === session.pendingQuestionId);
   const next =
     session.status === 'asking'
-      ? 'ask the user this question, then record the answer with "interview answer"'
+      ? 'ask one contextual question with the recommended option first, then record the answer or skip with "interview answer"'
       : session.status === 'ready'
         ? 'write acceptance criteria and run "interview finalize"'
         : session.status === 'blocked'

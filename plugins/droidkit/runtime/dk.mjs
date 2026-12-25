@@ -14118,6 +14118,11 @@ var autoresearchContractSchema = external_exports.strictObject({
   evaluator: external_exports.string().min(1).max(500).refine(nonBlank3),
   researchArtifact: repoRelativePathSchema
 });
+var grillPresentationSchema = external_exports.strictObject({
+  prompt: external_exports.string().trim().min(1).max(2e3),
+  options: external_exports.array(external_exports.string().trim().min(1).max(500)).min(2).max(5).refine((options) => new Set(options).size === options.length, "options must be distinct"),
+  rationale: external_exports.string().trim().min(1).max(500)
+});
 var interviewQuestionSchema = external_exports.strictObject({
   id: interviewQuestionIdSchema,
   round: positiveIntSchema,
@@ -14125,10 +14130,12 @@ var interviewQuestionSchema = external_exports.strictObject({
   prompt: external_exports.string().min(1).max(2e3),
   rationale: external_exports.string().min(1).max(500),
   revisitOf: interviewQuestionIdSchema.optional(),
+  options: grillPresentationSchema.shape.options.optional(),
+  skippedAt: utcTimestampSchema.optional(),
   answer: interviewTextSchema.optional(),
   clarityUpdates: external_exports.array(clarityUpdateSchema).min(1).max(5).optional(),
   answeredAt: utcTimestampSchema.optional()
-}).refine((question) => question.answer === void 0 === (question.answeredAt === void 0) && question.answer === void 0 === (question.clarityUpdates === void 0), { error: "an answered question requires answer, clarityUpdates and answeredAt together" });
+}).refine((question) => !(question.skippedAt !== void 0 && question.answer !== void 0) && question.answer === void 0 === (question.answeredAt === void 0) && question.answer === void 0 === (question.clarityUpdates === void 0), { error: "an answered question requires answer, clarityUpdates and answeredAt together" });
 var interviewBlockerSchema = external_exports.strictObject({
   code: external_exports.enum(["ambiguity-cap", "ambiguity-narrowed"]),
   message: external_exports.string().min(1).max(500)
@@ -14179,7 +14186,8 @@ var interviewSessionBaseSchema = external_exports.strictObject({
   createdAt: utcTimestampSchema,
   updatedAt: utcTimestampSchema
 });
-var interviewSessionSchema = interviewSessionBaseSchema.refine((session) => session.status === "asking" === (session.pendingQuestionId !== void 0), { error: "only an asking interview has a pending question", path: ["pendingQuestionId"] }).refine((session) => session.rounds === session.questions.filter((question) => question.answer !== void 0).length, { error: "round count must equal answered questions", path: ["rounds"] }).refine((session) => session.pendingQuestionId === void 0 || session.questions.some((question) => question.id === session.pendingQuestionId && question.answer === void 0), { error: "pending question must be unanswered and present", path: ["pendingQuestionId"] }).refine((session) => session.maxRounds === INTERVIEW_PROFILES[session.profile].maxRounds, {
+var isDimensionCovered = (session, dimension) => session.clarity[dimension] === 1 || session.questions.some((question) => question.dimension === dimension && question.answer !== void 0);
+var interviewSessionSchema = interviewSessionBaseSchema.refine((session) => session.status === "asking" === (session.pendingQuestionId !== void 0), { error: "only an asking interview has a pending question", path: ["pendingQuestionId"] }).refine((session) => session.rounds === session.questions.filter((question) => question.answer !== void 0 || question.skippedAt !== void 0).length, { error: "round count must equal answered and skipped questions", path: ["rounds"] }).refine((session) => session.pendingQuestionId === void 0 || session.questions.some((question) => question.id === session.pendingQuestionId && question.answer === void 0 && question.skippedAt === void 0), { error: "pending question must be unanswered and present", path: ["pendingQuestionId"] }).refine((session) => session.maxRounds === INTERVIEW_PROFILES[session.profile].maxRounds, {
   error: "maxRounds does not match the interview profile",
   path: ["maxRounds"]
 }).refine((session) => session.scoring.threshold === INTERVIEW_PROFILES[session.profile].threshold, { error: "threshold does not match the interview profile", path: ["scoring", "threshold"] }).refine((session) => session.status !== "complete" || session.spec !== void 0, {
@@ -14191,21 +14199,29 @@ var interviewSessionSchema = interviewSessionBaseSchema.refine((session) => sess
 }).refine((session) => session.status !== "blocked" || session.blocker !== void 0, {
   error: "a blocked interview requires a blocker",
   path: ["blocker"]
-}).refine((session) => session.status !== "ready" || INTERVIEW_DIMENSIONS.every((dimension) => session.questions.some((question) => question.dimension === dimension && question.answer !== void 0)), { error: "a ready interview must cover every clarity dimension", path: ["questions"] }).refine((session) => session.capDecision !== "accept-assumptions" || session.acceptedAssumptions.length > 0 && session.acceptedAssumptions.every((assumption) => session.assumptions.includes(assumption)), { error: "accepted cap assumptions must be recorded in assumptions", path: ["assumptions"] });
+}).refine((session) => session.status !== "ready" || session.capDecision === "accept-assumptions" || INTERVIEW_DIMENSIONS.every((dimension) => isDimensionCovered(session, dimension)), { error: "a ready interview must cover every clarity dimension", path: ["questions"] }).refine((session) => session.capDecision !== "accept-assumptions" || session.acceptedAssumptions.length > 0 && session.acceptedAssumptions.every((assumption) => session.assumptions.includes(assumption)), { error: "accepted cap assumptions must be recorded in assumptions", path: ["assumptions"] });
 var createInterviewInputSchema = external_exports.strictObject({
   parentSessionId: parentSessionIdSchema,
   projectRoot: absolutePathSchema,
   profile: interviewProfileSchema,
   brief: interviewBriefSchema,
+  knownDimensions: external_exports.array(interviewDimensionSchema).max(5).optional(),
   repoFacts: external_exports.array(interviewFactSchema).min(1).max(20),
   autoresearch: autoresearchContractSchema.optional()
 });
-var answerInterviewInputSchema = external_exports.strictObject({
+var turnFields = {
   parentSessionId: parentSessionIdSchema,
   questionId: interviewQuestionIdSchema,
-  answer: interviewTextSchema,
-  clarityUpdates: external_exports.array(clarityUpdateSchema).min(1).max(5)
-});
+  presentation: grillPresentationSchema.optional()
+};
+var answerInterviewInputSchema = external_exports.union([
+  external_exports.strictObject({
+    ...turnFields,
+    answer: interviewTextSchema,
+    clarityUpdates: external_exports.array(clarityUpdateSchema).min(1).max(5)
+  }),
+  external_exports.strictObject({ ...turnFields, skipped: external_exports.literal(true) })
+]);
 var revisitInterviewInputSchema = external_exports.strictObject({
   parentSessionId: parentSessionIdSchema,
   questionId: interviewQuestionIdSchema
@@ -14254,13 +14270,19 @@ var questionBlock = (question, index) => {
   return [
     `### ${String(index)}. [${question.dimension}]${revisit} ${question.prompt}`,
     "",
-    `Answer: ${question.answer ?? "(unanswered)"}`,
+    ...question.options === void 0 ? [] : [
+      ...question.options.map((option, i) => `${String(i + 1)}. ${option}${i === 0 ? " (Recommended)" : ""}`),
+      "",
+      question.rationale,
+      ""
+    ],
+    question.skippedAt === void 0 ? `Answer: ${question.answer ?? "(unanswered)"}` : "Skipped without a decision.",
     "",
     `Clarity updates: ${updates}`
   ].join("\n");
 };
 var renderInterviewSpec = (session) => {
-  const answered = session.questions.filter((question) => question.answer !== void 0);
+  const answered = session.questions.filter((question) => question.answer !== void 0 || question.skippedAt !== void 0);
   const weights = INTERVIEW_DIMENSIONS.map((dimension) => `| ${dimension} | ${session.scoring.weights[dimension].toFixed(2)} | ${session.clarity[dimension].toFixed(3)} | ${(session.scoring.weights[dimension] * (1 - session.clarity[dimension])).toFixed(3)} |`).join("\n");
   const cap = session.capDecision === void 0 ? "" : [
     "## Cap decision",
@@ -14278,7 +14300,7 @@ var renderInterviewSpec = (session) => {
   const decisions = session.decisions.length === 0 ? "- None recorded." : session.decisions.map((entry) => `- ${entry.at} — ${entry.decision}: ${entry.rationale}`).join("\n");
   const extras = [cap, autoresearch].filter((section) => section.length > 0);
   return [
-    "# Deep Interview Specification",
+    "# Grill Me Specification",
     "",
     `Status: ${session.status}`,
     `Profile: ${session.profile}`,
@@ -14365,7 +14387,7 @@ var parseSession = (raw) => {
   if (new Set(session.questions.map((question) => question.id)).size !== session.questions.length) {
     throw new InterviewError("state-invalid", "question ids must be unique");
   }
-  const accepted = session.ambiguity <= session.scoring.threshold || session.capDecision === "accept-assumptions";
+  const accepted = session.ambiguity <= session.scoring.threshold && INTERVIEW_DIMENSIONS.every((dimension) => isDimensionCovered(session, dimension)) || session.capDecision === "accept-assumptions";
   if ((session.status === "ready" || session.status === "complete") && !accepted) {
     throw new InterviewError("state-invalid", "an unresolved interview cannot be ready or complete without accepted assumptions");
   }
@@ -14403,14 +14425,13 @@ var withoutBlocker = (session) => {
   delete next.blocker;
   return next;
 };
-var coveredDimensions = (session) => new Set(session.questions.filter((question) => question.answer !== void 0).map((question) => question.dimension));
 var askNext = (session, at) => {
   if (session.rounds >= session.maxRounds) {
     throw new InterviewError("state-invalid", "cannot ask beyond the profile round cap");
   }
-  const covered = coveredDimensions(session);
-  const uncovered = INTERVIEW_DIMENSIONS.find((dimension2) => !covered.has(dimension2));
-  const dimension = uncovered ?? nextAmbiguousDimension(session.scoring, session.clarity);
+  const open10 = INTERVIEW_DIMENSIONS.filter((dimension2) => !isDimensionCovered(session, dimension2));
+  const unasked = open10.find((dimension2) => !session.questions.some((q) => q.dimension === dimension2));
+  const dimension = unasked ?? open10[0] ?? nextAmbiguousDimension(session.scoring, session.clarity);
   const priorCount = session.questions.filter((question2) => question2.dimension === dimension).length;
   const question = buildInterviewQuestion({
     dimension,
@@ -14429,8 +14450,7 @@ var askNext = (session, at) => {
 };
 var settle2 = (session, at) => {
   const ambiguity = scoreClarity(session.scoring, session.clarity);
-  const covered = coveredDimensions(session);
-  const allDimensionsCovered = INTERVIEW_DIMENSIONS.every((dimension) => covered.has(dimension));
+  const allDimensionsCovered = INTERVIEW_DIMENSIONS.every((dimension) => isDimensionCovered(session, dimension));
   const base = {
     ...session,
     ambiguity,
@@ -14456,7 +14476,7 @@ var settle2 = (session, at) => {
       },
       decisions: [
         ...base.decisions,
-        decision(at, "ambiguity cap reached", `Score ${String(ambiguity)} is above ${String(session.scoring.threshold)} after ${String(session.rounds)} rounds.`)
+        decision(at, "ambiguity cap reached", `Score ${String(ambiguity)} with unresolved decisions after ${String(session.rounds)} rounds.`)
       ]
     });
   }
@@ -14474,6 +14494,9 @@ var createInterview = (raw, now2, newId = randomUUID2) => {
     weights: CLARITY_WEIGHTS,
     threshold: limits.threshold
   };
+  const clarity = { ...ZERO_CLARITY };
+  for (const dimension of input2.knownDimensions ?? [])
+    clarity[dimension] = 1;
   const base = {
     schemaVersion: 1,
     interviewId: id.data,
@@ -14486,8 +14509,8 @@ var createInterview = (raw, now2, newId = randomUUID2) => {
     repository: { facts: input2.repoFacts, inspectedAt: at },
     ...input2.autoresearch === void 0 ? {} : { autoresearch: input2.autoresearch },
     scoring,
-    clarity: ZERO_CLARITY,
-    ambiguity: 1,
+    clarity,
+    ambiguity: scoreClarity(scoring, clarity),
     rounds: 0,
     maxRounds: limits.maxRounds,
     questions: [],
@@ -14502,8 +14525,7 @@ var createInterview = (raw, now2, newId = randomUUID2) => {
     createdAt: at,
     updatedAt: at
   };
-  const withQuestion = askNext(base, at);
-  return parseSession({ ...withQuestion, ambiguity: scoreClarity(scoring, ZERO_CLARITY) });
+  return settle2(base, at);
 };
 var recordInterviewAnswer = (raw, session, now2) => {
   const at = requireNow2(now2);
@@ -14520,6 +14542,13 @@ var recordInterviewAnswer = (raw, session, now2) => {
   if (question === void 0 || question.answer !== void 0) {
     throw new InterviewError("invalid-transition", "pending question is not answerable");
   }
+  if ("skipped" in input2) {
+    return settle2({
+      ...session,
+      rounds: session.rounds + 1,
+      questions: session.questions.map((candidate) => candidate.id === question.id ? { ...candidate, ...input2.presentation, skippedAt: at } : candidate)
+    }, at);
+  }
   const seen = /* @__PURE__ */ new Set();
   const allowDecrease = question.revisitOf !== void 0;
   for (const update of input2.clarityUpdates) {
@@ -14533,6 +14562,7 @@ var recordInterviewAnswer = (raw, session, now2) => {
   const clarity = applyUpdates(session.clarity, input2.clarityUpdates, allowDecrease);
   const answered = {
     ...question,
+    ...input2.presentation,
     answer: input2.answer,
     clarityUpdates: input2.clarityUpdates,
     answeredAt: at
@@ -26739,23 +26769,42 @@ var RUNTIME_NOTE = [
 var RUN_START = `If there is no run yet, start one and keep its \`runId\`:
 \`dk run start --session <id>\`. The id is the "DroidKit session id" in your context. If you do not
 see one, leave \`--session\` out; the run works, but the Stop hook will not continue it for you.`;
-var DEEP_INTERVIEW_BODY = `Turn an unclear request into a specification the user agreed to. Do not edit project files.
+var GRILL_ME_BODY = `Clarify the requested outcome before work begins. Keep the interview in the parent session.
+Only write DroidKit artifacts during the interview. Existing permissions and review gates apply.
 
 1. ${RUN_START}
-2. Read the repository until you know which facts matter. Never ask what the code can answer.
-3. Write \`{"profile":"quick|standard|deep","brief":"<the request>","repoFacts":["<fact with path>"]}\`
-   and run \`dk interview start --run <runId> --input <file>\`.
-4. While \`status\` is \`asking\`: put the returned question to the user in the words of this project,
-   one question at a time, and wait. Never answer for the user. Then write
-   \`{"answer":"<their answer>","clarityUpdates":[{"dimension":"<question.dimension>","clarity":0.0-1.0}]}\`
-   and run \`dk interview answer --run <runId> --interview <id> --input <file>\`. Score clarity
-   honestly: 0.9 means an engineer could act on it without another question.
-5. If \`status\` is \`blocked\`, ask the user to narrow the scope or accept named assumptions. Record it
-   with \`dk interview cap\` and \`{"decision":"narrow"}\` or
-   \`{"decision":"accept-assumptions","assumptions":["..."]}\`.
-6. When \`status\` is \`ready\`, write \`{"acceptanceCriteria":["<testable>"],"nonGoals":[],"assumptions":[],"decisions":[]}\`
-   and run \`dk interview finalize --run <runId> --interview <id> --input <file>\`.
-7. Show the user the path in \`spec\`. Continue with \`dk-ralplan\` only when they want a plan.`;
+2. Inspect relevant code, tests and docs first. Never ask what the code can answer. If the task
+   is missing, ask what outcome the user wants, offering plausible starting points from the repo.
+   Wait for a task before starting the interview. If resuming, use \`dk interview show --run <runId> --interview <id>\`.
+3. Start with \`dk interview start --run <runId> --input <file>\`. Keep the returned \`interviewId\`.
+   Example input: \`{"profile":"standard","brief":"<request>","repoFacts":["<path and finding>"],"knownDimensions":["dependencies"]}\`.
+   Choose quick, standard or deep as requested. Mark only fully settled dimensions from the brief
+   or evidence as known (intent, scope, constraints, acceptance, dependencies). Use [] if unsure.
+4. While \`asking\`, use the pending dimension as guidance. Follow dependencies between decisions,
+   test assumptions against concrete edge cases and adapt after each reply. Recheck the code
+   before asking. Ask one question at a time in the user's language and wait for their reply.
+   Use the host's question picker when available, otherwise a numbered list. Give 2-5 distinct
+   choices with the recommended answer first, labeled (Recommended), and a short reason.
+   Allow a number, a write-in answer or Skip. Never treat silence, cancellation or a skipped
+   question as agreement. On cancellation stop immediately. If no substantive choice remains
+   except a skipped issue, explain its impact and wait for direction instead of repeating it.
+5. Record the exact question, ordered options and reason, plus the actual choice text or write-in:
+   \`{"presentation":{"prompt":"<question>","options":["<recommended>","<alternative>"],"rationale":"<why>"},"answer":"<reply>","clarityUpdates":[{"dimension":"scope","clarity":0.9}]}\`.
+   For Skip keep the presentation and replace answer and clarityUpdates with \`"skipped":true\`.
+   Run \`dk interview answer --run <runId> --interview <id> --question <question.id> --input <file>\`.
+   Update every dimension the reply resolves. Use 1 for settled facts, 0.9 for actionable answers.
+   Keep material uncertainties open. Never invent answers. For a correction use
+   \`dk interview revisit --run <runId> --interview <id> --question <earlier-id>\` once.
+6. If \`blocked\` at the cap, ask whether to narrow scope or accept explicit assumptions.
+   Run \`dk interview cap --run <runId> --interview <id> --input <file>\` with \`{"decision":"narrow"}\`
+   or \`{"decision":"accept-assumptions","assumptions":["<agreed assumption>"]}\`. Restart with a
+   narrower brief only after the user supplies it.
+7. When \`ready\`, summarize decisions and unresolved risks. Only finalize when aligned. Use
+   \`dk interview finalize --run <runId> --interview <id> --input <file>\` with
+   \`{"acceptanceCriteria":["<testable>"],"nonGoals":[],"assumptions":[],"decisions":[]}\`.
+   Show the spec path. For discussion only, stop. For Autopilot return the id to its next step.
+   With \`/dk-plan\`, follow \`dk-plan-workflow\` with this interview id and wait for explicit plan
+   approval before any code changes. Otherwise continue the requested task within its permissions.`;
 var PLAN_SHAPE = `\`\`\`json
 {"title":"...","summary":"...","affectedPaths":[{"path":"src/x.ts","change":"..."}],
  "dependencyOrder":["..."],
@@ -26766,7 +26815,8 @@ var PLAN_SHAPE = `\`\`\`json
 var PLAN_BODY = `Write a plan another engineer can execute. Do not edit project files.
 
 1. ${RUN_START}
-2. Read the code the plan touches. Every path must be real or clearly new.
+2. If the request includes /dk-grill-me, run dk-grill-me-workflow first unless its spec is already finalized. Wait for explicit approval of the resulting plan before edits.
+   Read the code the plan touches. Every path must be real or clearly new.
 3. Write the plan as JSON:
 ${PLAN_SHAPE}
    \`affectedPaths\` is also the limit for later edits: a change outside it is rejected.
@@ -26838,7 +26888,7 @@ var TEAM_BODY = `Run the open tasks of a goal with parallel Droid workers.
 5. To stop: \`dk cancel <runId>\`. The workers end and the run stays stopped.`;
 var AUTOPILOT_BODY = `Take a clarified request through plan, review, execution and QA without further questions.
 
-1. Do the interview first with the \`dk-deep-interview-workflow\` steps. Autopilot never invents the
+1. Do the interview first with the \`dk-grill-me-workflow\` steps. Autopilot never invents the
    user's answers.
 2. Agree with the user on the check commands, for example \`{"final":[["node","--run","test"]]}\`, and
    write them to a file. The planner cannot choose commands itself.
@@ -27024,12 +27074,12 @@ Load the \`dk-migration-guide\` skill for: $ARGUMENTS
 `
   },
   makeWorkflowSurface({
-    skillDir: "dk-deep-interview-workflow",
-    commandName: "dk-deep-interview",
-    description: "Clarify an ambiguous brief one parent question at a time and persist a spec.",
+    skillDir: "dk-grill-me-workflow",
+    commandName: "dk-grill-me",
+    description: "Resolve open decisions one question at a time with code-informed recommendations.",
     allowedTools: PLANNING_TOOLS,
-    title: "DroidKit Deep Interview",
-    body: withRuntime(DEEP_INTERVIEW_BODY)
+    title: "DroidKit Grill Me",
+    body: withRuntime(GRILL_ME_BODY)
   }),
   makeWorkflowSurface({
     skillDir: "dk-plan-workflow",
@@ -27074,7 +27124,7 @@ Load the \`dk-migration-guide\` skill for: $ARGUMENTS
   makeWorkflowSurface({
     skillDir: "dk-autopilot-workflow",
     commandName: "dk-autopilot",
-    description: "Orchestrate Deep Interview -> Ralplan -> Ultragoal -> QA with bounded replans.",
+    description: "Orchestrate Grill Me -> Ralplan -> Ultragoal -> QA with bounded replans.",
     allowedTools: PLANNING_TOOLS,
     title: "DroidKit Autopilot",
     body: withRuntime(AUTOPILOT_BODY)
@@ -34280,12 +34330,13 @@ var REVIEWERS = {
 var interviewStartSchema = external_exports.strictObject({
   profile: interviewProfileSchema.default("standard"),
   brief: external_exports.string().min(1).max(2e4),
-  repoFacts: external_exports.array(external_exports.string().min(1).max(500)).min(1).max(20)
+  repoFacts: external_exports.array(external_exports.string().min(1).max(500)).min(1).max(20),
+  knownDimensions: createInterviewInputSchema.shape.knownDimensions
 });
-var interviewAnswerSchema = external_exports.strictObject({
-  answer: external_exports.string().min(1).max(8192),
-  clarityUpdates: external_exports.array(clarityUpdateSchema).min(1).max(5)
-});
+var interviewAnswerSchema = external_exports.union([
+  answerInterviewInputSchema.options[0].omit({ parentSessionId: true, questionId: true }),
+  answerInterviewInputSchema.options[1].omit({ parentSessionId: true, questionId: true })
+]);
 var interviewCapSchema = external_exports.strictObject({
   decision: interviewCapDecisionSchema,
   assumptions: external_exports.array(external_exports.string().min(1).max(1e3)).max(20).optional()
@@ -34301,7 +34352,7 @@ var interviewFinalizeSchema = external_exports.strictObject({
 });
 var interviewView = (session) => {
   const pending = session.questions.find((question) => question.id === session.pendingQuestionId);
-  const next = session.status === "asking" ? 'ask the user this question, then record the answer with "interview answer"' : session.status === "ready" ? 'write acceptance criteria and run "interview finalize"' : session.status === "blocked" ? 'ask the user to narrow the scope or accept assumptions, then run "interview cap"' : 'create a plan with "plan create --interview"';
+  const next = session.status === "asking" ? 'ask one contextual question with the recommended option first, then record the answer or skip with "interview answer"' : session.status === "ready" ? 'write acceptance criteria and run "interview finalize"' : session.status === "blocked" ? 'ask the user to narrow the scope or accept assumptions, then run "interview cap"' : 'create a plan with "plan create --interview"';
   return {
     interviewId: session.interviewId,
     status: session.status,

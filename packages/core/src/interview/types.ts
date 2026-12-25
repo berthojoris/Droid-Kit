@@ -98,6 +98,16 @@ export const autoresearchContractSchema = z.strictObject({
 });
 export type AutoresearchContract = z.infer<typeof autoresearchContractSchema>;
 
+export const grillPresentationSchema = z.strictObject({
+  prompt: z.string().trim().min(1).max(2000),
+  options: z
+    .array(z.string().trim().min(1).max(500))
+    .min(2)
+    .max(5)
+    .refine((options) => new Set(options).size === options.length, 'options must be distinct'),
+  rationale: z.string().trim().min(1).max(500),
+});
+
 export const interviewQuestionSchema = z
   .strictObject({
     id: interviewQuestionIdSchema,
@@ -106,12 +116,15 @@ export const interviewQuestionSchema = z
     prompt: z.string().min(1).max(2000),
     rationale: z.string().min(1).max(500),
     revisitOf: interviewQuestionIdSchema.optional(),
+    options: grillPresentationSchema.shape.options.optional(),
+    skippedAt: utcTimestampSchema.optional(),
     answer: interviewTextSchema.optional(),
     clarityUpdates: z.array(clarityUpdateSchema).min(1).max(5).optional(),
     answeredAt: utcTimestampSchema.optional(),
   })
   .refine(
     (question) =>
+      !(question.skippedAt !== undefined && question.answer !== undefined) &&
       (question.answer === undefined) === (question.answeredAt === undefined) &&
       (question.answer === undefined) === (question.clarityUpdates === undefined),
     { error: 'an answered question requires answer, clarityUpdates and answeredAt together' },
@@ -179,6 +192,15 @@ const interviewSessionBaseSchema = z.strictObject({
   updatedAt: utcTimestampSchema,
 });
 
+export const isDimensionCovered = (
+  session: z.infer<typeof interviewSessionBaseSchema>,
+  dimension: InterviewDimension,
+): boolean =>
+  session.clarity[dimension] === 1 ||
+  session.questions.some(
+    (question) => question.dimension === dimension && question.answer !== undefined,
+  );
+
 export const interviewSessionSchema = interviewSessionBaseSchema
   .refine(
     (session) => (session.status === 'asking') === (session.pendingQuestionId !== undefined),
@@ -187,14 +209,19 @@ export const interviewSessionSchema = interviewSessionBaseSchema
   .refine(
     (session) =>
       session.rounds ===
-      session.questions.filter((question) => question.answer !== undefined).length,
-    { error: 'round count must equal answered questions', path: ['rounds'] },
+      session.questions.filter(
+        (question) => question.answer !== undefined || question.skippedAt !== undefined,
+      ).length,
+    { error: 'round count must equal answered and skipped questions', path: ['rounds'] },
   )
   .refine(
     (session) =>
       session.pendingQuestionId === undefined ||
       session.questions.some(
-        (question) => question.id === session.pendingQuestionId && question.answer === undefined,
+        (question) =>
+          question.id === session.pendingQuestionId &&
+          question.answer === undefined &&
+          question.skippedAt === undefined,
       ),
     { error: 'pending question must be unanswered and present', path: ['pendingQuestionId'] },
   )
@@ -221,11 +248,8 @@ export const interviewSessionSchema = interviewSessionBaseSchema
   .refine(
     (session) =>
       session.status !== 'ready' ||
-      INTERVIEW_DIMENSIONS.every((dimension) =>
-        session.questions.some(
-          (question) => question.dimension === dimension && question.answer !== undefined,
-        ),
-      ),
+      session.capDecision === 'accept-assumptions' ||
+      INTERVIEW_DIMENSIONS.every((dimension) => isDimensionCovered(session, dimension)),
     { error: 'a ready interview must cover every clarity dimension', path: ['questions'] },
   )
   .refine(
@@ -244,17 +268,25 @@ export const createInterviewInputSchema = z.strictObject({
   projectRoot: absolutePathSchema,
   profile: interviewProfileSchema,
   brief: interviewBriefSchema,
+  knownDimensions: z.array(interviewDimensionSchema).max(5).optional(),
   repoFacts: z.array(interviewFactSchema).min(1).max(20),
   autoresearch: autoresearchContractSchema.optional(),
 });
 export type CreateInterviewInput = z.infer<typeof createInterviewInputSchema>;
 
-export const answerInterviewInputSchema = z.strictObject({
+const turnFields = {
   parentSessionId: parentSessionIdSchema,
   questionId: interviewQuestionIdSchema,
-  answer: interviewTextSchema,
-  clarityUpdates: z.array(clarityUpdateSchema).min(1).max(5),
-});
+  presentation: grillPresentationSchema.optional(),
+};
+export const answerInterviewInputSchema = z.union([
+  z.strictObject({
+    ...turnFields,
+    answer: interviewTextSchema,
+    clarityUpdates: z.array(clarityUpdateSchema).min(1).max(5),
+  }),
+  z.strictObject({ ...turnFields, skipped: z.literal(true) }),
+]);
 export type AnswerInterviewInput = z.infer<typeof answerInterviewInputSchema>;
 
 export const revisitInterviewInputSchema = z.strictObject({

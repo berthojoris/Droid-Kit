@@ -230,6 +230,43 @@ const writer =
   };
 
 describe('dk workflow', () => {
+  it(
+    'grills only on open decisions and accepts a write-in after a skip',
+    async () => {
+      const { ok } = harness(await tempRepo());
+      const run = String((await ok('run start --session ' + SESSION))['runId']);
+      const start = await ok('interview start --run ' + run, {
+        brief: 'Limit downloads',
+        repoFacts: ['src has the handler'],
+        knownDimensions: ['intent', 'constraints', 'dependencies'],
+      });
+      const args = ' --run ' + run + ' --interview ' + String(start['interviewId']);
+      const presentation = {
+        prompt: 'Which accounts?',
+        options: ['Free', 'All'],
+        rationale: 'Free accounts have a quota.',
+      };
+      const skipped = await ok('interview answer' + args + ' --question q-1', {
+        skipped: true,
+        presentation,
+      });
+      expect(skipped['question']).toMatchObject({ dimension: 'acceptance' });
+      const ready = await ok('interview answer' + args + ' --question q-2', {
+        answer: 'Test only trial accounts',
+        clarityUpdates: [
+          { dimension: 'scope', clarity: 1 },
+          { dimension: 'acceptance', clarity: 1 },
+        ],
+      });
+      expect(ready['status']).toBe('ready');
+      const done = await ok('interview finalize' + args, {
+        acceptanceCriteria: ['Trial downloads are limited'],
+      });
+      expect(await readFile(String(done['spec']), 'utf8')).toContain('Which accounts?');
+    },
+    TIMEOUT,
+  );
+
   it('extracts a JSON object from surrounding prose', () => {
     expect(extractJsonObject('Use {braces} like: ```json\n{"a":{"b":1}}\n```')).toEqual({
       a: { b: 1 },
