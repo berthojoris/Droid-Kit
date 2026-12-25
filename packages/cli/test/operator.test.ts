@@ -608,7 +608,7 @@ describe('dk operator CLI', () => {
 
     const help = capture();
     await expect(run(['status', '--help'], help.io)).resolves.toBe(0);
-    expect(help.stdout()).toContain('Usage: omd status');
+    expect(help.stdout()).toContain('Usage: dk status');
 
     const helpWithMissingValue = capture();
     await expect(run(['resume', '--run', '--help'], helpWithMissingValue.io)).resolves.toBe(2);

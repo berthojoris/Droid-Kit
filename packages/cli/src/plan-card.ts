@@ -12,7 +12,7 @@ export interface CliIo {
 }
 
 const HELP = [
-  'Usage: omd plan card --project <absolute-path> --plan <plan-id> [options]',
+  'Usage: dk plan card --project <absolute-path> --plan <plan-id> [options]',
   '',
   'Options:',
   '  --base <branch>       Base branch for the execution policy (default: main)',

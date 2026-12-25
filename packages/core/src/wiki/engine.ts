@@ -146,7 +146,7 @@ Load the \`dk-wiki\` skill for: $ARGUMENTS
 
 export const skillManagerSkillMarkdown = (): string => `---
 name: dk-skill
-description: Discover, validate and safely manage OMD-owned skills without shadowing reserved native commands.
+description: Discover, validate and safely manage DroidKit-owned skills without shadowing reserved native commands.
 user-invocable: true
 allowed-tools:
   - Read
@@ -154,14 +154,14 @@ allowed-tools:
 
 # DroidKit Skill Management
 
-Only modify OMD-owned skills after user approval. Never shadow reserved native Droid commands
+Only modify DroidKit-owned skills after user approval. Never shadow reserved native Droid commands
 such as \`/cancel\`, \`/help\`, \`/settings\`, \`/plugins\` or \`/review\`.
 
 Arguments: $ARGUMENTS
 `;
 
 export const SKILL_COMMAND_MARKDOWN = `---
-description: List, validate or manage OMD-owned skills
+description: List, validate or manage DroidKit-owned skills
 ---
 
 Load the \`dk-skill\` skill for: $ARGUMENTS

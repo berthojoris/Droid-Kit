@@ -219,7 +219,7 @@ describe('dk plan card', () => {
   it('rejects malformed arguments and reports help without touching the project', async () => {
     const help = capture();
     await expect(run(['plan', 'card', '--help'], help.io)).resolves.toBe(0);
-    expect(help.stdout()).toContain('Usage: omd plan card');
+    expect(help.stdout()).toContain('Usage: dk plan card');
 
     const missing = capture();
     await expect(run(['plan', 'card', '--plan', PLAN_ID], missing.io)).resolves.toBe(2);

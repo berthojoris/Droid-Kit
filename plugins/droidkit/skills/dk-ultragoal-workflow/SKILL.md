@@ -14,6 +14,6 @@ allowed-tools:
 
 # DroidKit Ultragoal
 
-Use OMD-owned `.dk/goals/` ledgers and immutable revisions. Require fresh pass evidence per task and strict final gates (cleanup, post-clean verification, independent code/architecture review) before closing a goal.
+Use DroidKit-owned `.dk/goals/` ledgers and immutable revisions. Require fresh pass evidence per task and strict final gates (cleanup, post-clean verification, independent code/architecture review) before closing a goal.
 
 Arguments: $ARGUMENTS

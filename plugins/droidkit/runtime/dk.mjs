@@ -15,9 +15,9 @@ if (command === '--version' || command === 'version') {
   process.stdout.write(
     'dk runtime 0.0.0\n' +
       'Usage: node runtime/dk.mjs <version|catalog>\n' +
-      'This plugin runtime exposes generated metadata only; use the omd CLI for operator actions.\n',
+      'This plugin runtime exposes generated metadata only; use the dk CLI for operator actions.\n',
   );
 } else {
-  process.stderr.write('unknown omd runtime command: ' + command + '\n');
+  process.stderr.write('unknown dk runtime command: ' + command + '\n');
   process.exitCode = 2;
 }

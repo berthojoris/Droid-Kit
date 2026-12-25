@@ -25,7 +25,7 @@ Legacy aliases never auto-execute edits. Use the replacement surface listed belo
 | `web-clone` | skill | retired | `/dk-visual-ralph` | Automatic cloning is retired; supply an authorized reference to /dk-visual-ralph. |
 | `ralph-init` | skill | deprecated | `/dk-ultragoal` | Initialize goals through /dk-ultragoal and an approved plan card. |
 | `prometheus-strict` | skill | deprecated | `/dk-ralplan` | Use /dk-plan or /dk-ralplan for strict reviewed planning. |
-| `missions` | command | deprecated | `dk mission` | Factory Missions are deprecated; DroidKit ships its local locked omd mission batch runner. |
+| `missions` | command | deprecated | `dk mission` | Factory Missions are deprecated; DroidKit ships its local locked dk mission batch runner. |
 | `tdd` | skill | merged | `/dk-ultraqa` | Use /dk-ultraqa with --tests for bounded validator-backed verification cycles. |
 | `build-fix` | skill | merged | `/dk-ultraqa` | Use /dk-ultraqa with --build for bounded build-repair loops. |
 | `security-review` | skill | merged | `/dk-code-review` | Use /dk-code-review for independent code and architecture review lanes. |

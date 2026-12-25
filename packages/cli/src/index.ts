@@ -15,7 +15,7 @@ const DEFAULT_IO: CliIo = {
 
 export const run = async (argv: readonly string[], io: CliIo = DEFAULT_IO): Promise<number> => {
   if (argv.length === 0) {
-    io.writeErr('omd: no command selected\n');
+    io.writeErr('dk: no command selected\n');
     return 2;
   }
   if (argv.length === 1 && argv[0] === '--version') {
@@ -34,7 +34,7 @@ export const run = async (argv: readonly string[], io: CliIo = DEFAULT_IO): Prom
   if (wired !== undefined) return wired;
   const extended = await extendedCommand(argv, io);
   if (extended !== undefined) return extended;
-  io.writeErr('omd: unknown command\n');
+  io.writeErr('dk: unknown command\n');
   return 2;
 };
 

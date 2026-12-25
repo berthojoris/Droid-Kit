@@ -1,4 +1,4 @@
-# DroidKit (OMD)
+# DroidKit
 
 **DroidKit** adalah plugin workflow orkestrasi independen dan companion CLI untuk **Factory Droid CLI** yang ditulis dengan TypeScript (ESM, Node.js 24 LTS). Dirancang untuk pekerjaan coding skala besar agar tetap terstruktur, berbasis bukti (evidence-first), tahan terhadap context compaction, dan menghormati batas izin asli Droid.
 
@@ -13,7 +13,7 @@
 3. [Mulai Cepat & Verifikasi Lokal](#mulai-cepat--verifikasi-lokal)
 4. [Daftar 26 Slash Command `/dk-*`](#daftar-26-slash-command-dk-)
 5. [Daftar 18 Native Role Droids](#daftar-18-native-role-droids)
-6. [Panduan Companion CLI (`omd`)](#panduan-companion-cli-omd)
+6. [Panduan Companion CLI (`dk`)](#panduan-companion-cli-dk)
 7. [Server MCP Stdio Opsional](#server-mcp-stdio-opsional)
 8. [Katalog Migrasi Legacy](#katalog-migrasi-legacy)
 9. [Arsitektur Keamanan & Penyimpanan State](#arsitektur-keamanan--penyimpanan-state)
@@ -180,7 +180,7 @@ Semua droid default menggunakan `model: inherit` (mengikuti model host Droid pen
 
 ---
 
-## Panduan Companion CLI (`omd`)
+## Panduan Companion CLI (`dk`)
 
 Jalankan setelah `pnpm build`:
 
@@ -194,78 +194,78 @@ Sebagian besar command mendukung flag `--json` untuk output terstruktur di stdou
 
 ```sh
 # Cek backend aktif (exec via droid login vs sdk via FACTORY_API_KEY)
-omd auth [--backend auto|exec|sdk] [--json]
-omd doctor [--json]
+dk auth [--backend auto|exec|sdk] [--json]
+dk doctor [--json]
 
 # Setup, update, uninstall (dry-run secara default; tambahkan --apply untuk menulis)
-omd setup --scope project|user [--project <path>] [--no-merge-agents] [--apply] [--json]
-omd update --scope project|user [--project <path>] [--apply] [--json]
-omd uninstall --scope project|user [--project <path>] [--apply] [--json]
+dk setup --scope project|user [--project <path>] [--no-merge-agents] [--apply] [--json]
+dk update --scope project|user [--project <path>] [--apply] [--json]
+dk uninstall --scope project|user [--project <path>] [--apply] [--json]
 ```
 
 ### 2. Status Run, Goal, Cancel, Resume & Plan Card
 
 ```sh
-omd status [run-id|goal-id] [--json]        # Read-only, tidak memodifikasi/memperbaiki state
-omd cancel <run-id> [--reason text] [--json] # Menulis stop intent permanen
-omd resume <run-id> [--authorize] [--json]   # Klasifikasi kelayakan resume
-omd goal status [goal-id] [--json]           # Status ledger goal read-only
-omd hud [--preset minimal|focused|full] [--json]
-omd supervision [--project <path>] [--json]  # Scan read-only terbatas satu repo
+dk status [run-id|goal-id] [--json]        # Read-only, tidak memodifikasi/memperbaiki state
+dk cancel <run-id> [--reason text] [--json] # Menulis stop intent permanen
+dk resume <run-id> [--authorize] [--json]   # Klasifikasi kelayakan resume
+dk goal status [goal-id] [--json]           # Status ledger goal read-only
+dk hud [--preset minimal|focused|full] [--json]
+dk supervision [--project <path>] [--json]  # Scan read-only terbatas satu repo
 
 # Review card perencanaan
-omd plan card --project <abs-path> --plan <plan-id> [--require-approved] [--json]
+dk plan card --project <abs-path> --plan <plan-id> [--require-approved] [--json]
 ```
 
 ### 3. Mission Runner (Batch Prompt Berurutan)
 
 ```sh
 # Rencanakan dari Markdown checklist atau JSON
-omd mission plan --project <path> --file mission.md [--approve] [--json]
-omd mission status [mission-id] [--project <path>] [--json]
-omd mission approve <mission-id> [--project <path>] [--json]
+dk mission plan --project <path> --file mission.md [--approve] [--json]
+dk mission status [mission-id] [--project <path>] [--json]
+dk mission approve <mission-id> [--project <path>] [--json]
 
 # Dry-run aman (tanpa eksekusi/mutasi)
-omd mission run <mission-id> --dry-run [--project <path>] [--json]
+dk mission run <mission-id> --dry-run [--project <path>] [--json]
 
 # Eksekusi live via droid exec (memakai droid login, tanpa FACTORY_API_KEY)
-omd mission run <mission-id> [--project <path>] [--json]
-omd mission resume <mission-id> [--project <path>] [--json]
+dk mission run <mission-id> [--project <path>] [--json]
+dk mission resume <mission-id> [--project <path>] [--json]
 
 # Rekonsiliasi manual
-omd mission mark <mission-id> --task <id> --status completed|failed|blocked|skipped [--json]
-omd mission rerun <mission-id> --task <id> [--json]
+dk mission mark <mission-id> --task <id> --status completed|failed|blocked|skipped [--json]
+dk mission rerun <mission-id> --task <id> [--json]
 ```
 
 ### 4. Wiki Lokal & Observabilitas Sesi
 
 ```sh
 # Wiki Markdown/JSON lokal di .dk/wiki/ (menolak secret otomatis)
-omd wiki list [--project <path>] [--json]
-omd wiki search --query <text> [--tag <tag>] [--project <path>] [--json]
-omd wiki add --slug <kebab-case> --title "<judul>" --body "<isi>" [--tags a,b] [--project <path>]
-omd wiki read --slug <slug> [--project <path>] [--json]
-omd wiki lint [--project <path>] [--json]
-omd wiki delete --slug <slug> --confirm [--project <path>] [--json]
+dk wiki list [--project <path>] [--json]
+dk wiki search --query <text> [--tag <tag>] [--project <path>] [--json]
+dk wiki add --slug <kebab-case> --title "<judul>" --body "<isi>" [--tags a,b] [--project <path>]
+dk wiki read --slug <slug> [--project <path>] [--json]
+dk wiki lint [--project <path>] [--json]
+dk wiki delete --slug <slug> --confirm [--project <path>] [--json]
 
 # Analisis event sesi tersanitasi
-omd session search --file events.json --query <text> [--json]
-omd session usage --file events.json [--json]
-omd session friction --file events.json [--json]
-omd session timeline --file events.json [--json]
-omd session export --file events.json      # Redaksi secret otomatis
+dk session search --file events.json --query <text> [--json]
+dk session usage --file events.json [--json]
+dk session friction --file events.json [--json]
+dk session timeline --file events.json [--json]
+dk session export --file events.json      # Redaksi secret otomatis
 ```
 
 ### 5. Policy Gates, Code Intel & Migrasi
 
 ```sh
-omd legacy [nama-lama] [--json]
-omd git-master --action status|diff|commit|push|rebase [--explicit-approval] [--json]
-omd ask --provider claude|gemini|throng|custom [--opt-in] [--consent] [--json]
-omd notifications --channel webhook|discord|slack|telegram|openclaw|clawdbot [--enabled] [--secret-env ENV_NAME] [--json]
-omd code-intel codegraph [--json]
-omd code-intel sparkshell -- <argv...>     # Memblokir sh -c / cmd /c / powershell -Command
-omd workstreams [--enabled] [--org-allowed] [--consent] [--json]
+dk legacy [nama-lama] [--json]
+dk git-master --action status|diff|commit|push|rebase [--explicit-approval] [--json]
+dk ask --provider claude|gemini|throng|custom [--opt-in] [--consent] [--json]
+dk notifications --channel webhook|discord|slack|telegram|openclaw|clawdbot [--enabled] [--secret-env ENV_NAME] [--json]
+dk code-intel codegraph [--json]
+dk code-intel sparkshell -- <argv...>     # Memblokir sh -c / cmd /c / powershell -Command
+dk workstreams [--enabled] [--org-allowed] [--consent] [--json]
 ```
 
 ### Konvensi Exit Code CLI

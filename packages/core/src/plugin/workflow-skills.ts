@@ -275,7 +275,7 @@ export const WORKFLOW_PLUGIN_SURFACES: readonly PluginSurfaceEntry[] = [
     description: 'Execute an approved goal DAG with evidence-bound checkpoints and strict final gates.',
     allowedTools: SCOPED_EDIT_TOOLS,
     title: 'DroidKit Ultragoal',
-    body: 'Use OMD-owned `.dk/goals/` ledgers and immutable revisions. Require fresh pass evidence per task and strict final gates (cleanup, post-clean verification, independent code/architecture review) before closing a goal.',
+    body: 'Use DroidKit-owned `.dk/goals/` ledgers and immutable revisions. Require fresh pass evidence per task and strict final gates (cleanup, post-clean verification, independent code/architecture review) before closing a goal.',
   }),
   makeWorkflowSurface({
     skillDir: 'dk-autopilot-workflow',

@@ -1,5 +1,5 @@
 ---
-description: List, validate or manage OMD-owned skills
+description: List, validate or manage DroidKit-owned skills
 ---
 
 Load the `dk-skill-manager` skill for: $ARGUMENTS

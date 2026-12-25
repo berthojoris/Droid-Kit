@@ -633,7 +633,7 @@ const statusCommand = async (args: readonly string[], io: CliIo): Promise<number
   if ('help' in parsed) {
     io.writeOut(
       [
-        'Usage: omd status [run-id|goal-id] [--project <absolute-path>] [options]',
+        'Usage: dk status [run-id|goal-id] [--project <absolute-path>] [options]',
         '',
         'Read a run snapshot or verified goal status without mutating state.',
         '',
@@ -713,7 +713,7 @@ const resumeCommand = async (args: readonly string[], io: CliIo): Promise<number
   if ('help' in parsed) {
     io.writeOut(
       [
-        'Usage: omd resume <run-id> [--project <absolute-path>] [options]',
+        'Usage: dk resume <run-id> [--project <absolute-path>] [options]',
         '',
         'Classify whether a run is eligible to resume. This command does not dispatch work.',
         '',
@@ -836,7 +836,7 @@ const cancelCommand = async (args: readonly string[], io: CliIo): Promise<number
   if ('help' in parsed) {
     io.writeOut(
       [
-        'Usage: omd cancel <run-id> [--project <absolute-path>] [options]',
+        'Usage: dk cancel <run-id> [--project <absolute-path>] [options]',
         '',
         'Request cancellation by recording a durable stop intent. Active workers are settled by',
         'their owning runtime; this command never kills unrelated processes.',
@@ -935,7 +935,7 @@ const teamCommand = async (args: readonly string[], io: CliIo): Promise<number> 
   if ('help' in parsed) {
     io.writeOut(
       [
-        'Usage: omd team status|start|resume|shutdown [--project <absolute-path>] [--json]',
+        'Usage: dk team status|start|resume|shutdown [--project <absolute-path>] [--json]',
         '',
         'The live worker lane is gated by the T032 runtime. These commands are read-only and',
         'report the blocker without starting or stopping a worker.',
@@ -987,7 +987,7 @@ const goalCommand = async (args: readonly string[], io: CliIo): Promise<number> 
   if ('help' in parsed) {
     io.writeOut(
       [
-        'Usage: omd goal status [goal-id] [--project <absolute-path>] [--json]',
+        'Usage: dk goal status [goal-id] [--project <absolute-path>] [--json]',
         '',
         'Read a verified goal status. Goal creation, steering and checkpoints use the typed core',
         'API; the CLI does not accept an unvalidated free-form mutation payload.',
