@@ -10,7 +10,7 @@ const OMX_ROLE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 export const droidNameSchema = z.string().regex(DROID_NAME_PATTERN, 'expected an dk- droid name');
 export const omxRoleNameSchema = z
   .string()
-  .regex(OMX_ROLE_PATTERN, 'expected a lowercase OMX role name');
+  .regex(OMX_ROLE_PATTERN, 'expected a lowercase role name');
 
 export const droidPolicySchema = z.enum(['read-only', 'scoped-write']);
 export type DroidPolicy = z.infer<typeof droidPolicySchema>;
@@ -58,7 +58,7 @@ export const droidCatalogSchema = z
       if (omxRoles.has(entry.omxRole)) {
         context.addIssue({
           code: 'custom',
-          message: `duplicate OMX role ${entry.omxRole}`,
+          message: `duplicate role ${entry.omxRole}`,
           path: [index, 'omxRole'],
         });
       }
@@ -74,7 +74,7 @@ export const droidCatalogSchema = z
       if (entry.droidName !== `dk-${entry.omxRole}`) {
         context.addIssue({
           code: 'custom',
-          message: 'droidName must be dk- followed by the OMX role',
+          message: 'droidName must be dk- followed by the role name',
           path: [index, 'droidName'],
         });
       }
@@ -108,7 +108,7 @@ export const omxRoleRecordsSchema = z
       if (names.has(record.name)) {
         context.addIssue({
           code: 'custom',
-          message: `duplicate OMX role record ${record.name}`,
+          message: `duplicate role record ${record.name}`,
           path: [index, 'name'],
         });
       }
@@ -400,7 +400,7 @@ export const assertRoleCatalogParity = (
     if (entry === undefined) {
       throw new RoleCatalogError(
         'catalog-invalid',
-        `OMX role ${record.name} targets missing droid ${record.target}`,
+        `role ${record.name} targets missing droid ${record.target}`,
       );
     }
     if (record.status === 'active' || record.status === 'internal') {
@@ -426,7 +426,7 @@ export const assertRoleCatalogParity = (
     if (!declared.has(entry.omxRole)) {
       throw new RoleCatalogError(
         'catalog-invalid',
-        `droid ${entry.droidName} has no active or internal OMX record`,
+        `droid ${entry.droidName} has no active or internal role record`,
       );
     }
   }
@@ -446,7 +446,7 @@ export const findDroidRole = (name: string): DroidRoleDefinition => {
 export const resolveOmxRoleName = (name: string): string => {
   const record = OMX_ROLE_RECORDS.find((candidate) => candidate.name === name);
   if (record === undefined) {
-    throw new RoleCatalogError('unknown-role', `unknown OMX role ${name}`);
+    throw new RoleCatalogError('unknown-role', `unknown role ${name}`);
   }
   return record.target;
 };

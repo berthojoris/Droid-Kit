@@ -11,6 +11,6 @@ allowed-tools:
 
 # DroidKit Ralplan
 
-Execute independent sequential Planner -> Architect -> Critic reviews. Reject stale receipts when plan bytes change. Advisory mode ends in `planned` with no execution authorization; interactive mode requires user gates.
+Execute independent sequential Planner -> Architect -> Critic reviews. Persist review state and exact plan snapshots under `<projectRoot>/.dk/plans/<plan-id>/ralplan/`. Reject stale receipts when plan bytes change. Advisory mode ends in `planned` with no execution authorization; interactive mode requires user gates.
 
 Arguments: $ARGUMENTS

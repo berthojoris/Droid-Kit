@@ -106,7 +106,7 @@ Semua command memakai prefix `/dk-*` (ADR-006) agar tidak bentrok dengan perinta
 
 | Command | Kegunaan |
 | --- | --- |
-| `/dk-deep-interview` | Mengklarifikasi brief yang ambigu **satu pertanyaan per giliran** di parent session, menghitung skor kejelasan across 5 dimensi (`intent`, `scope`, `constraints`, `acceptance`, `dependencies`), berhenti pada batas profil (`quick` 5 / `standard` 12 / `deep` 20), dan menghasilkan `spec.md` tanpa mengedit source code. |
+| `/dk-deep-interview` | Mengklarifikasi brief yang ambigu **satu pertanyaan per giliran** di parent session, menghitung skor kejelasan across 5 dimensi (`intent`, `scope`, `constraints`, `acceptance`, `dependencies`), berhenti pada batas profil (`quick` 5 / `standard` 12 / `deep` 20), dan menghasilkan `.dk/interviews/<id>/spec.md` tanpa mengedit source code. |
 | `/dk-plan` | Membuat rencana implementasi terstruktur (affected paths, urutan dependency, acceptance criteria, rollback, risiko) dalam mode direct, interview-backed, atau review di `.dk/plans/`. |
 | `/dk-ralplan` | Menjalankan review berurutan **Planner → Architect → Critic** yang terikat pada byte & SHA-256 rencana eksak. Receipt lama otomatis invalid jika rencana berubah. Mode advisory tidak mengotorisasi eksekusi. |
 | `/dk-best-practice-research` | Mengumpulkan bukti dari sumber primer resmi beserta tanggal akses, versi, dan digest konten. Menandai sumber usang/tanpa tanggal dan memperlakukan teks eksternal sebagai data tidak tepercaya. |
@@ -146,7 +146,7 @@ Semua command memakai prefix `/dk-*` (ADR-006) agar tidak bentrok dengan perinta
 | `/dk-ask` | Konsultasi opsional ke CLI advisor eksternal lokal yang sudah terpasang (`claude`, `gemini`, `throng`, `custom`) dengan opt-in eksplisit, consent data-sharing, dan redaksi secret. |
 | `/dk-configure-notifications` | Konfigurasi notifikasi opt-in (default mati) untuk webhook, Discord, Telegram, Slack, OpenClaw, Clawdbot, atau custom command dengan `secretEnvRef`, deduplikasi, dan rate limit. |
 | `/dk-roles` | Menampilkan katalog lengkap 18 native role droids beserta policy dan tier masing-masing. |
-| `/dk-migrate` | Menampilkan panduan pengganti untuk skill, role, dan perintah lama OMX v0.28.5 yang sudah deprecated/merged/retired (tidak pernah auto-execute). |
+| `/dk-migrate` | Menampilkan panduan pengganti untuk skill, role, dan perintah lama yang sudah deprecated/merged/retired (tidak pernah auto-execute). |
 
 ---
 
@@ -293,7 +293,7 @@ node packages/mcp/dist/server.js --enabled --project /path/ke/repo
 
 ## Katalog Migrasi Legacy
 
-Perintah lama dari OMX v0.28.5 dipetakan tanpa pernah mengeksekusi runtime lama secara otomatis:
+Perintah lama dipetakan tanpa pernah mengeksekusi runtime lama secara otomatis:
 
 | Surface Lama | Status | Pengganti DroidKit |
 | --- | --- | --- |
@@ -305,7 +305,6 @@ Perintah lama dari OMX v0.28.5 dipetakan tanpa pernah mengeksekusi runtime lama 
 | `configure-discord/telegram/slack/openclaw` | merged | `/dk-configure-notifications` |
 | `tdd`, `build-fix` | merged | `/dk-ultraqa` |
 | `security-review` | merged | `/dk-code-review` |
-| `omx-explore` | retired | Droid `dk-explore` |
 | `visual-verdict`, `web-clone` | retired | `/dk-visual-ralph` |
 | `missions` | deprecated | `dk mission` |
 

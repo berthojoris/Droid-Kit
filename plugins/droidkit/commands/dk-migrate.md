@@ -1,5 +1,5 @@
 ---
-description: Show migration guidance for deprecated or retired OMX surfaces
+description: Show guidance for deprecated or retired workflow surfaces
 ---
 
 Load the `dk-migration-guide` skill for: $ARGUMENTS

@@ -1,6 +1,6 @@
 ---
 name: dk-migration-guide
-description: Show migration replacements for deprecated, merged and retired OMX 0.28.5 skills, roles and commands.
+description: Show replacements for deprecated, merged and retired workflow skills, roles and commands.
 user-invocable: true
 allowed-tools:
   - Read
@@ -20,7 +20,6 @@ Legacy aliases never auto-execute edits. Use the replacement surface listed belo
 | `configure-telegram` | skill | merged | `/dk-configure-notifications` | Use /dk-configure-notifications with channel=telegram and secretEnvRef. |
 | `configure-slack` | skill | merged | `/dk-configure-notifications` | Use /dk-configure-notifications with channel=slack and secretEnvRef. |
 | `configure-openclaw` | skill | merged | `/dk-configure-notifications` | Use /dk-configure-notifications with channel=openclaw and explicit opt-in. |
-| `omx-explore` | command | retired | `dk-explore` | The standalone explore CLI command is retired; use the native dk-explore read-only droid. |
 | `visual-verdict` | skill | retired | `/dk-visual-ralph` | Use /dk-visual-ralph with an approved reference and semantic/accessibility checks. |
 | `web-clone` | skill | retired | `/dk-visual-ralph` | Automatic cloning is retired; supply an authorized reference to /dk-visual-ralph. |
 | `ralph-init` | skill | deprecated | `/dk-ultragoal` | Initialize goals through /dk-ultragoal and an approved plan card. |

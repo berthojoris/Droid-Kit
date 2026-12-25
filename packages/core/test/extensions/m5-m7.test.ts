@@ -264,7 +264,7 @@ describe('M5–M7 extension modules', () => {
 
   it('T056 & T057 cover legacy migration catalog and Workstreams gating', () => {
     expect(lookupLegacySurface('ralph')?.replacement).toBe('/dk-ultragoal');
-    expect(lookupLegacySurface('omx-explore')?.status).toBe('retired');
+    expect(lookupLegacySurface('visual-verdict')?.status).toBe('retired');
     expect(evaluateWorkstreamsGate({ enabled: false, orgAllowed: true, remoteConsent: true }).status).toBe('disabled');
     expect(evaluateWorkstreamsGate({ enabled: true, orgAllowed: true, remoteConsent: true }).status).toBe('experimental');
     expect(classifyWorkstreamResponse({ status: 403 }).status).toBe('forbidden');

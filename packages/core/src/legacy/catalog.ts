@@ -11,7 +11,7 @@ export const legacySurfaceEntrySchema = z.strictObject({
 export type LegacySurfaceEntry = z.infer<typeof legacySurfaceEntrySchema>;
 
 /**
- * Canonical migration map for deprecated, merged and retired OMX 0.28.5 surfaces.
+ * Canonical catalog for deprecated, merged and retired legacy workflow surfaces.
  * None of these entries auto-execute legacy behavior.
  */
 export const LEGACY_SURFACE_CATALOG: readonly LegacySurfaceEntry[] = [
@@ -78,14 +78,6 @@ export const LEGACY_SURFACE_CATALOG: readonly LegacySurfaceEntry[] = [
     replacement: '/dk-configure-notifications',
     autoExecute: false,
     guidance: 'Use /dk-configure-notifications with channel=openclaw and explicit opt-in.',
-  },
-  {
-    legacyName: 'omx-explore',
-    kind: 'command',
-    status: 'retired',
-    replacement: 'dk-explore',
-    autoExecute: false,
-    guidance: 'The standalone explore CLI command is retired; use the native dk-explore read-only droid.',
   },
   {
     legacyName: 'visual-verdict',

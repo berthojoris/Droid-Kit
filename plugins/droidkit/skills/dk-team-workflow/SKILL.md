@@ -14,6 +14,6 @@ allowed-tools:
 
 # DroidKit Team
 
-Default 3 workers (max 8). Enforce disjoint write scopes, pinned base commits, lease fencing and serialized integration. Note: live multi-worker SDK/Task lanes remain gated on T003/T004/T032.
+Default 3 workers (max 8). Enforce disjoint write scopes, pinned base commits, lease fencing and serialized integration under `<projectRoot>/.dk/worktrees/<worktree-id>/`. Note: live multi-worker SDK/Task lanes remain gated on T003/T004/T032.
 
 Arguments: $ARGUMENTS

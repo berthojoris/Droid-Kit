@@ -11,6 +11,6 @@ allowed-tools:
 
 # DroidKit Analyze
 
-Rank findings from 1, cite exact repository paths and line ranges for evidence, label inferences and open unknowns explicitly, and leave the working tree untouched.
+Rank findings from 1, cite exact repository paths and line ranges for evidence, label inferences and open unknowns explicitly, persist analysis reports under `<projectRoot>/.dk/analysis/<analysis-id>/`, and leave the working tree untouched.
 
 Arguments: $ARGUMENTS
